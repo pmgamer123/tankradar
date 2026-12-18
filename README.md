@@ -10,6 +10,10 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 - Preisverlauf (wird beim Öffnen der App lokal auf dem Gerät gespeichert)
 - Tank-Tipp: jetzt tanken oder warten, mit typischem Tagesverlauf (12-Uhr-Regel bis Ende 2026) bzw. eigenem Verlauf
 - Logos der Tankstellenmarken
+- Karte mit Preisen (OpenStreetMap)
+- Tankbuch: Ausgaben pro Monat, Ersparnis, echter Verbrauch, CSV-Export
+- Zielpreis, Öffnungszeiten, Teilen, Ziehen zum Aktualisieren
+- Funktioniert offline mit den zuletzt geladenen Preisen
 
 Preisdaten: [Tankerkönig](https://creativecommons.tankerkoenig.de) (CC BY 4.0), Quelle MTS-K. Ortssuche: © OpenStreetMap.
 Für Live-Preise einen kostenlosen API-Key auf onboarding.tankerkoenig.de holen und in der App unter Einstellungen eintragen.
