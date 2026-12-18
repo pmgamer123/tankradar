@@ -491,7 +491,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-18.8';
+const APP_VERSION = '2026-12-18.9';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -709,6 +709,7 @@ async function loadStations(force) {
   if (S.key) st.lastTry = Date.now();
   const id = ++st.req;
   st.loading = true; st.err = ''; render();
+  let atP = null;
   try {
     if (!S.key) {
       await new Promise(r => setTimeout(r, 250));
@@ -725,7 +726,7 @@ async function loadStations(force) {
         const a = i * Math.PI / 3, d = 27.5;
         spots.push({lat: S.pos.lat + d / 111.2 * Math.cos(a), lng: S.pos.lng + d / (111.2 * Math.cos(S.pos.lat * Math.PI / 180)) * Math.sin(a), rad: 15});
       }
-      const atP = atNearby(rad);
+      atP = atNearby(rad).catch(() => []);
       const res = [];
       for (const [i, p] of spots.entries()) {
         if (i) await new Promise(r => setTimeout(r, 250));
@@ -744,6 +745,13 @@ async function loadStations(force) {
     if (!st.demo) st.lastFetch = {t: Date.now(), lat: S.pos.lat, lng: S.pos.lng, key: S.key};
   } catch (e) {
     if (id !== st.req) return;
+    // Österreich (E-Control) hängt nicht an Tankerkönig: diese Preise trotzdem frisch holen
+    try {
+      const at = atP ? await atP : [];
+      if (at.length) st.stations = st.stations.filter(x => !String(x.id).startsWith('at-')).concat(at).sort((a, b) => a.dist - b.dist);
+      await loadFavPrices(true);
+      if (id !== st.req) return;
+    } catch {}
     const old = st.stations.length && !st.demo && st.at ? ` – du siehst die Preise von ${time(st.at)} Uhr.` : '';
     st.err = /api.?key|apikey/i.test(e.message) ? 'Der API-Key wird nicht akzeptiert. Prüfe ihn in den Einstellungen.'
       : e.offline ? (old ? 'Keine Internetverbindung' + old : 'Keine Internetverbindung. Prüfe WLAN oder mobile Daten.')
@@ -754,15 +762,15 @@ async function loadStations(force) {
 }
 
 // Favoriten außerhalb des geladenen Umkreises einzeln abfragen (max. 10 pro Anfrage)
-async function loadFavPrices() {
+async function loadFavPrices(atOnly) {
   const have = new Set(st.stations.map(s => s.id));
   const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-') && !id.startsWith('at-'));
-  st.favPrices = {};
+  if (!atOnly) st.favPrices = {};
   await Promise.all(Object.values(S.favs).filter(f => f.id.startsWith('at-') && !have.has(f.id) && f.lat).map(async f => {
     const x = (await ecFetch(f.lat, f.lng)).find(y => y.id === f.id);
     if (x) st.favPrices[f.id] = {e5: x.e5, e10: x.e10, diesel: x.diesel, isOpen: x.isOpen, hours: x.hours, at: true};
   }));
-  if (!S.key) return;
+  if (!S.key || atOnly) return;
   for (let i = 0; i < ids.length; i += 10) {
     try {
       const j = await api('prices.php', {ids: ids.slice(i, i + 10).join(',')});
