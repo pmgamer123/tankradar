@@ -2,7 +2,8 @@
 
 Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umweg lohnt.
 
-- Spritsorte (Super E5, E10, Diesel), Umkreis 1–25 km
+- Spritsorte (Super E5, E10, Diesel), Umkreis 1–30 km
+- Eigener Favoriten-Bereich in der Tab-Leiste
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
 - Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge
 - Route in Apple Karten oder Google Maps
