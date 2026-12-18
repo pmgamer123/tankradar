@@ -328,7 +328,14 @@ footer a{color:inherit}
 .pin.shut{opacity:.6}
 .logo.xs{width:22px;height:22px;border-radius:8px;font-size:9px;box-shadow:none}
 .logo.xs img{padding:2px}
-.me{transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,122,255,.25)}
+.me{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.me::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:#007aff;z-index:-1;animation:halo 2.2s ease-out infinite}
+@keyframes halo{from{transform:scale(1);opacity:.5}to{transform:scale(3.2);opacity:0}}
+.ctr{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#8e8e93;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mapc{position:relative}
+.maploc{position:absolute;right:12px;top:12px;z-index:600;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#007aff}
+.maploc svg{width:22px;height:22px}
+.maploc.on{color:#fff;background:#007aff}
 .leaflet-container{font:inherit;background:var(--fill)}
 .leaflet-control-attribution{font-size:10px}
 @media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88)}}
@@ -415,8 +422,8 @@ footer a{color:inherit}
   </div>
 
   <div id="tMap" hidden>
-    <div class="mapc g"><div id="map"></div></div>
-    <p class="mapnote">Grün = günstigste, blau = bester Deal inklusive Anfahrt. Tippe auf einen Preis für Details.</p>
+    <div class="mapc g"><div id="map"></div><button type="button" class="maploc g" id="mapLoc" aria-label="Meinen Standort zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg></button></div>
+    <p class="mapnote">Blauer Punkt = dein Standort. Grün = günstigste, blau = bester Deal inklusive Anfahrt. Tippe auf einen Preis für Details.</p>
   </div>
 
   <div id="tCtl">
@@ -708,7 +715,8 @@ function locate() {
   st.locating = true; renderLoc();
   navigator.geolocation.getCurrentPosition(p => {
     st.locating = false;
-    S.pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: 'Aktueller Standort'}; save();
+    S.pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: 'Aktueller Standort', gps: true}; save();
+    me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}; drawMe();
     renderLoc(); loadStations(); reverse(S.pos);
   }, e => {
     st.locating = false;
@@ -1220,6 +1228,7 @@ function setTab(v, scroll = true) {
   $('tBook').hidden = v !== 'book';
   $('tabs').style.setProperty('--i', TABS.indexOf(v));
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (v === 'map' && document.visibilityState === 'visible') startWatch(); else stopWatch();
   if (scroll) scrollTo({top: 0});
   render();
 }
@@ -1238,6 +1247,7 @@ async function renderMap() {
     map = L.map('map', {zoomControl: false, attributionControl: true});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
     mapLayer = L.layerGroup().addTo(map);
+    map.on('dragstart', () => { follow = false; $('mapLoc').classList.remove('on'); });
   }
   map.invalidateSize();
   mapLayer.clearLayers();
@@ -1245,7 +1255,8 @@ async function renderMap() {
   const k = `${S.pos.lat},${S.pos.lng},${S.rad}`;
   if (k !== mapKey || !map._loaded) { map.fitBounds(L.latLng(S.pos.lat, S.pos.lng).toBounds(S.rad * 2000), {padding: [12, 12]}); mapKey = k; }
   L.circle([S.pos.lat, S.pos.lng], {radius: S.rad * 1000, color: '#007aff', weight: 1.5, fillOpacity: .05, interactive: false}).addTo(mapLayer);
-  L.marker([S.pos.lat, S.pos.lng], {icon: L.divIcon({className: 'pinw', html: '<div class="me"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false}).addTo(mapLayer);
+  if (!S.pos.gps) L.marker([S.pos.lat, S.pos.lng], {icon: L.divIcon({className: 'pinw', html: '<div class="ctr"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false, title: 'Suchort'}).addTo(mapLayer);
+  drawMe();
   // teure zuerst, damit die günstigen oben liegen
   for (const r of [...st.rows].sort((a, b) => b.p - a.p)) {
     const cls = r.p === st.cheap ? 'cheap' : st.best && r.id === st.best.id ? 'best' : r.isOpen ? '' : 'shut';
@@ -1254,6 +1265,27 @@ async function renderMap() {
       .on('click', () => showDetail(r.id)).addTo(mapLayer);
   }
 }
+
+/* ---------- Live-Standort auf der Karte ---------- */
+let me = null, meMarker = null, meAcc = null, watchId = null, follow = false;
+function drawMe() {
+  if (!map || !me || !window.L) return;
+  const ll = [me.lat, me.lng];
+  if (!meMarker) {
+    meAcc = L.circle(ll, {radius: me.acc || 0, stroke: false, fillColor: '#007aff', fillOpacity: .12, interactive: false}).addTo(map);
+    meMarker = L.marker(ll, {icon: L.divIcon({className: 'pinw', html: '<div class="me"></div>', iconSize: [0, 0]}), zIndexOffset: 5000, interactive: false, keyboard: false, title: 'Dein Standort'}).addTo(map);
+  } else { meMarker.setLatLng(ll); meAcc.setLatLng(ll).setRadius(me.acc || 0); }
+  if (follow) map.panTo(ll);
+}
+function startWatch() {
+  if (watchId != null || !navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(p => {
+    me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.min(p.coords.accuracy || 0, 2000)};
+    if (follow === 'once') { follow = false; map?.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 15)); }
+    drawMe();
+  }, e => { if (e.code === 1) toast('Kein Zugriff auf deinen Standort'); }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+}
+function stopWatch() { if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } }
 
 /* ---------- Tankbuch ---------- */
 const avgNow = f => { const v = st.stations.filter(s => s.dist <= S.rad && s[f]).map(s => s[f]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
@@ -1372,6 +1404,15 @@ $('tFav').addEventListener('click', e => {
   const b = e.target.closest('.st'); if (!b) return;
   if (b.dataset.missing) showMissingFav(b.dataset.id); else showDetail(b.dataset.id);
 });
+$('mapLoc').addEventListener('click', () => {
+  startWatch();
+  if (!me) { follow = 'once'; toast('Standort wird gesucht …'); return; }
+  const near = map && map.getCenter().distanceTo([me.lat, me.lng]) < 30;
+  follow = near ? !follow : true;
+  $('mapLoc').classList.toggle('on', !!follow);
+  map?.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 15));
+  if (near) toast(follow ? 'Karte folgt dir' : 'Folgen aus');
+});
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.v); });
 $('tBook').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'), en = e.target.closest('[data-log]');
@@ -1398,6 +1439,7 @@ $('grab').addEventListener('touchend', e => {
 
 /* Beim Zurückkehren und alle 10 Minuten neu laden; Tipp jede Minute aktualisieren */
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') stopWatch(); else if (S.tab === 'map') startWatch();
   if (document.visibilityState === 'visible') { renderTip(); if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true); }
 });
 setInterval(() => { if (document.visibilityState === 'visible' && S.key && st.at && Date.now() - st.at > 10 * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
