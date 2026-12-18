@@ -305,11 +305,11 @@ footer a{color:inherit}
 
 /* Tab-Leiste */
 .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(400px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px}
+.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
 .tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);border-radius:27px;transition:color .25s}
 .tabs button svg{width:24px;height:24px}
 .tabs button[aria-pressed=true]{color:var(--accent)}
-.tabs .th{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);transform:translateX(calc(100% * var(--i)));border-radius:27px;background:var(--fill);box-shadow:inset 0 1px 0 var(--hi);transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.tabs .th{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);transform:translateX(calc(100% * var(--i)));border-radius:27px;background:var(--fill);box-shadow:inset 0 1px 0 var(--hi);transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
 #ptr{position:fixed;z-index:15;top:calc(env(safe-area-inset-top) + 6px);left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;opacity:0;color:var(--accent);pointer-events:none}
 #ptr svg{width:20px;height:20px}
 .toast{position:fixed;z-index:40;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;transition:opacity .3s,transform .3s;padding:10px 18px;border-radius:20px;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap}
@@ -357,6 +357,11 @@ footer a{color:inherit}
 .tag.goal{background:#16a34a;color:#fff}
 .xnote.good{background:var(--goodbg)!important}
 
+.favpage .seg{margin-top:12px}
+.favpage ul{margin-top:12px}
+.favpage .empty{margin-top:12px;text-align:left}
+.favpage .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.tr.far{color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -424,8 +429,8 @@ footer a{color:inherit}
     </div>
 
     <div class="row"><label for="rad">Umkreis</label><output id="radOut" for="rad">5 km</output></div>
-    <input type="range" id="rad" min="1" max="25" step="1" value="5">
-    <div class="ticks" aria-hidden="true"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25 km</span></div>
+    <input type="range" id="rad" min="1" max="30" step="1" value="5">
+    <div class="ticks" aria-hidden="true"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 km</span></div>
 
     <div id="sortRow">
     <p class="sub-lbl">Sortieren nach</p>
@@ -455,6 +460,8 @@ footer a{color:inherit}
   </div>
 
 
+  <div id="tFav" class="favpage" hidden></div>
+
   <div id="tBook" hidden></div>
 
   <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Orte: © OpenStreetMap. Alle Angaben ohne Gewähr.</footer>
@@ -464,6 +471,7 @@ footer a{color:inherit}
   <i class="th" aria-hidden="true"></i>
   <button type="button" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4"/></svg>Preise</button>
   <button type="button" data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Karte</button>
+  <button type="button" data-v="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Favoriten</button>
   <button type="button" data-v="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Tankbuch</button>
 </nav>
 <div id="ptr" class="g" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>
@@ -552,9 +560,9 @@ function demoStations(pos) {
   const streets = ['Hauptstraße', 'Bahnhofstraße', 'Industriestraße', 'Berliner Straße', 'Am Markt', 'Ringstraße', 'Gewerbepark', 'Lindenallee', 'Schulstraße', 'Mühlenweg', 'Landstraße', 'Gartenstraße', 'Kirchstraße', 'Dorfstraße'];
   const hr = new Date().getHours(), lvl = PATTERN[regime()][hr];
   const base = 1.68 + rnd() * .06 + lvl * .09, out = [];
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < 56; i++) {
     const [brand, off] = brands[Math.floor(rnd() * brands.length)];
-    const d = .25 + 24.6 * rnd() ** 1.7, ang = rnd() * Math.PI * 2;
+    const d = .25 + 29.6 * rnd() ** 1.7, ang = rnd() * Math.PI * 2;
     const lat = pos.lat + d / 111.2 * Math.cos(ang), lng = pos.lng + d / (111.2 * Math.cos(pos.lat * Math.PI / 180)) * Math.sin(ang);
     const p = x => Math.round(x * 100) / 100 + .009;
     const e5 = p(base + off + (rnd() - .5) * .08 + (d > 8 ? -.015 : 0));
@@ -650,14 +658,22 @@ async function loadStations(force) {
   try {
     if (!S.key) {
       await new Promise(r => setTimeout(r, 250));
-      st.stations = demoStations(S.pos); st.demo = true; st.fetchedRad = 25;
+      st.stations = demoStations(S.pos); st.demo = true; st.fetchedRad = 30;
     } else {
-      const rad = Math.min(25, Math.max(S.rad, 5));
-      const j = await api('list.php', {lat: S.pos.lat.toFixed(5), lng: S.pos.lng.toFixed(5), rad, sort: 'dist', type: 'all'});
+      // Tankerkönig liefert höchstens 25 km. Für 26–30 km fragen wir zusätzlich 6 Punkte rund um den Rand ab.
+      const rad = S.rad > 25 ? 30 : Math.max(S.rad, 5);
+      const spots = [{lat: S.pos.lat, lng: S.pos.lng, rad: Math.min(rad, 25)}];
+      if (rad > 25) for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3, d = 27.5;
+        spots.push({lat: S.pos.lat + d / 111.2 * Math.cos(a), lng: S.pos.lng + d / (111.2 * Math.cos(S.pos.lat * Math.PI / 180)) * Math.sin(a), rad: 15});
+      }
+      const res = await Promise.all(spots.map((p, i) => api('list.php', {lat: p.lat.toFixed(5), lng: p.lng.toFixed(5), rad: p.rad, sort: 'dist', type: 'all'}).catch(e => { if (!i) throw e; return {stations: []}; })));
       if (id !== st.req) return;
-      st.stations = (j.stations || []).map(s => ({...s, e5: num(s.e5), e10: num(s.e10), diesel: num(s.diesel), dist: +s.dist || hav(S.pos.lat, S.pos.lng, s.lat, s.lng)}));
+      const byId = new Map();
+      for (const j of res) for (const s of j.stations || []) byId.set(s.id, s);
+      st.stations = [...byId.values()].map(s => ({...s, e5: num(s.e5), e10: num(s.e10), diesel: num(s.diesel), dist: hav(S.pos.lat, S.pos.lng, s.lat, s.lng)})).filter(s => s.dist <= rad + .05).sort((a, b) => a.dist - b.dist);
       st.demo = false; st.fetchedRad = rad;
-      store('tankradar-last', {at: Date.now(), lat: S.pos.lat, lng: S.pos.lng, rad, stations: st.stations.slice(0, 400)});
+      store('tankradar-last', {at: Date.now(), lat: S.pos.lat, lng: S.pos.lng, rad, stations: st.stations.slice(0, 600)});
       await loadFavPrices();
       record([...st.stations.filter(s => s.dist <= S.rad || S.favs[s.id]), ...favOutside()]);
     }
@@ -933,7 +949,7 @@ function setSeg(el, v) {
 }
 function renderControls() {
   setSeg($('fuelSeg'), S.fuel); setSeg($('sortSeg'), S.sort);
-  $('rad').value = S.rad; $('rad').style.setProperty('--p', ((S.rad - 1) / 24 * 100) + '%');
+  $('rad').value = S.rad; $('rad').style.setProperty('--p', ((S.rad - 1) / 29 * 100) + '%');
   $('radOut').textContent = S.rad + ' km';
   $('open').checked = S.open;
 }
@@ -988,6 +1004,7 @@ function render() {
   renderFlow();
   if (S.tab === 'map') renderMap();
   if (S.tab === 'book') renderBook();
+  if (S.tab === 'favs') renderFavPage();
 
   $('count').textContent = S.pos ? `${rows.length} ${rows.length === 1 ? 'Tankstelle' : 'Tankstellen'}` : 'Tankstellen';
   $('upd').textContent = st.at ? `im Umkreis von ${S.rad} km · Stand ${time(st.at)}` : '';
@@ -1164,13 +1181,40 @@ async function share(r) {
   } catch {}
 }
 
+/* ---------- Favoriten-Seite ---------- */
+function renderFavPage() {
+  const list = favRows(), n = list.length;
+  const fuels = {e5: 'Super E5', e10: 'E10', diesel: 'Diesel'};
+  const seg = `<div class="seg sm" id="favFuel" style="--n:3;--i:${Object.keys(fuels).indexOf(S.fuel)}"><i class="th" aria-hidden="true"></i>${Object.entries(fuels).map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${k === S.fuel}">${v}</button>`).join('')}</div>`;
+  const top = `<div class="bk-top"><div><b>Favoriten</b><span>${n ? `${n} gespeichert · günstigste zuerst` : 'Noch keine gespeichert'}</span></div></div>`;
+  if (!n) {
+    $('tFav').innerHTML = top + `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf <b>„☆ Als Favorit speichern“</b>. Hier siehst du dann alle deine Favoriten mit aktuellem Preis und Trend – auch wenn sie außerhalb deines Umkreises liegen.</div>`;
+    return;
+  }
+  $('tFav').innerHTML = top + seg + `<ul>${list.map(r => {
+    const inR = !r.missing && st.rows.some(x => x.id === r.id);
+    const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
+    return `<li><button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
+      <div class="mid"><div class="nm">${esc(title(r))}<span class="star" aria-hidden="true">★</span></div><div class="ad">${esc(addr(r))}</div>
+      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>· ${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : r.isOpen === false ? '<span class="closed">· geschlossen</span>' : ''}${inR || r.missing ? '' : '<span class="tr far">· außerhalb Umkreis</span>'}${r.missing ? '' : trend(r)}</div></div>
+      <div class="rt"><div class="pr">${r.missing ? '–' : price(r.p)}</div>${sv}</div></button></li>`;
+  }).join('')}</ul>`;
+}
+function showMissingFav(id) {
+  const f = S.favs[id]; if (!f) return;
+  sheet.dataset.mode = 'detail'; sheet.dataset.id = id;
+  openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(title(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f));
+  $('favBtn').addEventListener('click', () => { delete S.favs[f.id]; save(); render(); closeSheet(); toast('Favorit entfernt'); });
+}
+
 /* ---------- Tabs ---------- */
-const TABS = ['start', 'map', 'book'];
+const TABS = ['start', 'map', 'favs', 'book'];
 function setTab(v, scroll = true) {
   if (!TABS.includes(v)) v = 'start';
   S.tab = v; save();
   $('tStart').hidden = $('tList').hidden = v !== 'start';
-  $('tCtl').hidden = v === 'book';
+  $('tCtl').hidden = v === 'book' || v === 'favs';
+  $('tFav').hidden = v !== 'favs';
   $('sortRow').hidden = v === 'map';
   $('tMap').hidden = v !== 'map';
   $('tBook').hidden = v !== 'book';
@@ -1312,7 +1356,7 @@ $('more').addEventListener('click', () => { st.shown += 30; render(); });
 $('list').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) showDetail(b.dataset.id); });
 $('favs').addEventListener('click', e => {
   const b = e.target.closest('.fav'); if (!b) return;
-  if (b.dataset.missing) { const f = S.favs[b.dataset.id]; if (f) openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(title(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f)), $('favBtn').addEventListener('click', () => { delete S.favs[f.id]; save(); render(); closeSheet(); }); return; }
+  if (b.dataset.missing) { showMissingFav(b.dataset.id); return; }
   showDetail(b.dataset.id);
 });
 $('hero').addEventListener('click', () => { if ($('hero').dataset.id && st.rows.length) showDetail($('hero').dataset.id); });
@@ -1322,6 +1366,12 @@ $('scrim').addEventListener('click', closeSheet);
 $('sheetX').addEventListener('click', closeSheet);
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
+$('tFav').addEventListener('click', e => {
+  const sb = e.target.closest('#favFuel button');
+  if (sb) { S.fuel = sb.dataset.v; save(); compute(); render(); return; }
+  const b = e.target.closest('.st'); if (!b) return;
+  if (b.dataset.missing) showMissingFav(b.dataset.id); else showDetail(b.dataset.id);
+});
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.v); });
 $('tBook').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'), en = e.target.closest('[data-log]');
