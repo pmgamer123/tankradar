@@ -4,6 +4,7 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 
 - Spritsorte (Super E5, E10, Diesel), Umkreis 1–30 km
 - Eigener Favoriten-Bereich in der Tab-Leiste
+- Österreichische Tankstellen in Grenznähe (amtliche Preise von E-Control, ohne Key)
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
 - Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge
 - Route in Apple Karten oder Google Maps

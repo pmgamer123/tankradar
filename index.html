@@ -471,7 +471,7 @@ footer a{color:inherit}
 
   <div id="tBook" hidden></div>
 
-  <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Orte: © OpenStreetMap. Alle Angaben ohne Gewähr.</footer>
+  <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a>. Orte: © OpenStreetMap. Alle Angaben ohne Gewähr.</footer>
 </div>
 
 <nav class="tabs g" id="tabs" style="--i:0" aria-label="Bereiche">
@@ -510,6 +510,11 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 let S = {...DEF, ...load('tankradar', {})};
 if (!S.favs || typeof S.favs !== 'object') S.favs = {};
 if (!S.target || typeof S.target !== 'object') S.target = {};
+if (!S.presetReinpold) {
+  S.presetReinpold = 1;
+  S.favs['at-34987'] = S.favs['at-34987'] || {id: 'at-34987', brand: 'Reinpold', name: 'Tankstelle WR GmbH', street: 'Gränzing 33', postCode: '6346', place: 'Niederndorferberg (AT)', lat: 47.6785448, lng: 12.2542989, at: true};
+  try { localStorage.setItem('tankradar', JSON.stringify(S)); } catch {}
+}
 const save = () => store('tankradar', S);
 // Verlauf: st = {id: [[t,e5,e10,diesel],...]}, seen = {id: t}, area = [[t,lat,lng,rad,e5,e10,diesel],...]
 let HIST = {st: {}, seen: {}, area: [], ...load('tankradar-hist', {})};
@@ -524,7 +529,7 @@ const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, lo
 /* ---------- Helfer ---------- */
 const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
-const DOMAINS = {aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
+const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
 const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
@@ -598,7 +603,34 @@ function demoSeries(seed, now) {
 }
 
 /* ---------- Verlauf speichern ---------- */
-function record(rows) {
+/* ---------- Österreich (E-Control) ---------- */
+const EC = 'https://api.e-control.at/sprit/1.0/search/gas-stations/by-address';
+const nearAT = p => p && p.lat > 46.3 && p.lat < 49.1 && p.lng > 9.4 && p.lng < 17.3;
+const AT_ALIAS = {34987: 'Reinpold'};
+const AT_BRANDS = ['BP', 'OMV', 'ENI', 'AVIA', 'Shell', 'Turmöl', 'AVANTI', 'JET', 'Socar', 'Genol', 'Diskont', 'IQ', 'Esso', 'MOL', 'Lagerhaus'];
+function atStation(x) {
+  const L = x.location || {}, nm = String(x.name || '');
+  const brand = AT_ALIAS[x.id] || AT_BRANDS.find(b => nm.toLowerCase().startsWith(b.toLowerCase())) || '';
+  return {id: 'at-' + x.id, brand, name: nm, street: L.address, houseNumber: '', postCode: L.postalCode, place: (L.city || '') + ' (AT)', lat: L.latitude, lng: L.longitude, e5: null, e10: null, diesel: null, isOpen: !!x.open, at: true, hours: x.openingHours || []};
+}
+// Liefert die 10 nächsten Tankstellen; Preise zeigt E-Control nur für die günstigeren davon
+async function ecFetch(lat, lng) {
+  const get = f => fetch(`${EC}?latitude=${lat.toFixed(5)}&longitude=${lng.toFixed(5)}&fuelType=${f}&includeClosed=true`).then(r => (r.ok ? r.json() : [])).catch(() => []);
+  const [sup, die] = await Promise.all([get('SUP'), get('DIE')]);
+  const m = new Map();
+  for (const [arr, f] of [[sup, 'SUP'], [die, 'DIE']]) for (const x of Array.isArray(arr) ? arr : []) {
+    const o = m.get('at-' + x.id) || atStation(x), pr = (x.prices || []).find(p => p.fuelType === f);
+    if (pr && pr.amount > 0) { if (f === 'SUP') o.e5 = o.e10 = pr.amount; else o.diesel = pr.amount; }
+    m.set(o.id, o);
+  }
+  return [...m.values()];
+}
+async function atNearby(rad) {
+  if (!nearAT(S.pos)) return [];
+  return (await ecFetch(S.pos.lat, S.pos.lng)).map(x => ({...x, dist: hav(S.pos.lat, S.pos.lng, x.lat, x.lng)})).filter(x => x.dist <= rad + .05);
+}
+
+function record(rows, area = true) {
   const t = Date.now();
   for (const s of rows) {
     const a = HIST.st[s.id] || (HIST.st[s.id] = []);
@@ -607,7 +639,7 @@ function record(rows) {
     HIST.seen[s.id] = t;
   }
   // Günstigster Preis im Umkreis
-  const inR = rows.filter(s => s.dist <= S.rad && s.isOpen !== false);
+  const inR = area ? rows.filter(s => s.dist <= S.rad && s.isOpen !== false) : [];
   const mn = f => { const v = inR.map(s => s[f]).filter(Boolean); return v.length ? Math.min(...v) : 0; };
   if (inR.length && S.pos) HIST.area.push([t, +S.pos.lat.toFixed(3), +S.pos.lng.toFixed(3), S.rad, mn('e5'), mn('e10'), mn('diesel')]);
   // Aufräumen: 14 Tage, höchstens 250 Tankstellen
@@ -622,7 +654,7 @@ function record(rows) {
 }
 // Punkte (Stufenlinie) einer Tankstelle für die gewählte Sorte
 function stationSeries(r) {
-  if (st.demo) return demoSeries(r.id + S.fuel, Date.now())(r[S.fuel]);
+  if (st.demo && !r.at) return demoSeries(r.id + S.fuel, Date.now())(r[S.fuel]);
   return (HIST.st[r.id] || []).map(e => ({t: e[0], v: e[FI[S.fuel]]})).filter(p => p.v > 0);
 }
 function areaSeries() {
@@ -665,7 +697,11 @@ async function loadStations(force) {
   try {
     if (!S.key) {
       await new Promise(r => setTimeout(r, 250));
-      st.stations = demoStations(S.pos); st.demo = true; st.fetchedRad = 30;
+      const at = await atNearby(30);
+      if (id !== st.req) return;
+      st.stations = [...demoStations(S.pos), ...at].sort((a, b) => a.dist - b.dist); st.demo = true; st.fetchedRad = 30;
+      await loadFavPrices();
+      record([...at, ...favOutside()], false);
     } else {
       // Tankerkönig liefert höchstens 25 km. Für 26–30 km fragen wir zusätzlich 6 Punkte rund um den Rand ab.
       const rad = S.rad > 25 ? 30 : Math.max(S.rad, 5);
@@ -674,11 +710,12 @@ async function loadStations(force) {
         const a = i * Math.PI / 3, d = 27.5;
         spots.push({lat: S.pos.lat + d / 111.2 * Math.cos(a), lng: S.pos.lng + d / (111.2 * Math.cos(S.pos.lat * Math.PI / 180)) * Math.sin(a), rad: 15});
       }
+      const atP = atNearby(rad);
       const res = await Promise.all(spots.map((p, i) => api('list.php', {lat: p.lat.toFixed(5), lng: p.lng.toFixed(5), rad: p.rad, sort: 'dist', type: 'all'}).catch(e => { if (!i) throw e; return {stations: []}; })));
       if (id !== st.req) return;
       const byId = new Map();
       for (const j of res) for (const s of j.stations || []) byId.set(s.id, s);
-      st.stations = [...byId.values()].map(s => ({...s, e5: num(s.e5), e10: num(s.e10), diesel: num(s.diesel), dist: hav(S.pos.lat, S.pos.lng, s.lat, s.lng)})).filter(s => s.dist <= rad + .05).sort((a, b) => a.dist - b.dist);
+      st.stations = [...byId.values()].map(s => ({...s, e5: num(s.e5), e10: num(s.e10), diesel: num(s.diesel), dist: hav(S.pos.lat, S.pos.lng, s.lat, s.lng)})).filter(s => s.dist <= rad + .05).concat(await atP).sort((a, b) => a.dist - b.dist);
       st.demo = false; st.fetchedRad = rad;
       store('tankradar-last', {at: Date.now(), lat: S.pos.lat, lng: S.pos.lng, rad, stations: st.stations.slice(0, 600)});
       await loadFavPrices();
@@ -696,8 +733,13 @@ async function loadStations(force) {
 // Favoriten außerhalb des geladenen Umkreises einzeln abfragen (max. 10 pro Anfrage)
 async function loadFavPrices() {
   const have = new Set(st.stations.map(s => s.id));
-  const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-'));
+  const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-') && !id.startsWith('at-'));
   st.favPrices = {};
+  await Promise.all(Object.values(S.favs).filter(f => f.id.startsWith('at-') && !have.has(f.id) && f.lat).map(async f => {
+    const x = (await ecFetch(f.lat, f.lng)).find(y => y.id === f.id);
+    if (x) st.favPrices[f.id] = {e5: x.e5, e10: x.e10, diesel: x.diesel, isOpen: x.isOpen, hours: x.hours, at: true};
+  }));
+  if (!S.key) return;
   for (let i = 0; i < ids.length; i += 10) {
     try {
       const j = await api('prices.php', {ids: ids.slice(i, i + 10).join(',')});
@@ -784,7 +826,7 @@ function compute() {
 }
 // Alle Favoriten mit aktuellen Preisen (im Umkreis oder einzeln geladen)
 function favRows() {
-  const all = [...st.stations, ...(st.demo ? [] : favOutside())];
+  const all = [...st.stations, ...favOutside()];
   return Object.values(S.favs).map(f => {
     const s = all.find(x => x.id === f.id);
     return s && s[S.fuel] ? enrich(s, st.ref) : {...f, missing: true, dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0};
@@ -962,7 +1004,7 @@ function renderControls() {
   $('open').checked = S.open;
 }
 function trend(r) {
-  if (st.demo) { const s = stationSeries(r); if (s.length < 2) return ''; const d = Math.round((s[s.length - 1].v - s[s.length - 2].v) * 100); return d ? `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>` : ''; }
+  if (st.demo && !r.at) { const s = stationSeries(r); if (s.length < 2) return ''; const d = Math.round((s[s.length - 1].v - s[s.length - 2].v) * 100); return d ? `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>` : ''; }
   const a = (HIST.st[r.id] || []).map(e => e[FI[S.fuel]]).filter(Boolean);
   for (let i = a.length - 2; i >= 0; i--) if (a[i] !== a[a.length - 1]) { const d = Math.round((a[a.length - 1] - a[i]) * 100); return `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>`; }
   return '';
@@ -1025,7 +1067,7 @@ function render() {
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
-      <div class="meta"><span>${km(r.dist)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${tags}</div></div>
+      <div class="meta"><span>${km(r.dist)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${tags}</div></div>
       <div class="rt"><div class="pr">${price(r.p)}</div>${sv}</div></button></li>`;
   }).join('');
   $('more').hidden = rows.length <= st.shown;
@@ -1052,7 +1094,7 @@ function closeSheet() {
 
 function toggleFav(r) {
   if (S.favs[r.id]) delete S.favs[r.id];
-  else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng};
+  else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng, at: !!r.at};
   save();
   if (!st.demo && S.favs[r.id]) record([r]);
   render();
@@ -1089,6 +1131,7 @@ function showDetail(id) {
     <p class="addr">${esc(addr(r))}</p>
     <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">≈ ${km(r.dist * S.factor)} Strecke</span></div>
     <div class="hours" id="dHours"></div>
+    ${r.at ? `<p class="hint">Österreich: Preise aus der amtlichen Spritpreisdatenbank (E-Control)${st.demo ? ' – echte Preise, auch ohne API-Key' : ''}. Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
     <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? price(r[f]) : '–'}</b></div>`).join('')}</div>
     ${ref ? `<h3>Lohnt sich die Fahrt?</h3>${verdict}${calc}` : ''}
     ${hint ? `<p class="hint">${hint}</p>` : ''}
@@ -1169,6 +1212,12 @@ function showSettings() {
 /* ---------- Öffnungszeiten & Teilen ---------- */
 const HOURS = {};
 async function loadHours(r) {
+  if (r.at) {
+    const h = r.hours || st.favPrices[r.id]?.hours || [];
+    if (!h.length) return '';
+    const same = h.every(x => x.from === h[0].from && x.to === h[0].to);
+    return same ? `<div><span>Täglich</span><span>${esc(h[0].from)}–${esc(h[0].to)} Uhr</span></div>` : h.map(x => `<div><span>${esc(x.label)}</span><span>${esc(x.from)}–${esc(x.to)} Uhr</span></div>`).join('');
+  }
   if (st.demo || !S.key || String(r.id).startsWith('demo-')) return '';
   if (HOURS[r.id] != null) return HOURS[r.id];
   try {
