@@ -6,6 +6,10 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
 - Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge
 - Route in Apple Karten oder Google Maps
+- Favoriten mit Preistrend
+- Preisverlauf (wird beim Öffnen der App lokal auf dem Gerät gespeichert)
+- Tank-Tipp: jetzt tanken oder warten, mit typischem Tagesverlauf (12-Uhr-Regel bis Ende 2026) bzw. eigenem Verlauf
+- Logos der Tankstellenmarken
 
 Preisdaten: [Tankerkönig](https://creativecommons.tankerkoenig.de) (CC BY 4.0), Quelle MTS-K. Ortssuche: © OpenStreetMap.
 Für Live-Preise einen kostenlosen API-Key auf onboarding.tankerkoenig.de holen und in der App unter Einstellungen eintragen.
