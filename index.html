@@ -183,7 +183,7 @@ footer a{color:inherit}
   overflow:auto;overscroll-behavior:contain;border-radius:36px;padding:6px 20px 22px;background:var(--glass2);
   transform:translateY(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,1,.3,1);visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
-.grab{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 0 6px;z-index:2}
+.grab{position:sticky;top:-6px;display:flex;justify-content:space-between;align-items:center;padding:8px 20px 6px;margin:-6px -20px 0;z-index:2;background:linear-gradient(var(--glass2) 75%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:36px 36px 0 0}
 .grab i{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--ink3)}
 .x{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;margin-left:auto;margin-top:6px}
 .x svg{width:14px;height:14px}
@@ -234,6 +234,75 @@ footer a{color:inherit}
 .set .rng{display:block}
 .set .rng .row{margin:0}
 
+
+/* Tank-Tipp */
+.tip .th2{display:flex;align-items:center;gap:10px}
+.tip .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
+.tip .ic svg{width:22px;height:22px}
+.tip.go .ic{background:linear-gradient(145deg,#34c759,#16a34a)}
+.tip.mid .ic{background:linear-gradient(145deg,#5ac8fa,#0a84ff)}
+.tip.wait .ic{background:linear-gradient(145deg,#ff9f0a,#f97316)}
+.tip .th2 span{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.tip .th2 b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.01em}
+.tip p{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+.tip p strong{color:var(--ink)}
+.day{display:flex;gap:2px;margin-top:14px;position:relative;height:26px}
+.day i{flex:1;border-radius:4px;background:color-mix(in srgb,var(--c1) calc(100% - var(--l)*100%),var(--c2))}
+.day i:first-child{border-radius:8px 4px 4px 8px}.day i:last-child{border-radius:4px 8px 8px 4px}
+.day i.na{background:var(--fill)}
+.day{--c1:#34c759;--c2:#ff9f0a}
+.now{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--glass2)}
+.dayl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.dayk{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
+.dayk span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#34c759}
+.dayk span.e::before{background:#ff9f0a}
+.dayk span.n::before{background:var(--ink)}
+.xnote{margin-top:12px!important;padding:10px 12px;border-radius:14px;background:var(--fill);color:var(--ink)!important;font-size:14px!important}
+.src{font-size:12px!important;color:var(--ink3)!important}
+
+/* Favoriten */
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.sec b{font-size:20px}
+.sec span{font-size:13px;color:var(--ink2)}
+.favs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav{flex:none;width:156px;scroll-snap-align:start;border-radius:24px;padding:12px;text-align:left;transition:transform .2s}
+.fav:active{transform:scale(.97)}
+.fav .logo{width:38px;height:38px;border-radius:12px;font-size:13px}
+.fav .nm{margin-top:8px;font-size:15px}
+.fav .ad{font-size:12px}
+.fav .pr{font-size:22px;margin-top:6px}
+.fav .tr{font-size:12px;font-weight:700}
+.up{color:var(--bad)}.dn{color:var(--good)}
+.star{color:#ffb800;font-size:13px;margin-left:4px}
+
+/* Preisverlauf */
+.chw{position:relative;margin-top:12px}
+.chw svg{display:block;width:100%;height:170px;overflow:visible;touch-action:pan-y}
+.chw .ax{font-size:11px;fill:var(--ink3);font-variant-numeric:tabular-nums}
+.chw .gl{stroke:var(--ink3);stroke-opacity:.35;stroke-width:1}
+.chw .noon{stroke:var(--ink3);stroke-opacity:.5;stroke-dasharray:2 4}
+.chw .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chw .ar{fill:var(--accent);fill-opacity:.12}
+.chw .pt{fill:var(--accent);stroke:var(--glass2);stroke-width:2}
+.chw .cx{stroke:var(--ink);stroke-width:1;stroke-opacity:.6}
+.tt{position:absolute;top:0;pointer-events:none;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:12px;padding:5px 9px;font-size:13px;white-space:nowrap;box-shadow:var(--shadow);transform:translateX(-50%);display:none}
+.tt b{font-variant-numeric:tabular-nums}
+.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.chempty{margin:12px 0 0;padding:16px;border-radius:18px;background:var(--fill);font-size:14px;color:var(--ink2)}
+.sim{font-size:12px;color:var(--ink3);margin:8px 2px 0}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ctop b{font-size:18px}
+.ctop .seg{width:190px}
+
+/* Logos */
+.logo{position:relative;overflow:hidden}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:7px;background:#fff;border-radius:inherit}
+.logo.lg img{padding:9px}
+.favbtn{grid-column:1/-1}
+.favbtn.on{color:#b37f00;background:rgba(255,184,0,.18)}
+@media (prefers-color-scheme:dark){.favbtn.on{color:#ffcc33}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -261,9 +330,28 @@ footer a{color:inherit}
     </form>
   </div>
 
+  <section class="card g tip" id="tip" aria-live="polite"></section>
+
   <div id="banner"></div>
 
   <section class="card g hero" id="hero" tabindex="0" role="button" aria-label="Bester Deal"></section>
+
+  <div id="favWrap" hidden>
+    <div class="sec"><b>Favoriten</b><span id="favInfo"></span></div>
+    <div class="favs" id="favs"></div>
+  </div>
+
+  <section class="card g" id="flow">
+    <div class="ctop"><b id="flowT">Preisverlauf</b>
+      <div class="seg sm" id="spanSeg" style="--n:3;--i:2">
+        <i class="th" aria-hidden="true"></i>
+        <button type="button" data-v="1">24 Std</button>
+        <button type="button" data-v="3">3 Tage</button>
+        <button type="button" data-v="7">7 Tage</button>
+      </div>
+    </div>
+    <div id="flowBody"></div>
+  </section>
 
   <section class="card g">
     <div class="seg" id="fuelSeg" style="--n:3;--i:0">
@@ -317,36 +405,69 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const eur = v => f2.format(v) + ' €';
 const km = d => (d < 10 ? f1.format(d) : f0.format(d)) + ' km';
 const FUEL = {e5: 'Super E5', e10: 'Super E10', diesel: 'Diesel'};
-const API = 'https://creativecommons.tankerkoenig.de/json/list.php';
+const FI = {e5: 1, e10: 2, diesel: 3};
+const API = 'https://creativecommons.tankerkoenig.de/json/';
 const GEO = 'https://nominatim.openstreetmap.org';
+const H = 3600e3, DAY = 24 * H;
 
-/* ---------- Einstellungen ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, pos: null};
-let S;
-try { S = {...DEF, ...JSON.parse(localStorage.getItem('tankradar') || '{}')}; } catch { S = {...DEF}; }
-const save = () => { try { localStorage.setItem('tankradar', JSON.stringify(S)); } catch {} };
+/* ---------- Einstellungen & Speicher ---------- */
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, pos: null, span: 7, rule: 'auto', favs: {}};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let S = {...DEF, ...load('tankradar', {})};
+if (!S.favs || typeof S.favs !== 'object') S.favs = {};
+const save = () => store('tankradar', S);
+// Verlauf: st = {id: [[t,e5,e10,diesel],...]}, seen = {id: t}, area = [[t,lat,lng,rad,e5,e10,diesel],...]
+let HIST = {st: {}, seen: {}, area: [], ...load('tankradar-hist', {})};
 
-const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 30, req: 0};
+const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 30, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
-const price = p => { const s = p.toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
+const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
-const hue = n => { const k = String(n || '').toLowerCase().split(/[\s!.-]/)[0]; if (k in HUES) return HUES[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
-const logo = (n, cls = '') => { const h = hue(n); return `<div class="logo ${cls} ${h >= 38 && h <= 62 ? 'dk' : ''}" style="--h:${h}" aria-hidden="true">${esc(initials(n))}</div>`; };
+const DOMAINS = {aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
+const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
+const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
+const badLogo = new Set();
+const logo = (n, cls = '') => {
+  const h = hue(n), d = DOMAINS[bkey(n)];
+  const img = d && !badLogo.has(d) ? `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=128" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
+  return `<div class="logo ${cls} ${h >= 38 && h <= 62 ? 'dk' : ''}" style="--h:${h}" aria-hidden="true">${esc(initials(n))}${img}</div>`;
+};
+// Logo nicht ladbar oder nur Mini-Icon: Initialen zeigen
+const dropLogo = img => { badLogo.add(img.dataset.d); img.remove(); };
+document.addEventListener('error', e => { if (e.target.matches?.('.logo img')) dropLogo(e.target); }, true);
+document.addEventListener('load', e => { if (e.target.matches?.('.logo img') && e.target.naturalWidth < 32) dropLogo(e.target); }, true);
+
 const title = s => (s.brand && s.brand.trim()) || s.name || 'Tankstelle';
 const addr = s => [[s.street, s.houseNumber].filter(Boolean).join(' '), [s.postCode, s.place].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const hav = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180; const x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const num = v => (typeof v === 'number' && v > 0 ? v : null);
-const time = d => d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+const time = d => new Date(d).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+const wd = d => new Date(d).toLocaleDateString('de-DE', {weekday: 'short'}).replace('.', '');
+const dur = ms => { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} Std ${m % 60} Min` : `${m} Min`; };
+const rnd32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+
+/* ---------- Preisregel & typischer Tagesverlauf ---------- */
+// Seit 1. April 2026 dürfen Preise nur um 12 Uhr steigen; laut Bundestagsbeschluss fällt die Regel ab 1. Januar 2027 weg.
+const R12_FROM = new Date(2026, 3, 1), R12_TO = new Date(2027, 0, 1);
+const regime = (d = new Date()) => S.rule === 'r12' ? 'r12' : S.rule === 'free' ? 'free' : (d >= R12_FROM && d < R12_TO ? 'r12' : 'free');
+const PATTERN = {
+  // 12-Uhr-Regel: Sprung um 12 Uhr, danach sinken die Preise bis zum nächsten Vormittag
+  r12: Array.from({length: 24}, (_, h) => 1 - ((h - 12 + 24) % 24) / 23),
+  // Muster vor der 12-Uhr-Regel (ADAC): morgens teuer, abends 17–22 Uhr günstig, 19–20 Uhr am günstigsten
+  free: [.85, .85, .85, .85, .88, .92, .97, 1, .9, .75, .65, .6, .62, .55, .5, .45, .5, .25, .2, .05, .1, .2, .7, .8]
+};
 
 /* ---------- Beispieldaten ohne API-Key ---------- */
 function demoStations(pos) {
-  let a = (Math.round(pos.lat * 100) * 7919 + Math.round(pos.lng * 100) * 104729) >>> 0;
-  const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rnd = rnd32((Math.round(pos.lat * 100) * 7919 + Math.round(pos.lng * 100) * 104729) >>> 0);
   const brands = [['ARAL', .05], ['Shell', .06], ['ESSO', .04], ['TotalEnergies', .03], ['JET', -.04], ['STAR', -.01], ['AVIA', .01], ['HEM', -.03], ['bft', -.02], ['Agip', .02], ['Raiffeisen', -.03], ['Freie Tankstelle', -.05], ['Westfalen', 0], ['OMV', .02]];
   const streets = ['Hauptstraße', 'Bahnhofstraße', 'Industriestraße', 'Berliner Straße', 'Am Markt', 'Ringstraße', 'Gewerbepark', 'Lindenallee', 'Schulstraße', 'Mühlenweg', 'Landstraße', 'Gartenstraße', 'Kirchstraße', 'Dorfstraße'];
-  const base = 1.72 + rnd() * .06, out = [];
+  const hr = new Date().getHours(), lvl = PATTERN[regime()][hr];
+  const base = 1.68 + rnd() * .06 + lvl * .09, out = [];
   for (let i = 0; i < 48; i++) {
     const [brand, off] = brands[Math.floor(rnd() * brands.length)];
     const d = .25 + 24.6 * rnd() ** 1.7, ang = rnd() * Math.PI * 2;
@@ -362,8 +483,80 @@ function demoStations(pos) {
   }
   return out;
 }
+// Simulierter 7-Tage-Verlauf für den Beispielmodus, endet beim aktuellen Preis
+function demoSeries(seed, now) {
+  const rnd = rnd32(hash(seed)), L = PATTERN[regime()], pts = [];
+  let base = 0;
+  const start = new Date(now - 7 * DAY); start.setMinutes(0, 0, 0);
+  for (let t = +start; t <= now; t += H) {
+    const h = new Date(t).getHours();
+    if (h === 12) base += (rnd() - .5) * .03;
+    const v = Math.round((base + L[h] * .1 + (rnd() - .5) * .012) * 100) / 100;
+    if (!pts.length || pts[pts.length - 1].v !== v) pts.push({t, v});
+  }
+  const shift = cur => pts.map(p => ({t: p.t, v: Math.round((p.v - pts[pts.length - 1].v + cur) * 1000) / 1000}));
+  return shift;
+}
+
+/* ---------- Verlauf speichern ---------- */
+function record(rows) {
+  const t = Date.now();
+  for (const s of rows) {
+    const a = HIST.st[s.id] || (HIST.st[s.id] = []);
+    const e = [t, s.e5 || 0, s.e10 || 0, s.diesel || 0], last = a[a.length - 1];
+    if (!last || last[1] !== e[1] || last[2] !== e[2] || last[3] !== e[3]) a.push(e);
+    HIST.seen[s.id] = t;
+  }
+  // Günstigster Preis im Umkreis
+  const inR = rows.filter(s => s.dist <= S.rad && s.isOpen !== false);
+  const mn = f => { const v = inR.map(s => s[f]).filter(Boolean); return v.length ? Math.min(...v) : 0; };
+  if (inR.length && S.pos) HIST.area.push([t, +S.pos.lat.toFixed(3), +S.pos.lng.toFixed(3), S.rad, mn('e5'), mn('e10'), mn('diesel')]);
+  // Aufräumen: 14 Tage, höchstens 250 Tankstellen
+  const cut = t - 14 * DAY;
+  HIST.area = HIST.area.filter(a => a[0] > cut).slice(-3000);
+  const ids = Object.keys(HIST.st).sort((a, b) => (HIST.seen[b] || 0) - (HIST.seen[a] || 0));
+  ids.forEach((id, i) => {
+    const keep = (HIST.st[id] || []).filter((e, j, arr) => e[0] > cut || (arr[j + 1] && arr[j + 1][0] > cut));
+    if (i >= 250 && !S.favs[id] || !keep.length) { delete HIST.st[id]; delete HIST.seen[id]; } else HIST.st[id] = keep;
+  });
+  store('tankradar-hist', HIST);
+}
+// Punkte (Stufenlinie) einer Tankstelle für die gewählte Sorte
+function stationSeries(r) {
+  if (st.demo) return demoSeries(r.id + S.fuel, Date.now())(r[S.fuel]);
+  return (HIST.st[r.id] || []).map(e => ({t: e[0], v: e[FI[S.fuel]]})).filter(p => p.v > 0);
+}
+function areaSeries() {
+  if (st.demo) return st.cheap ? demoSeries('area' + S.fuel + (S.pos ? S.pos.lat.toFixed(2) : ''), Date.now())(st.cheap) : [];
+  if (!S.pos) return [];
+  return HIST.area.filter(a => hav(a[1], a[2], S.pos.lat, S.pos.lng) < 3).map(a => ({t: a[0], v: a[FI[S.fuel] + 3]})).filter(p => p.v > 0);
+}
+// Eigener Tagesverlauf aus gespeicherten Daten (nur wenn genug vorhanden)
+function ownPattern() {
+  if (st.demo) return null;
+  const pts = areaSeries().filter(p => p.t > Date.now() - 14 * DAY);
+  const byDay = {};
+  for (const p of pts) { const d = new Date(p.t).toDateString(); (byDay[d] = byDay[d] || []).push(p); }
+  const days = Object.values(byDay).filter(a => a.length >= 2);
+  if (days.length < 3) return null;
+  const sum = Array(24).fill(0), cnt = Array(24).fill(0);
+  for (const a of days) { const m = Math.min(...a.map(p => p.v)); for (const p of a) { const h = new Date(p.t).getHours(); sum[h] += p.v - m; cnt[h]++; } }
+  if (cnt.filter(Boolean).length < 14) return null;
+  const avg = sum.map((s, h) => (cnt[h] ? s / cnt[h] : null)), v = avg.filter(x => x != null);
+  const lo = Math.min(...v), hi = Math.max(...v);
+  if (hi - lo < .01) return null;
+  return {L: avg.map(x => (x == null ? null : (x - lo) / (hi - lo))), days: days.length, n: pts.length};
+}
 
 /* ---------- Laden ---------- */
+async function api(path, params) {
+  const q = new URLSearchParams({...params, apikey: S.key.trim()});
+  const res = await fetch(`${API}${path}?${q}`);
+  const j = await res.json().catch(() => ({ok: false, message: 'Ungültige Antwort (' + res.status + ')'}));
+  if (!j.ok) throw new Error(j.message || 'Unbekannter Fehler');
+  return j;
+}
+
 async function loadStations(force) {
   if (!S.pos) { render(); return; }
   const fk = `${S.pos.lat.toFixed(4)},${S.pos.lng.toFixed(4)}|${S.key}`;
@@ -376,13 +569,12 @@ async function loadStations(force) {
       st.stations = demoStations(S.pos); st.demo = true; st.fetchedRad = 25;
     } else {
       const rad = Math.min(25, Math.max(S.rad, 5));
-      const u = `${API}?lat=${S.pos.lat.toFixed(5)}&lng=${S.pos.lng.toFixed(5)}&rad=${rad}&sort=dist&type=all&apikey=${encodeURIComponent(S.key.trim())}`;
-      const res = await fetch(u);
-      const j = await res.json().catch(() => ({ok: false, message: 'Ungültige Antwort (' + res.status + ')'}));
-      if (!j.ok) throw new Error(j.message || 'Unbekannter Fehler');
+      const j = await api('list.php', {lat: S.pos.lat.toFixed(5), lng: S.pos.lng.toFixed(5), rad, sort: 'dist', type: 'all'});
       if (id !== st.req) return;
       st.stations = (j.stations || []).map(s => ({...s, e5: num(s.e5), e10: num(s.e10), diesel: num(s.diesel), dist: +s.dist || hav(S.pos.lat, S.pos.lng, s.lat, s.lng)}));
       st.demo = false; st.fetchedRad = rad;
+      await loadFavPrices();
+      record([...st.stations.filter(s => s.dist <= S.rad || S.favs[s.id]), ...favOutside()]);
     }
     st.fetchKey = fk; st.at = new Date(); st.shown = 30;
   } catch (e) {
@@ -391,6 +583,23 @@ async function loadStations(force) {
   }
   if (id !== st.req) return;
   st.loading = false; compute(); render();
+}
+
+// Favoriten außerhalb des geladenen Umkreises einzeln abfragen (max. 10 pro Anfrage)
+async function loadFavPrices() {
+  const have = new Set(st.stations.map(s => s.id));
+  const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-'));
+  st.favPrices = {};
+  for (let i = 0; i < ids.length; i += 10) {
+    try {
+      const j = await api('prices.php', {ids: ids.slice(i, i + 10).join(',')});
+      for (const [id, p] of Object.entries(j.prices || {})) st.favPrices[id] = {e5: num(p.e5), e10: num(p.e10), diesel: num(p.diesel), isOpen: p.status === 'open'};
+    } catch {}
+  }
+}
+function favOutside() {
+  const have = new Set(st.stations.map(s => s.id));
+  return Object.values(S.favs).filter(f => !have.has(f.id) && st.favPrices[f.id]).map(f => ({...f, ...st.favPrices[f.id], dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0}));
 }
 
 function locate() {
@@ -435,18 +644,22 @@ async function search(q) {
 }
 
 /* ---------- Rechnen ---------- */
-function compute() {
+function enrich(s, ref) {
   const f = S.fuel, mult = S.factor * (S.round ? 2 : 1), lpk = S.cons / 100;
-  let rows = st.stations.filter(s => s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen)).map(s => {
-    const p = s[f], tripKm = s.dist * mult, tripL = tripKm * lpk, fill = p * S.liters, trip = p * tripL;
-    return {...s, p, tripKm, tripL, fill, trip, total: fill + trip};
-  });
-  const ref = rows.reduce((a, b) => (!a || b.dist < a.dist ? b : a), null);
-  for (const r of rows) {
-    r.save = ref.total - r.total; r.isRef = r === ref;
+  const p = s[f], tripKm = s.dist * mult, tripL = tripKm * lpk, fill = p * S.liters, trip = p * tripL;
+  const r = {...s, p, tripKm, tripL, fill, trip, total: fill + trip};
+  if (ref) {
+    r.save = ref.total - r.total; r.isRef = ref.id === r.id;
     const k = mult * lpk;
     r.be = k > 0 ? (ref.total / r.p - S.liters) / k : Infinity;
   }
+  return r;
+}
+function compute() {
+  const f = S.fuel;
+  let rows = st.stations.filter(s => s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen)).map(s => enrich(s));
+  const ref = rows.reduce((a, b) => (!a || b.dist < a.dist ? b : a), null);
+  rows = rows.map(r => enrich(r, ref));
   const by = {
     price: (a, b) => a.p - b.p || a.dist - b.dist,
     dist: (a, b) => a.dist - b.dist,
@@ -454,9 +667,165 @@ function compute() {
     name: (a, b) => title(a).localeCompare(title(b), 'de') || a.dist - b.dist
   };
   rows.sort(by[S.sort] || by.price);
-  st.rows = rows; st.ref = ref;
+  st.rows = rows; st.ref = ref && rows.find(r => r.isRef);
   st.cheap = rows.length ? Math.min(...rows.map(r => r.p)) : null;
   st.best = rows.reduce((a, b) => (b.save > .005 && (!a || b.save > a.save) ? b : a), null);
+}
+// Alle Favoriten mit aktuellen Preisen (im Umkreis oder einzeln geladen)
+function favRows() {
+  const all = [...st.stations, ...(st.demo ? [] : favOutside())];
+  return Object.values(S.favs).map(f => {
+    const s = all.find(x => x.id === f.id);
+    return s && s[S.fuel] ? enrich(s, st.ref) : {...f, missing: true, dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0};
+  }).sort((a, b) => (a.missing - b.missing) || (a.p || 9) - (b.p || 9));
+}
+function findRow(id) {
+  id = String(id);
+  return st.rows.find(x => String(x.id) === id) || favRows().find(x => String(x.id) === id && !x.missing);
+}
+
+/* ---------- Tank-Tipp ---------- */
+function advice() {
+  const now = new Date(), hr = now.getHours(), reg = regime(now), own = ownPattern();
+  const L = own ? own.L : PATTERN[reg];
+  const known = L.filter(x => x != null).sort((a, b) => a - b);
+  const thr = known[Math.min(3, known.length - 1)];
+  const cheap = h => L[h] != null && L[h] <= thr + 1e-9;
+  // nächstes günstiges Zeitfenster
+  let k = 0; while (k < 48 && !cheap((hr + k) % 24)) k++;
+  let e = k; while (e < k + 24 && cheap((hr + e) % 24)) e++;
+  const sH = (hr + k) % 24, eH = (hr + e) % 24, tomorrow = hr + k >= 24;
+  const win = k === 0 ? `bis ${eH} Uhr` : `${tomorrow ? 'morgen' : 'heute'} ${sH}–${eH} Uhr`;
+  const lv = L[hr] ?? .5;
+  let state = cheap(hr) ? 'go' : lv >= .6 ? 'wait' : 'mid';
+  let head = {go: 'Jetzt tanken', wait: 'Besser warten', mid: 'Okay – aber es geht günstiger'}[state];
+  let text;
+  if (own) text = {go: `Laut deinen gespeicherten Preisen ist jetzt die günstigste Tageszeit (${win}).`, wait: `Laut deinen gespeicherten Preisen ist es gerade eher teuer. Günstiger: <strong>${win}</strong>.`, mid: `Am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
+  else if (reg === 'r12') {
+    const noon = new Date(now); noon.setHours(12, 0, 0, 0);
+    if (state === 'go') text = `Kurz vor 12 Uhr ist Sprit meist am günstigsten. Um 12 Uhr dürfen die Preise wieder steigen – noch <strong>${dur(noon - now)}</strong>.`;
+    else if (state === 'wait') text = hr >= 12 && hr < 17 ? `Um 12 Uhr wurden die Preise angehoben. Bis morgen Vormittag sinken sie meist wieder – am günstigsten <strong>${win}</strong>.` : `Die Preise sinken seit Mittag, sind aber noch eher hoch. Am günstigsten ist es meist <strong>${win}</strong>.`;
+    else text = hr < 12 ? `Die Preise sinken noch. Am günstigsten wird es meist <strong>${win}</strong>, spätestens vor 12 Uhr tanken.` : `Die Preise sinken seit Mittag. Wenn es nicht eilt: <strong>${win}</strong> ist es meist am günstigsten.`;
+  } else {
+    if (state === 'go') text = `Abends ist Sprit meist am günstigsten – jetzt ist ein gutes Zeitfenster (${win}).`;
+    else if (state === 'wait') text = hr >= 4 && hr < 12 ? `Morgens ist Sprit meist am teuersten. Günstiger wird es meist <strong>${win}</strong>.` : `Nachts ist Sprit meist teurer. Günstiger wird es meist <strong>${win}</strong>.`;
+    else text = `Am günstigsten ist es meist <strong>${win}</strong>.`;
+  }
+  // Wochenvergleich aus eigenen Daten
+  let week = '';
+  const pts = areaSeries().filter(p => p.t > Date.now() - 7 * DAY);
+  if (!st.demo && st.cheap && pts.length >= 4 && pts[pts.length - 1].t - pts[0].t > DAY) {
+    const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), avg = pts.reduce((s, p) => s + p.v, 0) / pts.length;
+    const d = Math.round((st.cheap - avg) * 100);
+    if (st.cheap <= lo + .005) { state = 'go'; head = 'Jetzt tanken – Wochentief'; }
+    week = st.cheap <= lo + .005 ? `Der günstigste Preis im Umkreis ist gerade so niedrig wie seit 7 Tagen nicht.`
+      : st.cheap >= hi - .005 && hi - lo > .03 ? `Der günstigste Preis im Umkreis ist gerade am oberen Ende der letzten 7 Tage.`
+      : d === 0 ? 'Der günstigste Preis im Umkreis liegt genau auf deinem 7-Tage-Schnitt.'
+      : `Der günstigste Preis im Umkreis liegt ${Math.abs(d)} ct ${d < 0 ? 'unter' : 'über'} deinem 7-Tage-Schnitt.`;
+  }
+  let extra = '';
+  if (now >= new Date(2026, 11, 1) && now < new Date(2027, 0, 1)) extra = 'Ab 1. Januar 2027 fällt laut Berichten der Tankrabatt (knapp 17 ct/l) weg und die 12-Uhr-Regel endet. Vor Silvester noch volltanken dürfte sich lohnen.';
+  const src = own ? `Grundlage: ${own.n} gespeicherte Preise aus ${own.days} Tagen in deiner Gegend.`
+    : reg === 'r12' ? 'Grundlage: 12-Uhr-Regel (seit 1. April 2026 dürfen Preise nur um 12 Uhr steigen) und ADAC-Auswertungen. Dein eigener Verlauf ersetzt das automatisch, sobald genug Daten da sind.'
+    : 'Grundlage: typischer Tagesverlauf ohne 12-Uhr-Regel (ADAC). Wie sich die Preise ab 2027 genau verhalten, ist noch offen – dein eigener Verlauf ersetzt das automatisch.';
+  return {state, head, text, week, extra, src, L, hr, now};
+}
+const ICONS = {
+  go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',
+  mid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>'
+};
+function renderTip() {
+  const a = advice();
+  const pos = (a.hr + a.now.getMinutes() / 60) / 24 * 100;
+  $('tip').className = 'card g tip ' + a.state;
+  $('tip').innerHTML = `<div class="th2"><div class="ic">${ICONS[a.state]}</div><div><span>Tank-Tipp · ${time(a.now)} Uhr</span><b>${esc(a.head)}</b></div></div>
+    <p>${a.text}</p>
+    <div class="day" role="img" aria-label="Typischer Tagesverlauf: grün günstig, orange teuer">${a.L.map(l => (l == null ? '<i class="na"></i>' : `<i style="--l:${l.toFixed(2)}"></i>`)).join('')}<span class="now" style="left:${pos}%"></span></div>
+    <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+    <div class="dayk"><span>günstig</span><span class="e">teuer</span><span class="n">jetzt</span></div>
+    ${a.week ? `<p>${esc(a.week)}</p>` : ''}
+    ${a.extra ? `<p class="xnote">${esc(a.extra)}</p>` : ''}
+    <p class="src">${esc(a.src)}</p>`;
+}
+
+/* ---------- Diagramm ---------- */
+const charts = new Map();
+function chart(el, pts, days, opt = {}) {
+  el.innerHTML = '<svg aria-hidden="true"></svg><div class="tt"></div>';
+  const svg = el.firstChild, tt = el.lastChild;
+  const to = Date.now(), from = to - days * DAY;
+  // Stufenlinie: letzter Wert vor dem Zeitraum gilt am Anfang weiter
+  const before = pts.filter(p => p.t <= from).pop();
+  let P = pts.filter(p => p.t > from);
+  if (before) P = [{t: from, v: before.v}, ...P];
+  const end = opt.end ? Math.min(to, opt.end) : to;
+  const draw = () => {
+    const W = el.clientWidth || 300, Ht = 170, l = 4, r = 46, t = 10, b = 24;
+    if (!P.length) return;
+    let lo = Math.min(...P.map(p => p.v)), hi = Math.max(...P.map(p => p.v));
+    if (hi - lo < .04) { const m = (hi + lo) / 2; lo = m - .02; hi = m + .02; }
+    const step = hi - lo > .2 ? .1 : hi - lo > .08 ? .05 : .02;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const X = tm => l + (tm - from) / (to - from) * (W - l - r), Y = v => t + (hi - v) / (hi - lo) * (Ht - t - b);
+    let d = `M${X(P[0].t)},${Y(P[0].v)}`;
+    for (let i = 1; i < P.length; i++) d += `H${X(P[i].t)}V${Y(P[i].v)}`;
+    d += `H${X(end)}`;
+    const area = `${d}V${Ht - b}H${X(P[0].t)}Z`;
+    let g = '';
+    for (let v = lo; v <= hi + 1e-9; v += step) g += `<line class="gl" x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${W - r + 6}" y="${Y(v) + 4}">${f2.format(v)}</text>`;
+    // X-Achse: Tage bzw. Stunden; gestrichelt = 12 Uhr
+    const d0 = new Date(from); d0.setHours(0, 0, 0, 0);
+    for (let tm = +d0; tm <= to; tm += days > 1 ? DAY : 6 * H) {
+      if (tm < from) continue;
+      const x = X(tm), lbl = days > 1 ? wd(tm) : new Date(tm).getHours() + ' Uhr';
+      g += `<line class="gl" x1="${x}" x2="${x}" y1="${t}" y2="${Ht - b}" stroke-opacity=".15"/><text class="ax" x="${x + 3}" y="${Ht - 6}">${lbl}</text>`;
+    }
+    if (opt.noon) for (let tm = +d0 + 12 * H; tm <= to; tm += DAY) if (tm > from) g += `<line class="noon" x1="${X(tm)}" x2="${X(tm)}" y1="${t}" y2="${Ht - b}"/>`;
+    const dots = P.length <= 40 ? P.filter(p => p.t > from).map(p => `<circle class="pt" r="4" cx="${X(p.t)}" cy="${Y(p.v)}"/>`).join('') : '';
+    const lp = P[P.length - 1];
+    svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`);
+    svg.innerHTML = `${g}<path class="ar" d="${area}"/><path class="ln" d="${d}"/>${dots}<circle class="pt" r="5" cx="${X(end)}" cy="${Y(lp.v)}"/><line class="cx" y1="${t}" y2="${Ht - b}" visibility="hidden"/>`;
+    const cx = svg.lastChild;
+    const at = tm => { let v = null; for (const p of P) { if (p.t <= tm) v = p.v; else break; } return v; };
+    const move = e => {
+      const rect = svg.getBoundingClientRect(), x = Math.max(l, Math.min(X(end), e.clientX - rect.left));
+      const tm = from + (x - l) / (W - l - r) * (to - from), v = at(tm);
+      if (v == null) { hide(); return; }
+      cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.setAttribute('visibility', 'visible');
+      tt.style.display = 'block'; tt.style.left = Math.max(60, Math.min(W - 60, x)) + 'px';
+      tt.innerHTML = `${wd(tm)} ${time(tm)} · <b>${price(v)}</b>`;
+    };
+    const hide = () => { cx.setAttribute('visibility', 'hidden'); tt.style.display = 'none'; };
+    svg.onpointermove = move; svg.onpointerdown = move; svg.onpointerleave = hide; svg.onpointerup = e => { if (e.pointerType !== 'mouse') hide(); };
+  };
+  draw();
+  charts.get(el)?.disconnect();
+  const ro = new ResizeObserver(draw); ro.observe(el); charts.set(el, ro);
+  const vals = P.filter(p => p.t >= from).map(p => p.v);
+  return vals.length ? {lo: Math.min(...vals), hi: Math.max(...vals), cur: lp(P)} : null;
+}
+const lp = P => P[P.length - 1].v;
+
+function flowHTML(pts, days, what) {
+  const n = pts.filter(p => p.t > Date.now() - days * DAY).length;
+  if (pts.length < 2 || (n < 1 && !pts.some(p => p.t <= Date.now() - days * DAY))) {
+    return `<div class="chempty">${st.demo || !S.key ? 'Mit API-Key entsteht hier dein echter Preisverlauf.' : `Dein Preisverlauf entsteht automatisch: Jedes Mal, wenn du die App öffnest, merkt sie sich die Preise${what ? ' ' + what : ''}. Nach ein paar Tagen siehst du hier, wie sich die Preise entwickeln.`}${pts.length === 1 ? `<br><br>Bisher 1 Messung: ${price(pts[0].v)} um ${time(pts[0].t)} Uhr.` : ''}</div>`;
+  }
+  return '<div class="chw"></div><div class="chs"></div>' + (st.demo ? '<p class="sim">Simulierte Beispieldaten – mit API-Key siehst du deinen echten Verlauf.</p>' : '');
+}
+function fillFlow(box, pts, days, opt) {
+  const w = box.querySelector('.chw'); if (!w) return;
+  const s = chart(w, pts, days, opt);
+  if (s) box.querySelector('.chs').innerHTML = `<div class="stat"><span>Tief</span><b>${price(s.lo)}</b></div><div class="stat"><span>Hoch</span><b>${price(s.hi)}</b></div><div class="stat"><span>Jetzt</span><b>${price(s.cur)}</b></div>`;
+}
+function renderFlow() {
+  setSeg($('spanSeg'), String(S.span));
+  $('flowT').textContent = `Günstigster im Umkreis · ${FUEL[S.fuel]}`;
+  const pts = S.pos ? areaSeries() : [];
+  const body = $('flowBody');
+  body.innerHTML = flowHTML(pts, S.span, 'im Umkreis');
+  fillFlow(body, pts, S.span, {noon: regime() === 'r12'});
 }
 
 /* ---------- Darstellung ---------- */
@@ -464,22 +833,35 @@ function renderLoc() {
   $('locLbl').textContent = st.locating ? 'Standort wird gesucht…' : S.pos ? S.pos.label : 'Kein Standort';
   $('btnLoc').classList.toggle('busy', st.locating);
 }
-
 function setSeg(el, v) {
   const b = [...el.querySelectorAll('button')], i = Math.max(0, b.findIndex(x => x.dataset.v === v));
   el.style.setProperty('--i', i);
   b.forEach((x, j) => x.setAttribute('aria-pressed', j === i));
 }
-
 function renderControls() {
   setSeg($('fuelSeg'), S.fuel); setSeg($('sortSeg'), S.sort);
   $('rad').value = S.rad; $('rad').style.setProperty('--p', ((S.rad - 1) / 24 * 100) + '%');
   $('radOut').textContent = S.rad + ' km';
   $('open').checked = S.open;
 }
+function trend(r) {
+  if (st.demo) { const s = stationSeries(r); if (s.length < 2) return ''; const d = Math.round((s[s.length - 1].v - s[s.length - 2].v) * 100); return d ? `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>` : ''; }
+  const a = (HIST.st[r.id] || []).map(e => e[FI[S.fuel]]).filter(Boolean);
+  for (let i = a.length - 2; i >= 0; i--) if (a[i] !== a[a.length - 1]) { const d = Math.round((a[a.length - 1] - a[i]) * 100); return `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>`; }
+  return '';
+}
+function renderFavs() {
+  const list = favRows();
+  $('favWrap').hidden = !list.length;
+  if (!list.length) return;
+  $('favInfo').textContent = `${list.length} gespeichert`;
+  $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
+    ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
+    <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r) || (r.isOpen ? '' : '<span class="tr up">geschlossen</span>')}</button>`).join('');
+}
 
 function render() {
-  renderLoc(); renderControls();
+  renderLoc(); renderControls(); renderTip();
   const B = [];
   if (st.err) B.push(`<div class="banner g err"><p>${esc(st.err)}</p></div>`);
   if (st.demo && !st.loading) B.push(`<div class="banner g"><div><b>Beispielpreise</b><p>Für echte Live-Preise trage deinen kostenlosen Tankerkönig-API-Key ein.</p></div><button type="button" class="pillbtn" data-act="settings">Key eintragen</button></div>`);
@@ -509,6 +891,8 @@ function render() {
         <div class="stat"><span>Spanne</span><b>${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</b></div>
       </div>`;
   }
+  renderFavs();
+  renderFlow();
 
   $('count').textContent = S.pos ? `${rows.length} ${rows.length === 1 ? 'Tankstelle' : 'Tankstellen'}` : 'Tankstellen';
   $('upd').textContent = st.at ? `im Umkreis von ${S.rad} km · Stand ${time(st.at)}` : '';
@@ -520,7 +904,7 @@ function render() {
     const sv = r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap ? '<span class="tag cheap">Günstigste</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
-      <div class="mid"><div class="nm">${esc(title(r))}</div><div class="ad">${esc(addr(r))}</div>
+      <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
       <div class="meta"><span>${km(r.dist)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${tags}</div></div>
       <div class="rt"><div class="pr">${price(r.p)}</div>${sv}</div></button></li>`;
   }).join('');
@@ -532,7 +916,7 @@ function render() {
 const sheet = $('sheet');
 let lastFocus = null;
 function openSheet(html, label) {
-  lastFocus = document.activeElement;
+  if (!sheet.classList.contains('on')) lastFocus = document.activeElement;
   $('sheetBody').innerHTML = html; sheet.setAttribute('aria-label', label);
   sheet.scrollTop = 0; sheet.style.transform = '';
   sheet.classList.add('on'); $('scrim').classList.add('on'); document.body.classList.add('lock');
@@ -541,52 +925,68 @@ function openSheet(html, label) {
 function closeSheet() {
   sheet.classList.remove('on'); $('scrim').classList.remove('on'); document.body.classList.remove('lock');
   sheet.style.transform = '';
-  if (sheet.dataset.mode === 'settings') { sheet.dataset.mode = ''; loadStations(); }
+  if (sheet.dataset.mode === 'settings') loadStations(S.key !== sheet.dataset.key);
+  sheet.dataset.mode = '';
   lastFocus?.focus?.({preventScroll: true});
 }
 
+function toggleFav(r) {
+  if (S.favs[r.id]) delete S.favs[r.id];
+  else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng};
+  save();
+  if (!st.demo && S.favs[r.id]) record([r]);
+  render();
+  const b = $('favBtn');
+  if (b) { const on = !!S.favs[r.id]; b.classList.toggle('on', on); b.textContent = on ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'; }
+}
+
 function showDetail(id) {
-  const r = st.rows.find(x => String(x.id) === String(id)); if (!r) return;
+  const r = findRow(id); if (!r) return;
   const ref = st.ref;
-  sheet.dataset.mode = 'detail';
-  let verdict;
-  if (r.isRef) verdict = `<div class="verdict ref"><b>Nächste Tankstelle</b>Mit ihr werden alle anderen verglichen.</div>`;
-  else if (r.save > .005) verdict = `<div class="verdict good"><b>Lohnt sich: ${eur(r.save)} gespart</b>gegenüber ${esc(title(ref))} (${km(ref.dist)}), inklusive Sprit für den Umweg.</div>`;
-  else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${km(ref.dist)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
-  let hint = '';
-  if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
-    const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
-    hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Luftlinie entfernt.` +
-      (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
-  }
-  else if (!r.isRef && r.p >= ref.p) hint = `Hier ist der Literpreis nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nie lohnen.`;
+  sheet.dataset.mode = 'detail'; sheet.dataset.id = r.id;
+  let verdict = '', hint = '', calc = '';
   const way = S.round ? 'hin & zurück' : 'einfache Strecke';
-  const html = `
-    <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
-    <p class="addr">${esc(addr(r))}</p>
-    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">≈ ${km(r.dist * S.factor)} Strecke</span></div>
-    <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? price(r[f]) : '–'}</b></div>`).join('')}</div>
-    <h3>Lohnt sich die Fahrt?</h3>
-    ${verdict}
-    <div class="calc">
+  if (ref) {
+    if (r.isRef) verdict = `<div class="verdict ref"><b>Nächste Tankstelle</b>Mit ihr werden alle anderen verglichen.</div>`;
+    else if (r.save > .005) verdict = `<div class="verdict good"><b>Lohnt sich: ${eur(r.save)} gespart</b>gegenüber ${esc(title(ref))} (${km(ref.dist)}), inklusive Sprit für den Umweg.</div>`;
+    else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${km(ref.dist)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
+    if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
+      const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
+      hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Luftlinie entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
+    } else if (!r.isRef && r.p >= ref.p) hint = `Hier ist der Literpreis nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nie lohnen.`;
+    calc = `<div class="calc">
       <div><span>Tanken: ${f0.format(S.liters)} l × ${f3.format(r.p)} €</span><span>${eur(r.fill)}</span></div>
       <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.trip)}</span></div>
       <div class="tot"><span>Gesamtkosten</span><span>${eur(r.total)}</span></div>
       <div><span>Effektiver Literpreis</span><span>${f3.format(r.total / S.liters)} €</span></div>
       ${r.isRef ? '' : `<div><span>Nächste: ${esc(title(ref))} (${f3.format(ref.p)} €)</span><span>${eur(ref.total)}</span></div>`}
-    </div>
+    </div>`;
+  }
+  const fav = !!S.favs[r.id];
+  const pts = stationSeries(r);
+  const html = `
+    <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
+    <p class="addr">${esc(addr(r))}</p>
+    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">≈ ${km(r.dist * S.factor)} Strecke</span></div>
+    <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? price(r[f]) : '–'}</b></div>`).join('')}</div>
+    ${ref ? `<h3>Lohnt sich die Fahrt?</h3>${verdict}${calc}` : ''}
     ${hint ? `<p class="hint">${hint}</p>` : ''}
-    <p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und Faktor ${f1.format(S.factor)} für Straße statt Luftlinie. Ändern in den Einstellungen.</p>
+    ${ref ? `<p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und Faktor ${f1.format(S.factor)} für Straße statt Luftlinie. Ändern in den Einstellungen.</p>` : ''}
+    <h3>Preisverlauf hier · ${FUEL[S.fuel]}</h3>
+    <div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div>
     ${st.demo ? '<p class="hint"><b>Hinweis:</b> Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}
     <div class="nav">
+      <button type="button" class="btn favbtn ${fav ? 'on' : ''}" id="favBtn">${fav ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'}</button>
       <a class="btn pri" href="https://maps.apple.com/?daddr=${r.lat},${r.lng}&dirflg=d" target="_blank" rel="noopener">Apple Karten</a>
       <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>
     </div>`;
   openSheet(html, title(r));
+  fillFlow($('dFlow'), pts, 7, {noon: regime() === 'r12', end: st.demo ? 0 : HIST.seen[r.id]});
+  $('favBtn').addEventListener('click', () => toggleFav(r));
 }
 
 function showSettings() {
-  sheet.dataset.mode = 'settings';
+  sheet.dataset.mode = 'settings'; sheet.dataset.key = S.key;
   const html = `
     <h2>Einstellungen</h2>
     <h3>Dein Auto</h3>
@@ -601,13 +1001,25 @@ function showSettings() {
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
         <small>Echte Wege sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
+    <h3>Tank-Tipp</h3>
+    <div class="seg sm" id="ruleSeg" style="--n:3;--i:0">
+      <i class="th" aria-hidden="true"></i>
+      <button type="button" data-v="auto">Automatisch</button>
+      <button type="button" data-v="r12">12-Uhr-Regel</button>
+      <button type="button" data-v="free">Ohne Regel</button>
+    </div>
+    <p class="note">Automatisch: bis 31.12.2026 gilt die 12-Uhr-Regel, danach nicht mehr (Beschluss des Bundestags vom 11.12.2026). Falls sich daran etwas ändert, kannst du es hier umstellen. Sobald genug eigene Preise gespeichert sind, nutzt der Tipp deine echten Daten.</p>
     <h3>Live-Preise</h3>
     <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
     <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" value="${esc(S.key)}">
-    <p class="note">Kostenlos in 1 Minute: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise.</p>
+    <p class="note">Kostenlos: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise.</p>
+    <h3>Gespeicherte Daten</h3>
+    <p class="note" style="margin-top:0">${Object.keys(HIST.st).length} Tankstellen und ${HIST.area.length} Messungen im Verlauf, ${Object.keys(S.favs).length} Favoriten. Alles bleibt nur auf diesem iPhone.</p>
     <h3>Als App installieren</h3>
     <p class="note" style="margin-top:0">In Safari unten auf <b>Teilen</b> tippen und <b>Zum Home-Bildschirm</b> wählen. Dann startet Tankradar wie eine eigene App im Vollbild.</p>`;
   openSheet(html, 'Einstellungen');
+  setSeg($('ruleSeg'), S.rule);
+  $('ruleSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.rule = b.dataset.v; save(); setSeg($('ruleSeg'), S.rule); render(); });
   const upd = () => {
     const c = parseFloat(String($('sCons').value).replace(',', '.')), l = parseFloat(String($('sLit').value).replace(',', '.'));
     if (c > 0 && c < 50) S.cons = c;
@@ -624,12 +1036,13 @@ function showSettings() {
 }
 
 /* ---------- Ereignisse ---------- */
-const segClick = (el, key) => el.addEventListener('click', e => {
+const segClick = (el, key, cast = v => v) => el.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  S[key] = b.dataset.v; save(); compute(); render();
+  S[key] = cast(b.dataset.v); save(); compute(); render();
 });
 segClick($('fuelSeg'), 'fuel');
 segClick($('sortSeg'), 'sort');
+segClick($('spanSeg'), 'span', Number);
 
 $('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 30; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
@@ -640,6 +1053,11 @@ $('btnSet').addEventListener('click', showSettings);
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
 $('more').addEventListener('click', () => { st.shown += 30; render(); });
 $('list').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) showDetail(b.dataset.id); });
+$('favs').addEventListener('click', e => {
+  const b = e.target.closest('.fav'); if (!b) return;
+  if (b.dataset.missing) { const f = S.favs[b.dataset.id]; if (f) openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(title(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f)), $('favBtn').addEventListener('click', () => { delete S.favs[f.id]; save(); render(); closeSheet(); }); return; }
+  showDetail(b.dataset.id);
+});
 $('hero').addEventListener('click', () => { if ($('hero').dataset.id && st.rows.length) showDetail($('hero').dataset.id); });
 $('hero').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && $('hero').dataset.id && st.rows.length) { e.preventDefault(); showDetail($('hero').dataset.id); } });
 $('banner').addEventListener('click', e => { if (e.target.closest('[data-act=settings]')) showSettings(); });
@@ -656,10 +1074,12 @@ $('grab').addEventListener('touchend', e => {
   if (d > 90) closeSheet(); else sheet.style.transform = '';
 });
 
-/* Preise neu laden, wenn die App nach längerer Zeit wieder geöffnet wird */
+/* Beim Zurückkehren und alle 10 Minuten neu laden; Tipp jede Minute aktualisieren */
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true);
+  if (document.visibilityState === 'visible') { renderTip(); if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true); }
 });
+setInterval(() => { if (document.visibilityState === 'visible' && S.key && st.at && Date.now() - st.at > 10 * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
+setInterval(() => { if (document.visibilityState === 'visible') renderTip(); }, 60 * 1000);
 
 /* ---------- Start ---------- */
 render();
