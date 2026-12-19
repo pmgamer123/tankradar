@@ -73,6 +73,9 @@ h1{margin:0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em
 .loc{margin:2px 0 0;font-size:15px;color:var(--ink2);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .loc svg{flex:none;width:14px;height:14px}
 .loc span{overflow:hidden;text-overflow:ellipsis}
+.loc.live svg{color:var(--accent)}
+.loc .lv{flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--good,#34c759);border:1px solid currentColor;border-radius:6px;padding:0 5px;line-height:16px;margin-left:2px}
+.loc .lv[hidden]{display:none}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .2s}
 .ib:active{transform:scale(.92)}
 .ib svg{width:22px;height:22px}
@@ -379,7 +382,7 @@ footer a{color:inherit}
   <header class="hd">
     <div>
       <h1>Tankradar</h1>
-      <p class="loc" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locLbl">Standort wird gesucht…</span></p>
+      <p class="loc" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locLbl">Standort wird gesucht…</span><b class="lv" id="locLive" hidden>LIVE</b></p>
     </div>
     <button class="ib g" id="btnSet" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
@@ -491,7 +494,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-18.9';
+const APP_VERSION = '2026-12-19.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -693,7 +696,7 @@ async function api(path, params) {
 async function loadStations(force) {
   if (!S.pos) { render(); return; }
   const fk = `${S.pos.lat.toFixed(4)},${S.pos.lng.toFixed(4)}|${S.key}`;
-  if (!force && st.fetchKey === fk && st.fetchedRad >= S.rad) { compute(); render(); return; }
+  if (!force && st.fetchKey === fk && st.fetchedRad >= S.rad && (st.demo || (st.at && Date.now() - st.at < 5 * 60e3))) { compute(); render(); return; }
   const lf = st.lastFetch;
   if (!force && lf && lf.key === S.key && Date.now() - lf.t < 3 * 60e3 && hav(lf.lat, lf.lng, S.pos.lat, S.pos.lng) < .5 && st.fetchedRad >= S.rad && st.stations.length) {
     for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
@@ -715,7 +718,7 @@ async function loadStations(force) {
       await new Promise(r => setTimeout(r, 250));
       const at = await atNearby(30);
       if (id !== st.req) return;
-      st.stations = [...demoStations(S.pos), ...at].sort((a, b) => a.dist - b.dist); st.demo = true; st.fetchedRad = 30;
+      st.stations = [...demoStations(S.pos), ...at].sort((a, b) => a.dist - b.dist); st.demo = true; st.fetchedRad = 30; st.demoAt = {lat: S.pos.lat, lng: S.pos.lng};
       await loadFavPrices();
       record([...at, ...favOutside()], false);
     } else {
@@ -783,16 +786,21 @@ function favOutside() {
   return Object.values(S.favs).filter(f => !have.has(f.id) && st.favPrices[f.id]).map(f => ({...f, ...st.favPrices[f.id], dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0}));
 }
 
-function locate() {
+function locate(quiet) {
   if (!navigator.geolocation) { st.err = 'Dein Browser gibt keinen Standort frei. Suche oben nach einem Ort.'; render(); return; }
-  st.locating = true; renderLoc();
+  st.locating = true; if (!quiet) renderLoc();
   navigator.geolocation.getCurrentPosition(p => {
     st.locating = false;
-    S.pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: 'Aktueller Standort', gps: true}; save();
+    const prev = S.pos && S.pos.gps ? S.pos : null;
+    const same = prev && hav(prev.lat, prev.lng, p.coords.latitude, p.coords.longitude) < .3;
+    S.pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: same ? prev.label : 'Aktueller Standort', gps: true}; save();
     me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}; drawMe();
-    renderLoc(); loadStations(); reverse(S.pos);
+    st.geoOk = true; startWatch();
+    for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
+    renderLoc(); loadStations(); if (!same) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
   }, e => {
     st.locating = false;
+    if (quiet && S.pos) { if (st.at && Date.now() - st.at > 5 * 60e3) loadStations(true); return; }
     st.err = e.code === 1 ? 'Kein Zugriff auf deinen Standort. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste › Safari, oder suche oben nach einem Ort.' : 'Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.';
     renderLoc(); if (S.pos) loadStations(); else render();
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
@@ -1020,7 +1028,9 @@ function renderFlow() {
 
 /* ---------- Darstellung ---------- */
 function renderLoc() {
-  $('locLbl').textContent = st.locating ? 'Standort wird gesucht…' : S.pos ? S.pos.label : 'Kein Standort';
+  $('locLbl').textContent = st.locating && !(S.pos && S.pos.gps && st.geoOk) ? 'Standort wird gesucht…' : S.pos ? S.pos.label : 'Kein Standort';
+  const live = !!(S.pos && S.pos.gps && watchId != null);
+  $('locLive').hidden = !live; $('loc').classList.toggle('live', live);
   $('btnLoc').classList.toggle('busy', st.locating);
 }
 function setSeg(el, v) {
@@ -1308,7 +1318,7 @@ function setTab(v, scroll = true) {
   $('tBook').hidden = v !== 'book';
   $('tabs').style.setProperty('--i', TABS.indexOf(v));
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-  if (v === 'map' && document.visibilityState === 'visible') startWatch(); else stopWatch();
+  startWatch();
   if (scroll) scrollTo({top: 0});
   render();
 }
@@ -1332,7 +1342,9 @@ async function renderMap() {
   map.invalidateSize();
   mapLayer.clearLayers();
   if (!S.pos) { map.setView([51.16, 10.45], 6); return; }
-  const k = `${S.pos.lat},${S.pos.lng},${S.rad}`;
+  // Unterwegs nur neu ausrichten, wenn neue Preise für einen neuen Ort geladen wurden – nicht bei jedem Meter
+  const fp = S.pos.gps ? st.lastFetch || st.demoAt : null;
+  const k = fp ? `gps,${fp.lat},${fp.lng},${S.rad}` : `${S.pos.lat},${S.pos.lng},${S.rad}`;
   if (k !== mapKey || !map._loaded) { map.fitBounds(L.latLng(S.pos.lat, S.pos.lng).toBounds(S.rad * 2000), {padding: [12, 12]}); mapKey = k; }
   L.circle([S.pos.lat, S.pos.lng], {radius: S.rad * 1000, color: '#007aff', weight: 1.5, fillOpacity: .05, interactive: false}).addTo(mapLayer);
   if (!S.pos.gps) L.marker([S.pos.lat, S.pos.lng], {icon: L.divIcon({className: 'pinw', html: '<div class="ctr"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false, title: 'Suchort'}).addTo(mapLayer);
@@ -1357,15 +1369,37 @@ function drawMe() {
   } else { meMarker.setLatLng(ll); meAcc.setLatLng(ll).setRadius(me.acc || 0); }
   if (follow) map.panTo(ll);
 }
-function startWatch() {
-  if (watchId != null || !navigator.geolocation) return;
+let watchHi = null, revAt = null, geoDenied = false;
+// Läuft, solange die App sichtbar ist. Auf der Karte genaues GPS, sonst stromsparend.
+function startWatch(userAsked) {
+  if (!navigator.geolocation || document.visibilityState !== 'visible' || (!st.geoOk && !userAsked)) return;
+  const hi = S.tab === 'map';
+  if (watchId != null && watchHi === hi) return;
+  stopWatch(); watchHi = hi;
   watchId = navigator.geolocation.watchPosition(p => {
     me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.min(p.coords.accuracy || 0, 2000)};
+    st.geoOk = true;
     if (follow === 'once') { follow = false; map?.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 15)); }
-    drawMe();
-  }, e => { if (e.code === 1) toast('Kein Zugriff auf deinen Standort'); }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+    drawMe(); moved();
+  }, e => { if (e.code === 1 && !geoDenied) { geoDenied = true; toast('Kein Zugriff auf deinen Standort'); } }, {enableHighAccuracy: hi, maximumAge: hi ? 5000 : 30000, timeout: 30000});
+  renderLoc();
 }
-function stopWatch() { if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } }
+function stopWatch() { if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } renderLoc(); }
+// Unterwegs: Entfernungen sofort neu, Preise neu laden ab 2 km Strecke (höchstens alle 2 Minuten)
+function moved() {
+  if (!me || !S.pos || !S.pos.gps || st.locating) return;
+  if ((me.acc || 0) > 1500) return;
+  const d = hav(S.pos.lat, S.pos.lng, me.lat, me.lng);
+  if (d >= .25) {
+    S.pos.lat = me.lat; S.pos.lng = me.lng; save();
+    for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
+  }
+  if (!revAt || (hav(revAt.lat, revAt.lng, S.pos.lat, S.pos.lng) > 1 && Date.now() - revAt.t > 30e3)) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
+  const lf = st.lastFetch;
+  const far = st.demo ? !st.demoAt || hav(st.demoAt.lat, st.demoAt.lng, me.lat, me.lng) > 2 : !lf || hav(lf.lat, lf.lng, S.pos.lat, S.pos.lng) > 2;
+  if (far && !st.loading && (st.demo || !lf || Date.now() - lf.t > 2 * 60e3)) { st.fetchKey = ''; st.lastFetch = null; loadStations(); return; }
+  if (d >= .25) { st.fetchKey = `${S.pos.lat.toFixed(4)},${S.pos.lng.toFixed(4)}|${S.key}`; compute(); render(); }
+}
 
 /* ---------- Tankbuch ---------- */
 const avgNow = f => { const v = st.stations.filter(s => s.dist <= S.rad && s[f]).map(s => s[f]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
@@ -1485,7 +1519,7 @@ $('tFav').addEventListener('click', e => {
   if (b.dataset.missing) showMissingFav(b.dataset.id); else showDetail(b.dataset.id);
 });
 $('mapLoc').addEventListener('click', () => {
-  startWatch();
+  startWatch(true);
   if (!me) { follow = 'once'; toast('Standort wird gesucht …'); return; }
   const near = map && map.getCenter().distanceTo([me.lat, me.lng]) < 30;
   follow = near ? !follow : true;
@@ -1518,12 +1552,16 @@ $('grab').addEventListener('touchend', e => {
 });
 
 /* Beim Zurückkehren und alle 10 Minuten neu laden; Tipp jede Minute aktualisieren */
+let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') stopWatch(); else if (S.tab === 'map') startWatch();
-  if (document.visibilityState === 'visible') { renderTip(); if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true); }
+  if (document.visibilityState !== 'visible') { stopWatch(); hiddenAt = Date.now(); return; }
+  renderTip();
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (S.pos?.gps || away > 30 * 60e3) locate(true);
+  else if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true);
 });
 setInterval(() => { if (document.visibilityState === 'visible' && S.key && st.at && Date.now() - st.at > 10 * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
-setInterval(() => { if (document.visibilityState === 'visible') renderTip(); }, 60 * 1000);
+setInterval(() => { if (document.visibilityState === 'visible') { renderTip(); moved(); } }, 60 * 1000);
 
 /* ---------- Neue Version erkennen ---------- */
 let updOffered = false;
@@ -1557,7 +1595,8 @@ setTimeout(checkUpdate, 4000);
   }
 }
 setTab(S.tab, false);
-if (S.pos) loadStations();
+if (S.pos) { if (st.stations.length) render(); setTimeout(() => { if (st.locating && S.pos) loadStations(); }, 6000); }
+if (S.pos && !navigator.geolocation) loadStations();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 locate();
 }
