@@ -3,6 +3,7 @@
 Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umweg lohnt.
 
 - Spritsorte (Super E5, E10, Diesel), Umkreis 1–30 km
+- Live-Standort: Ort und Entfernungen wandern unterwegs mit, Preise werden ab 2 km neu geladen
 - Eigener Favoriten-Bereich in der Tab-Leiste
 - Österreichische Tankstellen in Grenznähe (amtliche Preise von E-Control, ohne Key)
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
