@@ -217,6 +217,23 @@ footer a{color:inherit}
 .calc span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .calc .tot span{color:var(--ink);font-weight:700}
 .hint{font-size:14px;color:var(--ink2);margin:12px 2px 0}
+.sugg{margin-top:8px;border-radius:22px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;background:var(--glass2,var(--glass))}
+.sugg[hidden]{display:none}
+.chip{height:34px;padding:0 14px;border-radius:17px;background:var(--fill);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.pri{color:var(--accent)}
+.sugg .sl{width:100%;font-size:13px;color:var(--ink2);margin:2px 4px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sugg .sl button{color:var(--accent);font-weight:600;font-size:13px}
+.atc{cursor:pointer}
+.atc .top{display:flex;align-items:center;gap:12px}
+.atc .who{flex:1;min-width:0}
+.atc .who span{display:block;font-size:13px;color:var(--ink2)}
+.atc .who b{display:block;font-size:17px;line-height:1.25}
+.atc .msg{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+.atc .msg strong{color:var(--good)}
+.atc .pr{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.okc{color:var(--good)!important}.errc{color:var(--bad)!important}
+.keyrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.keyrow .btn{height:40px;padding:0 16px;font-size:15px}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
 .btn{display:grid;place-items:center;height:50px;border-radius:25px;font-weight:600;text-decoration:none;color:var(--accent);background:var(--fill);font-size:16px;text-align:center;padding:0 10px}
 .btn.pri{background:var(--accent);color:#fff}
@@ -397,6 +414,7 @@ footer a{color:inherit}
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>
       </button>
     </form>
+    <div class="sugg g" id="sugg" hidden></div>
   </div>
 
   <div id="banner"></div>
@@ -405,6 +423,8 @@ footer a{color:inherit}
   <section class="card g tip" id="tip" aria-live="polite"></section>
 
   <section class="card g hero" id="hero" tabindex="0" role="button" aria-label="Bester Deal"></section>
+
+  <section class="card g atc" id="atc" tabindex="0" role="button" aria-label="Österreich-Check" hidden></section>
 
   <div id="favWrap" hidden>
     <div class="sec"><b>Favoriten</b><span id="favInfo"></span></div>
@@ -494,7 +514,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-19.1';
+const APP_VERSION = '2026-12-22.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -505,10 +525,11 @@ const FUEL = {e5: 'Super E5', e10: 'Super E10', diesel: 'Diesel'};
 const FI = {e5: 1, e10: 2, diesel: 3};
 const API = 'https://creativecommons.tankerkoenig.de/json/';
 const GEO = 'https://nominatim.openstreetmap.org';
+const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const H = 3600e3, DAY = 24 * H;
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let S = {...DEF, ...load('tankradar', {})};
@@ -630,8 +651,10 @@ async function ecFetch(lat, lng) {
   return [...m.values()];
 }
 async function atNearby(rad) {
-  if (!nearAT(S.pos)) return [];
-  return (await ecFetch(S.pos.lat, S.pos.lng)).map(x => ({...x, dist: hav(S.pos.lat, S.pos.lng, x.lat, x.lng)})).filter(x => x.dist <= rad + .05);
+  if (!nearAT(S.pos)) { st.atAll = []; return []; }
+  const all = (await ecFetch(S.pos.lat, S.pos.lng)).map(x => ({...x, dist: hav(S.pos.lat, S.pos.lng, x.lat, x.lng)}));
+  st.atAll = all;
+  return all.filter(x => x.dist <= rad + .05);
 }
 
 function record(rows, area = true) {
@@ -821,11 +844,11 @@ async function search(q) {
   q = q.trim(); if (!q) return;
   st.locating = true; renderLoc();
   try {
-    const r = await fetch(`${GEO}/search?format=jsonv2&limit=1&countrycodes=de&accept-language=de&addressdetails=1&q=${encodeURIComponent(q)}`).then(r => r.json());
+    const r = await fetch(`${GEO}/search?format=jsonv2&limit=1&countrycodes=de,at&accept-language=de&addressdetails=1&q=${encodeURIComponent(q)}`).then(r => r.json());
     if (!r.length) throw new Error('nf');
     const a = r[0].address || {};
     const lbl = [a.road || a.suburb || a.postcode, a.city || a.town || a.village || a.municipality].filter(Boolean).join(', ') || r[0].display_name.split(',').slice(0, 2).join(',');
-    S.pos = {lat: +r[0].lat, lng: +r[0].lon, label: lbl}; save();
+    goPlace({lat: +r[0].lat, lng: +r[0].lon, label: lbl}, true);
     $('q').value = ''; $('q').blur();
     st.locating = false; st.err = ''; renderLoc(); loadStations();
   } catch {
@@ -833,11 +856,58 @@ async function search(q) {
   }
 }
 
+/* ---------- Echte Fahrstrecke (OpenStreetMap-Routing) ---------- */
+const ROUTE = {};
+let routeAt = 0, routeFail = 0, routeBusy = false, routeTimer = 0;
+const okey = () => (S.pos ? `${S.pos.lat.toFixed(2)},${S.pos.lng.toFixed(2)}` : '');
+const routeOf = s => { const e = ROUTE[s.id]; return S.route !== false && e && e.o === okey() ? e : null; };
+async function loadRoutes() {
+  if (!S.pos || S.route === false || routeBusy || st.loading) return;
+  if (Date.now() - routeFail < 5 * 60e3) return;
+  if (Date.now() - routeAt < 15e3) { if (!routeTimer) routeTimer = setTimeout(() => { routeTimer = 0; loadRoutes(); }, 15e3 - (Date.now() - routeAt) + 50); return; }
+  const ok = okey();
+  const pool = [...st.stations.filter(x => x.dist <= S.rad + .05), ...(st.atAll || []).filter(x => x.dist > S.rad && x.dist <= 45)];
+  const cand = pool.filter(x => !(ROUTE[x.id] && ROUTE[x.id].o === ok)).sort((a, b) => a.dist - b.dist).slice(0, 80);
+  if (!cand.length) return;
+  routeBusy = true; routeAt = Date.now();
+  try {
+    const o = {lat: S.pos.lat, lng: S.pos.lng};
+    const coords = [o, ...cand].map(p => `${(+p.lng).toFixed(5)},${(+p.lat).toFixed(5)}`).join(';');
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+    const j = await fetch(`${OSRM}${coords}?sources=0&annotations=distance,duration`, {signal: ctl.signal}).then(r => r.json()).finally(() => clearTimeout(tm));
+    if (j.code !== 'Ok') throw new Error(j.code);
+    cand.forEach((x, i) => { const d = j.distances?.[0]?.[i + 1], t = j.durations?.[0]?.[i + 1]; if (d != null && t != null) ROUTE[x.id] = {km: d / 1000, min: t / 60, o: ok}; });
+    if (okey() === ok) { compute(); render(); }
+  } catch { routeFail = Date.now(); }
+  routeBusy = false;
+}
+const distTxt = r => (r.min != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : km(r.dist));
+
+/* ---------- Schnellauswahl: Standort, Zuhause, Arbeit, letzte Orte ---------- */
+function goPlace(p, remember) {
+  S.pos = {lat: p.lat, lng: p.lng, label: p.label};
+  if (remember) S.recent = [{lat: p.lat, lng: p.lng, label: p.label}, ...(S.recent || []).filter(x => hav(x.lat, x.lng, p.lat, p.lng) > .3)].slice(0, 5);
+  save();
+  for (const x of [...st.stations, ...(st.atAll || [])]) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
+  st.err = ''; renderLoc(); loadStations();
+}
+const PL = {home: '🏠 Zuhause', work: '💼 Arbeit'};
+function renderSugg() {
+  const el = $('sugg'), P = S.places || {};
+  const ch = [`<button type="button" class="chip pri" data-g="gps">📍 Mein Standort</button>`];
+  for (const k of ['home', 'work']) if (P[k]) ch.push(`<button type="button" class="chip" data-g="${k}">${PL[k]}</button>`);
+  (S.recent || []).forEach((x, i) => ch.push(`<button type="button" class="chip" data-g="r${i}">🕘 ${esc(x.label)}</button>`));
+  const sv = S.pos ? `<div class="sl">Diesen Ort merken als <button type="button" data-s="home">Zuhause</button><button type="button" data-s="work">Arbeit</button></div>` : '';
+  el.innerHTML = ch.join('') + sv;
+}
+function showSugg(on) { if (on) renderSugg(); $('sugg').hidden = !on; }
+
 /* ---------- Rechnen ---------- */
 function enrich(s, ref) {
-  const f = S.fuel, mult = S.factor * (S.round ? 2 : 1), lpk = S.cons / 100;
-  const p = s[f], tripKm = s.dist * mult, tripL = tripKm * lpk, fill = p * S.liters, trip = p * tripL;
-  const r = {...s, p, tripKm, tripL, fill, trip, total: fill + trip};
+  const f = S.fuel, mult = S.round ? 2 : 1, lpk = S.cons / 100, rt = routeOf(s);
+  const one = rt ? rt.km : s.dist * S.factor;
+  const p = s[f], tripKm = one * mult, tripL = tripKm * lpk, fill = p * S.liters, trip = p * tripL;
+  const r = {...s, p, one, road: rt ? rt.km : null, min: rt ? rt.min : null, tripKm, tripL, fill, trip, total: fill + trip};
   if (ref) {
     r.save = ref.total - r.total; r.isRef = ref.id === r.id;
     const k = mult * lpk;
@@ -848,11 +918,11 @@ function enrich(s, ref) {
 function compute() {
   const f = S.fuel;
   let rows = st.stations.filter(s => s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen)).map(s => enrich(s));
-  const ref = rows.reduce((a, b) => (!a || b.dist < a.dist ? b : a), null);
+  const ref = rows.reduce((a, b) => (!a || b.one < a.one ? b : a), null);
   rows = rows.map(r => enrich(r, ref));
   const by = {
     price: (a, b) => a.p - b.p || a.dist - b.dist,
-    dist: (a, b) => a.dist - b.dist,
+    dist: (a, b) => a.one - b.one,
     value: (a, b) => b.save - a.save || a.dist - b.dist,
     name: (a, b) => title(a).localeCompare(title(b), 'de') || a.dist - b.dist
   };
@@ -862,6 +932,12 @@ function compute() {
   st.best = rows.reduce((a, b) => (b.save > .005 && (!a || b.save > a.save) ? b : a), null);
   st.goal = S.target[S.fuel] || null;
   st.hits = st.goal ? rows.filter(r => r.p <= st.goal + 1e-9).sort((a, b) => a.p - b.p || a.dist - b.dist) : [];
+  // Österreich-Check: günstigere Tankstelle jenseits der Grenze, außerhalb des Umkreises
+  st.atOut = null;
+  if (st.ref && st.atAll && st.atAll.length) {
+    st.atOut = st.atAll.filter(x => x.dist > S.rad + 1e-9 && x.dist <= 45 && x[f] && x[f] < st.ref.p - .015 && (!S.open || x.isOpen))
+      .map(x => enrich(x, st.ref)).sort((a, b) => b.save - a.save)[0] || null;
+  }
 }
 // Alle Favoriten mit aktuellen Preisen (im Umkreis oder einzeln geladen)
 function favRows() {
@@ -873,7 +949,7 @@ function favRows() {
 }
 function findRow(id) {
   id = String(id);
-  return st.rows.find(x => String(x.id) === id) || favRows().find(x => String(x.id) === id && !x.missing);
+  return st.rows.find(x => String(x.id) === id) || (st.atOut && String(st.atOut.id) === id ? st.atOut : null) || favRows().find(x => String(x.id) === id && !x.missing);
 }
 
 /* ---------- Tank-Tipp ---------- */
@@ -921,7 +997,10 @@ function advice() {
     goal = `${title(h)} (${km(h.dist)}) hat ${FUEL[S.fuel]} für ${f3.format(h.p)} € – dein Ziel war ${f3.format(st.goal)} €.` + (st.hits.length > 1 ? ` ${st.hits.length - 1} weitere Tankstelle${st.hits.length > 2 ? 'n' : ''} ebenfalls.` : '');
   }
   let extra = '';
-  if (now >= new Date(2026, 11, 1) && now < new Date(2027, 0, 1)) extra = 'Ab 1. Januar 2027 fällt laut Berichten der Tankrabatt (knapp 17 ct/l) weg und die 12-Uhr-Regel endet. Vor Silvester noch volltanken dürfte sich lohnen.';
+  if (now >= new Date(2026, 11, 1) && now < new Date(2027, 0, 1)) {
+    const left = Math.ceil((new Date(2027, 0, 1) - now) / DAY);
+    extra = `${left === 1 ? 'Heute ist der letzte Tag' : `Noch ${left} Tage`} mit Tankrabatt: Ab 1. Januar 2027 fällt er laut Berichten weg (knapp 17 ct/l), bei ${f0.format(S.liters)} l sind das rund ${eur(.17 * S.liters)} mehr pro Tankfüllung. Außerdem endet die 12-Uhr-Regel. Vor Silvester noch volltanken dürfte sich lohnen.`;
+  }
   const src = own ? `Grundlage: ${own.n} gespeicherte Preise aus ${own.days} Tagen in deiner Gegend.`
     : reg === 'r12' ? 'Grundlage: 12-Uhr-Regel (seit 1. April 2026 dürfen Preise nur um 12 Uhr steigen) und ADAC-Auswertungen. Dein eigener Verlauf ersetzt das automatisch, sobald genug Daten da sind.'
     : 'Grundlage: typischer Tagesverlauf ohne 12-Uhr-Regel (ADAC). Wie sich die Preise ab 2027 genau verhalten, ist noch offen – dein eigener Verlauf ersetzt das automatisch.';
@@ -1060,6 +1139,17 @@ function renderFavs() {
     <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r) || (r.isOpen ? '' : '<span class="tr up">geschlossen</span>')}</button>`).join('');
 }
 
+function renderAT() {
+  const el = $('atc'), a = st.atOut, ref = st.ref;
+  el.hidden = !a;
+  if (!a) return;
+  const d = Math.round((ref.p - a.p) * 100);
+  el.dataset.id = a.id;
+  el.innerHTML = `<p class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px">Österreich-Check · außerhalb deines Umkreises</p>
+    <div class="top">${logo(title(a))}<div class="who"><b>${esc(title(a))}</b><span>${esc(a.place || a.street || '')} · ${distTxt(a)}</span></div><div class="pr">${price(a.p)}</div></div>
+    <p class="msg">${d} ct/l günstiger als ${esc(title(ref))}. ${a.save > .005 ? `Mit Anfahrt sparst du <strong>${eur(a.save)}</strong> bei ${f0.format(S.liters)} l.` : `Ein extra Umweg lohnt sich bei ${f0.format(S.liters)} l nicht (${eur(a.save).replace('-', '−')}) – aber wenn du sowieso in die Richtung fährst, tank dort.`}</p>`;
+}
+
 function render() {
   renderLoc(); renderControls(); renderTip();
   const B = [];
@@ -1079,11 +1169,11 @@ function render() {
     const b = st.best || ref;
     const avg = rows.reduce((s, r) => s + r.p, 0) / rows.length;
     const msg = st.best
-      ? `Du sparst <strong>${eur(b.save)}</strong> gegenüber der nächsten Tankstelle (${esc(title(ref))}, ${km(ref.dist)}) bei ${f0.format(S.liters)} l – Anfahrt schon eingerechnet.`
+      ? `Du sparst <strong>${eur(b.save)}</strong> gegenüber der nächsten Tankstelle (${esc(title(ref))}, ${distTxt(ref)}) bei ${f0.format(S.liters)} l – Anfahrt schon eingerechnet.`
       : `Die nächste Tankstelle ist hier die beste Wahl. Weiter fahren lohnt sich bei ${f0.format(S.liters)} l nicht.`;
     hero.dataset.id = b.id;
     hero.innerHTML = `<p class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</p>
-      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${km(b.dist)}</span></div><div class="big">${price(b.p)}</div></div>
+      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span></div><div class="big">${price(b.p)}</div></div>
       <p class="msg">${msg}</p>
       <div class="stats">
         <div class="stat"><span>Günstigster</span><b>${price(st.cheap)}</b></div>
@@ -1091,8 +1181,10 @@ function render() {
         <div class="stat"><span>Spanne</span><b>${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</b></div>
       </div>`;
   }
+  renderAT();
   renderFavs();
   renderFlow();
+  if (!st.loading) setTimeout(loadRoutes, 0);
   if (S.tab === 'map') renderMap();
   if (S.tab === 'book') renderBook();
   if (S.tab === 'favs') renderFavPage();
@@ -1108,7 +1200,7 @@ function render() {
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
-      <div class="meta"><span>${km(r.dist)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${tags}</div></div>
+      <div class="meta"><span>${distTxt(r)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${tags}</div></div>
       <div class="rt"><div class="pr">${price(r.p)}</div>${sv}</div></button></li>`;
   }).join('');
   $('more').hidden = rows.length <= st.shown;
@@ -1155,7 +1247,7 @@ function showDetail(id) {
     else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${km(ref.dist)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
     if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
       const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
-      hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Luftlinie entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
+      hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
     } else if (!r.isRef && r.p >= ref.p) hint = `Hier ist der Literpreis nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nie lohnen.`;
     calc = `<div class="calc">
       <div><span>Tanken: ${f0.format(S.liters)} l × ${f3.format(r.p)} €</span><span>${eur(r.fill)}</span></div>
@@ -1170,13 +1262,13 @@ function showDetail(id) {
   const html = `
     <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
     <p class="addr">${esc(addr(r))}</p>
-    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">≈ ${km(r.dist * S.factor)} Strecke</span></div>
+    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
     <div class="hours" id="dHours"></div>
     ${r.at ? `<p class="hint">Österreich: Preise aus der amtlichen Spritpreisdatenbank (E-Control)${st.demo ? ' – echte Preise, auch ohne API-Key' : ''}. Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
     <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? price(r[f]) : '–'}</b></div>`).join('')}</div>
     ${ref ? `<h3>Lohnt sich die Fahrt?</h3>${verdict}${calc}` : ''}
     ${hint ? `<p class="hint">${hint}</p>` : ''}
-    ${ref ? `<p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und Faktor ${f1.format(S.factor)} für Straße statt Luftlinie. Ändern in den Einstellungen.</p>` : ''}
+    ${ref ? `<p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und ${r.road != null ? 'der echten Fahrstrecke (OpenStreetMap-Routing)' : `Faktor ${f1.format(S.factor)} für Straße statt Luftlinie`}. Ändern in den Einstellungen.</p>` : ''}
     <h3>Preisverlauf hier · ${FUEL[S.fuel]}</h3>
     <div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div>
     ${st.demo ? '<p class="hint"><b>Hinweis:</b> Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}
@@ -1207,9 +1299,10 @@ function showSettings() {
     <h3>Umweg berechnen</h3>
     <div class="set">
       <div><label for="sRound">Hin- und Rückfahrt<small>Aus = nur die Strecke zur Tankstelle</small></label><input id="sRound" type="checkbox" class="sw" ${S.round ? 'checked' : ''}></div>
+      <div><label for="sRoute">Echte Fahrstrecke<small>Weg und Fahrzeit über OpenStreetMap-Routing</small></label><input id="sRoute" type="checkbox" class="sw" ${S.route !== false ? 'checked' : ''}></div>
       <div class="rng"><div class="row"><label for="sFactor">Straße statt Luftlinie</label><output id="sFactorOut">× ${f1.format(S.factor)}</output></div>
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
-        <small>Echte Wege sind meist 20–40 % länger als die Luftlinie.</small></div>
+        <small>Gilt, wenn keine echte Strecke verfügbar ist. Echte Wege sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
     <h3>Tank-Tipp</h3>
     <div class="seg sm" id="ruleSeg" style="--n:3;--i:0">
@@ -1225,6 +1318,7 @@ function showSettings() {
     <h3>Live-Preise</h3>
     <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
     <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" value="${esc(S.key)}">
+    <div class="keyrow"><button type="button" class="btn" id="keyTest">Key prüfen</button><span class="note" id="keyRes" style="margin:0"></span></div>
     <p class="note">Kostenlos: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise.</p>
     <h3>Gespeicherte Daten</h3>
     <p class="note" style="margin-top:0">${Object.keys(HIST.st).length} Tankstellen und ${HIST.area.length} Messungen im Verlauf, ${Object.keys(S.favs).length} Favoriten, ${LOG.length} Einträge im Tankbuch. Alles bleibt nur auf diesem iPhone.</p>
@@ -1237,7 +1331,7 @@ function showSettings() {
     const c = parseFloat(String($('sCons').value).replace(',', '.')), l = parseFloat(String($('sLit').value).replace(',', '.'));
     if (c > 0 && c < 50) S.cons = c;
     if (l > 0 && l < 300) S.liters = l;
-    S.round = $('sRound').checked;
+    S.round = $('sRound').checked; S.route = $('sRoute').checked;
     S.factor = +$('sFactor').value;
     $('sFactor').style.setProperty('--p', (S.factor - 1) / .8 * 100 + '%');
     $('sFactorOut').textContent = '× ' + f1.format(S.factor);
@@ -1246,7 +1340,21 @@ function showSettings() {
     save(); compute(); render();
   };
   ['sCons', 'sLit', 'sRound', 'sFactor', 'sKey', 'tg_e5', 'tg_e10', 'tg_diesel'].forEach(i => $(i).addEventListener('input', upd));
-  $('sRound').addEventListener('change', upd);
+  $('sRound').addEventListener('change', upd); $('sRoute').addEventListener('change', upd);
+  $('keyTest').addEventListener('click', async () => {
+    const k = $('sKey').value.trim(), out = $('keyRes');
+    out.className = 'note';
+    if (!k) { out.textContent = 'Bitte zuerst einen Key einfügen.'; return; }
+    out.textContent = 'Wird geprüft …';
+    try {
+      const p = S.pos || {lat: 52.52, lng: 13.405};
+      const q = new URLSearchParams({lat: p.lat.toFixed(4), lng: p.lng.toFixed(4), rad: 1, sort: 'dist', type: 'all', apikey: k});
+      const res = await fetch(`${API}list.php?${q}`);
+      const j = await res.json().catch(() => ({ok: false, message: 'Antwort ' + res.status}));
+      out.textContent = j.ok ? '✓ Der Key funktioniert.' : 'Tankerkönig meldet: ' + (j.message || 'Fehler');
+      out.className = 'note ' + (j.ok ? 'okc' : 'errc');
+    } catch { out.textContent = 'Keine Internetverbindung.'; out.className = 'note errc'; }
+  });
 }
 
 
@@ -1392,7 +1500,7 @@ function moved() {
   const d = hav(S.pos.lat, S.pos.lng, me.lat, me.lng);
   if (d >= .25) {
     S.pos.lat = me.lat; S.pos.lng = me.lng; save();
-    for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
+    for (const x of [...st.stations, ...(st.atAll || [])]) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
   }
   if (!revAt || (hav(revAt.lat, revAt.lng, S.pos.lat, S.pos.lng) > 1 && Date.now() - revAt.t > 30e3)) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
   const lf = st.lastFetch;
@@ -1494,7 +1602,20 @@ segClick($('spanSeg'), 'span', Number);
 $('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 30; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
 $('open').addEventListener('change', e => { S.open = e.target.checked; save(); compute(); render(); });
-$('btnLoc').addEventListener('click', locate);
+$('btnLoc').addEventListener('click', () => locate());
+$('q').addEventListener('focus', () => showSugg(true));
+$('q').addEventListener('blur', () => setTimeout(() => showSugg(false), 200));
+$('sugg').addEventListener('mousedown', e => e.preventDefault());
+$('sugg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.s) { S.places = {...(S.places || {}), [b.dataset.s]: {lat: S.pos.lat, lng: S.pos.lng, label: S.pos.label}}; save(); renderSugg(); toast(`Als ${b.dataset.s === 'home' ? 'Zuhause' : 'Arbeit'} gespeichert`); return; }
+  const g = b.dataset.g; $('q').blur(); showSugg(false);
+  if (g === 'gps') return locate();
+  const p = g[0] === 'r' ? (S.recent || [])[+g.slice(1)] : (S.places || {})[g];
+  if (p) goPlace(p, g[0] !== 'r' ? false : true);
+});
+$('atc').addEventListener('click', () => { if ($('atc').dataset.id) showDetail($('atc').dataset.id); });
+$('atc').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && $('atc').dataset.id) { e.preventDefault(); showDetail($('atc').dataset.id); } });
 $('btnRef').addEventListener('click', () => (S.pos ? loadStations(true) : locate()));
 $('btnSet').addEventListener('click', showSettings);
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });

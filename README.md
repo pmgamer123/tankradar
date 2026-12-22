@@ -7,7 +7,10 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 - Eigener Favoriten-Bereich in der Tab-Leiste
 - Österreichische Tankstellen in Grenznähe (amtliche Preise von E-Control, ohne Key)
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
-- Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge
+- Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge, mit echter Fahrstrecke und Fahrzeit (OpenStreetMap-Routing)
+- Österreich-Check: günstigere Tankstelle hinter der Grenze, auch außerhalb des Umkreises
+- Schnellauswahl beim Suchen: eigener Standort, Zuhause, Arbeit, letzte Orte (auch Orte in Österreich)
+- API-Key in den Einstellungen prüfen
 - Route in Apple Karten oder Google Maps
 - Favoriten mit Preistrend
 - Preisverlauf (wird beim Öffnen der App lokal auf dem Gerät gespeichert)
