@@ -73,6 +73,19 @@ def overpass(q):
     raise last
 
 
+def dedupe(rows):
+    """Gleiche Tankstelle als Punkt und als Fläche erfasst: nur einmal behalten."""
+    grid, keep = {}, []
+    for r in sorted(rows, key=lambda r: (r[0][0] != 'n', r[0])):
+        gx, gy = int(r[1] / .001), int(r[2] / .001)
+        near = [k for a in (-1, 0, 1) for b in (-1, 0, 1) for k in grid.get((gx + a, gy + b), [])]
+        if any(abs(k[1] - r[1]) < .0006 and abs(k[2] - r[2]) < .0009 and (k[4] or k[3]).lower() == (r[4] or r[3]).lower() for k in near):
+            continue
+        grid.setdefault((gx, gy), []).append(r)
+        keep.append(r)
+    return keep
+
+
 def stations():
     # In Kacheln abfragen, das schont die Overpass-Server
     els, seen = [], set()
@@ -94,9 +107,10 @@ def stations():
         lng = e.get('lon') or (e.get('center') or {}).get('lon')
         if lat is None or t.get('disused') or t.get('access') == 'private' or t.get('fuel:diesel') == 'no' and t.get('fuel:octane_95') == 'no':
             continue
-        brand = t.get('brand') or t.get('operator') or ''
+        brand = t.get('brand') or ''
         street = ' '.join(x for x in [t.get('addr:street') or t.get('addr:place') or '', t.get('addr:housenumber') or t.get('addr:conscriptionnumber') or ''] if x)
         out.append([e['type'][0] + str(e['id']), round(lat, 6), round(lng, 6), brand, t.get('name') or '', t.get('addr:city') or t.get('addr:place') or '', street, t.get('opening_hours') or ''])
+    out = dedupe(out)
     if len(out) < 1000:
         raise ValueError(f'nur {len(out)} Tankstellen – Abfrage unvollständig?')
     return out

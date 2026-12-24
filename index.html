@@ -231,6 +231,11 @@ footer a{color:inherit}
 .atc .msg{margin:10px 0 0;font-size:15px;color:var(--ink2)}
 .atc .msg strong{color:var(--good)}
 .atc .pr{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.mx{font-size:11px;font-weight:700;color:var(--ink2);margin-right:3px;vertical-align:.45em;letter-spacing:0}
+.big .mx{font-size:13px}
+.czf{display:flex;gap:8px;align-items:center;margin-top:10px}
+.czf input{flex:1;min-width:0;height:44px;border-radius:14px;background:var(--fill);border:0;padding:0 14px;font-size:17px}
+.czf .btn{height:44px;padding:0 16px;font-size:15px}
 .okc{color:var(--good)!important}.errc{color:var(--bad)!important}
 .keyrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .keyrow .btn{height:40px;padding:0 16px;font-size:15px}
@@ -494,7 +499,7 @@ footer a{color:inherit}
 
   <div id="tBook" hidden></div>
 
-  <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a>. Orte: © OpenStreetMap. Alle Angaben ohne Gewähr.</footer>
+  <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a>. Tschechien: Höchstpreise vom <a href="https://mf.gov.cz/cs/kontrola-a-regulace/cenova-regulace-a-kontrola/maximalni-pripustne-ceny-benzinu-a-nafty" target="_blank" rel="noopener">Finanzministerium ČR</a>, Kurs der EZB. Orte und tschechische Tankstellen: © OpenStreetMap-Mitwirkende (ODbL). Alle Angaben ohne Gewähr.</footer>
 </div>
 
 <nav class="tabs g" id="tabs" style="--i:0" aria-label="Bereiche">
@@ -514,7 +519,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-24.1';
+const APP_VERSION = '2026-12-24.3';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -529,7 +534,7 @@ const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const H = 3600e3, DAY = 24 * H;
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let S = {...DEF, ...load('tankradar', {})};
@@ -554,7 +559,7 @@ const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, lo
 /* ---------- Helfer ---------- */
 const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
-const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
+const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
 const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
@@ -650,15 +655,71 @@ async function ecFetch(lat, lng) {
   }
   return [...m.values()];
 }
+// Nachbarländer: Österreich (E-Control) und Tschechien (Höchstpreis + OSM)
 async function atNearby(rad) {
-  if (!nearAT(S.pos)) { st.atAll = []; return []; }
-  const all = (await ecFetch(S.pos.lat, S.pos.lng)).map(x => ({...x, dist: hav(S.pos.lat, S.pos.lng, x.lat, x.lng)}));
+  const pos = S.pos;
+  const [at, cz] = await Promise.all([nearAT(pos) ? ecFetch(pos.lat, pos.lng) : [], czNearby(45, pos).catch(() => [])]);
+  const all = [...at.map(x => ({...x, dist: hav(pos.lat, pos.lng, x.lat, x.lng)})), ...cz];
   st.atAll = all;
   return all.filter(x => x.dist <= rad + .05);
 }
 
+/* ---------- Tschechien (amtlicher Höchstpreis + OpenStreetMap) ---------- */
+const nearCZ = p => p && p.lat > 48.3 && p.lat < 51.4 && p.lng > 11.7 && p.lng < 19.2;
+let CZ = null, czLoading = null;
+const loadCZ = () => czLoading || (czLoading = Promise.all([
+  fetch('data/cz.json?d=' + new Date().toISOString().slice(0, 13), {cache: 'no-cache'}).then(r => r.json()),
+  fetch('data/cz-stations.json', {cache: 'no-cache'}).then(r => r.json())
+]).then(([d, l]) => (CZ = {...d, list: (l.s || []).map(a => ({id: 'cz-' + a[0], lat: a[1], lng: a[2], brand: a[3], name: a[4], city: a[5], street: a[6], oh: a[7]}))})).catch(() => { czLoading = null; return null; }));
+const czDay = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Prague'}).format(new Date());
+const czCap = () => (CZ && CZ.max && CZ.rate && (!CZ.valid?.to || czDay() <= CZ.valid.to) && (!CZ.valid?.from || czDay() >= CZ.valid.from) ? CZ.max : null);
+const OWN_DAYS = 3;
+// Einfache Auswertung der OSM-Öffnungszeiten: "24/7", "Mo-Fr 06:00-22:00; Sa,Su 07:00-21:00"
+function ohOpen(oh, d = new Date()) {
+  if (!oh) return null;
+  if (/^\s*24\/7\s*$/.test(oh)) return true;
+  const D = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], now = new Date(d.toLocaleString('en-US', {timeZone: 'Europe/Prague'}));
+  const wd = D[now.getDay()], mins = now.getHours() * 60 + now.getMinutes();
+  let res = null;
+  for (const rule of oh.split(';').map(x => x.trim()).filter(Boolean)) {
+    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/);
+    if (!m) return null;
+    const days = m[1], times = m[2].trim();
+    let hit = !days;
+    if (days) for (const part of days.split(',').filter(Boolean)) {
+      const [a, b] = part.split('-'), i = D.indexOf(a), j = D.indexOf(b || a), k = D.indexOf(wd);
+      if (i < 0 || j < 0) return null;
+      if (i <= j ? k >= i && k <= j : k >= i || k <= j) hit = true;
+    }
+    if (!hit) continue;
+    if (times === 'off' || times === 'closed') { res = false; continue; }
+    const spans = [...times.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)];
+    if (!spans.length) return null;
+    res = spans.some(x => { const f = +x[1] * 60 + +x[2], t = +x[3] * 60 + +x[4]; return t > f ? mins >= f && mins < t : mins >= f || mins < t; });
+  }
+  return res;
+}
+function czStation(x) {
+  const cap = czCap(), own = S.czp[x.id] || {}, fresh = o => o && Date.now() - o.t < OWN_DAYS * DAY;
+  const pr = (f, capKey) => (fresh(own[f]) ? own[f].kc / (CZ?.rate || 24.5) : cap ? cap[capKey] / CZ.rate : null);
+  const open = ohOpen(x.oh);
+  const brand = x.brand && !/independent|s\.\s?r\.\s?o|a\.\s?s\.|spol\./i.test(x.brand) ? x.brand.replace(/\s*s\.r\.o\.?$/i, '') : (x.name || x.brand || '').replace(/,.*$/, '');
+  return {id: x.id, brand, name: x.name || brand || 'Tankstelle', street: x.street, houseNumber: '', postCode: '', place: x.city ? x.city + ' (CZ)' : 'Tschechien', lat: x.lat, lng: x.lng,
+    e5: pr('e5', 'benzin'), e10: pr('e10', 'benzin'), diesel: pr('diesel', 'nafta'), isOpen: open !== false, ohKnown: open != null, oh: x.oh, cz: true,
+    cap: {e5: !fresh(own.e5), e10: !fresh(own.e10), diesel: !fresh(own.diesel)}, own: {e5: fresh(own.e5) ? own.e5 : null, e10: fresh(own.e10) ? own.e10 : null, diesel: fresh(own.diesel) ? own.diesel : null}};
+}
+async function czNearby(maxKm = 45, pos = S.pos) {
+  if (!nearCZ(pos)) return [];
+  const d = await loadCZ(); if (!d) return [];
+  return d.list.filter(x => Math.abs(x.lat - pos.lat) < maxKm / 100 && Math.abs(x.lng - pos.lng) < maxKm / 60)
+    .map(x => ({...czStation(x), dist: hav(pos.lat, pos.lng, x.lat, x.lng)})).filter(x => x.dist <= maxKm);
+}
+const isCap = r => !!(r && r.cz && r.cap && r.cap[S.fuel]);
+const priceTag = r => (isCap(r) ? '<span class="mx">max.</span>' : '') + price(r.p);
+
 function record(rows, area = true) {
   const t = Date.now();
+  rows = rows.filter(s => !String(s.id).startsWith('cz-'));
   for (const s of rows) {
     const a = HIST.st[s.id] || (HIST.st[s.id] = []);
     const e = [t, s.e5 || 0, s.e10 || 0, s.diesel || 0], last = a[a.length - 1];
@@ -681,7 +742,7 @@ function record(rows, area = true) {
 }
 // Punkte (Stufenlinie) einer Tankstelle für die gewählte Sorte
 function stationSeries(r) {
-  if (st.demo && !r.at) return demoSeries(r.id + S.fuel, Date.now())(r[S.fuel]);
+  if (st.demo && !r.at && !r.cz) return demoSeries(r.id + S.fuel, Date.now())(r[S.fuel]);
   return (HIST.st[r.id] || []).map(e => ({t: e[0], v: e[FI[S.fuel]]})).filter(p => p.v > 0);
 }
 function areaSeries() {
@@ -774,7 +835,7 @@ async function loadStations(force) {
     // Österreich (E-Control) hängt nicht an Tankerkönig: diese Preise trotzdem frisch holen
     try {
       const at = atP ? await atP : [];
-      if (at.length) st.stations = st.stations.filter(x => !String(x.id).startsWith('at-')).concat(at).sort((a, b) => a.dist - b.dist);
+      if (at.length) st.stations = st.stations.filter(x => !/^(at|cz)-/.test(String(x.id))).concat(at).sort((a, b) => a.dist - b.dist);
       await loadFavPrices(true);
       if (id !== st.req) return;
     } catch {}
@@ -790,12 +851,17 @@ async function loadStations(force) {
 // Favoriten außerhalb des geladenen Umkreises einzeln abfragen (max. 10 pro Anfrage)
 async function loadFavPrices(atOnly) {
   const have = new Set(st.stations.map(s => s.id));
-  const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-') && !id.startsWith('at-'));
+  const ids = Object.keys(S.favs).filter(id => !have.has(id) && !id.startsWith('demo-') && !id.startsWith('at-') && !id.startsWith('cz-'));
   if (!atOnly) st.favPrices = {};
   await Promise.all(Object.values(S.favs).filter(f => f.id.startsWith('at-') && !have.has(f.id) && f.lat).map(async f => {
     const x = (await ecFetch(f.lat, f.lng)).find(y => y.id === f.id);
     if (x) st.favPrices[f.id] = {e5: x.e5, e10: x.e10, diesel: x.diesel, isOpen: x.isOpen, hours: x.hours, at: true};
   }));
+  const czF = Object.values(S.favs).filter(f => f.id.startsWith('cz-') && !have.has(f.id));
+  if (czF.length && await loadCZ()) for (const f of czF) {
+    const x = CZ.list.find(y => y.id === f.id);
+    if (x) { const c = czStation(x); st.favPrices[f.id] = {e5: c.e5, e10: c.e10, diesel: c.diesel, isOpen: c.isOpen, cz: true, cap: c.cap, own: c.own, oh: c.oh, ohKnown: c.ohKnown}; }
+  }
   if (!S.key || atOnly) return;
   for (let i = 0; i < ids.length; i += 10) {
     try {
@@ -941,7 +1007,8 @@ function compute() {
   // Österreich-Check: günstigere Tankstelle jenseits der Grenze, außerhalb des Umkreises
   st.atOut = null;
   if (st.ref && st.atAll && st.atAll.length) {
-    st.atOut = st.atAll.filter(x => x.dist > S.rad + 1e-9 && x.dist <= 45 && x[f] && x[f] < st.ref.p - .015 && (!S.open || x.isOpen))
+    const inRad = {at: rows.some(r => r.at), cz: rows.some(r => r.cz)};
+    st.atOut = st.atAll.filter(x => !(x.cz ? inRad.cz : inRad.at) && x.dist > S.rad + 1e-9 && x.dist <= 45 && x[f] && x[f] < st.ref.p - .015 && (!S.open || x.isOpen))
       .map(x => enrich(x, st.ref)).sort((a, b) => b.save - a.save)[0] || null;
   }
 }
@@ -1130,6 +1197,7 @@ function renderControls() {
   $('open').checked = S.open;
 }
 function trend(r) {
+  if (r.cz) return '';
   if (st.demo && !r.at) { const s = stationSeries(r); if (s.length < 2) return ''; const d = Math.round((s[s.length - 1].v - s[s.length - 2].v) * 100); return d ? `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>` : ''; }
   const a = (HIST.st[r.id] || []).map(e => e[FI[S.fuel]]).filter(Boolean);
   for (let i = a.length - 2; i >= 0; i--) if (a[i] !== a[a.length - 1]) { const d = Math.round((a[a.length - 1] - a[i]) * 100); return `<span class="tr ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} ct</span>`; }
@@ -1151,9 +1219,9 @@ function renderAT() {
   if (!a) return;
   const d = Math.round((ref.p - a.p) * 100);
   el.dataset.id = a.id;
-  el.innerHTML = `<p class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px">Österreich-Check · außerhalb deines Umkreises</p>
-    <div class="top">${logo(title(a))}<div class="who"><b>${esc(title(a))}</b><span>${esc(a.place || a.street || '')} · ${distTxt(a)}</span></div><div class="pr">${price(a.p)}</div></div>
-    <p class="msg">${d} ct/l günstiger als ${esc(title(ref))}. ${a.save > .005 ? `Mit Anfahrt sparst du <strong>${eur(a.save)}</strong> bei ${f0.format(S.liters)} l.` : `Ein extra Umweg lohnt sich bei ${f0.format(S.liters)} l nicht (${eur(a.save).replace('-', '−')}) – aber wenn du sowieso in die Richtung fährst, tank dort.`}</p>`;
+  el.innerHTML = `<p class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px">${a.cz ? 'Tschechien' : 'Österreich'}-Check · außerhalb deines Umkreises</p>
+    <div class="top">${logo(title(a))}<div class="who"><b>${esc(title(a))}</b><span>${esc(a.place || a.street || '')} · ${distTxt(a)}</span></div><div class="pr">${priceTag(a)}</div></div>
+    <p class="msg">${isCap(a) ? 'Mindestens ' : ''}${d} ct/l günstiger als ${esc(title(ref))}. ${a.save > .005 ? `Mit Anfahrt sparst du ${isCap(a) ? 'mindestens ' : ''}<strong>${eur(a.save)}</strong> bei ${f0.format(S.liters)} l.` : `Ein extra Umweg lohnt sich bei ${f0.format(S.liters)} l nicht (${eur(a.save).replace('-', '−')}) – aber wenn du sowieso in die Richtung fährst, tank dort.`}</p>`;
 }
 
 function render() {
@@ -1179,7 +1247,7 @@ function render() {
       : `Die nächste Tankstelle ist hier die beste Wahl. Weiter fahren lohnt sich bei ${f0.format(S.liters)} l nicht.`;
     hero.dataset.id = b.id;
     hero.innerHTML = `<p class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</p>
-      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span></div><div class="big">${price(b.p)}</div></div>
+      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span></div><div class="big">${priceTag(b)}</div></div>
       <p class="msg">${msg}</p>
       <div class="stats">
         <div class="stat"><span>Günstigster</span><b>${price(st.cheap)}</b></div>
@@ -1203,11 +1271,11 @@ function render() {
   else if (!rows.length) list.innerHTML = S.pos && !st.loading ? `<li class="empty g">Keine passenden Tankstellen gefunden.</li>` : '';
   else list.innerHTML = rows.slice(0, st.shown).map(r => {
     const sv = r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
-    const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '');
+    const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
-      <div class="meta"><span>${distTxt(r)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${tags}</div></div>
-      <div class="rt"><div class="pr">${price(r.p)}</div>${sv}</div></button></li>`;
+      <div class="meta"><span>${distTxt(r)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${r.cz ? '<span class="tag">Tschechien</span>' : ''}${tags}</div></div>
+      <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
   $('more').hidden = rows.length <= st.shown;
   $('more').textContent = `Weitere ${Math.min(30, rows.length - st.shown)} anzeigen`;
@@ -1233,12 +1301,20 @@ function closeSheet() {
 
 function toggleFav(r) {
   if (S.favs[r.id]) delete S.favs[r.id];
-  else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng, at: !!r.at};
+  else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng, at: !!r.at, cz: !!r.cz};
   save();
   if (!st.demo && S.favs[r.id]) record([r]);
   render();
   const b = $('favBtn');
   if (b) { const on = !!S.favs[r.id]; b.classList.toggle('on', on); b.textContent = on ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'; }
+}
+
+function czInfo(r) {
+  const cap = czCap(), f = S.fuel, own = r.own && r.own[f];
+  const vd = CZ?.valid?.to ? ` (gültig bis ${new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'})})` : '';
+  const capTxt = cap ? `Gezeigt wird der amtliche Höchstpreis${vd}: Benzin ${f2.format(cap.benzin)} Kč, Diesel ${f2.format(cap.nafta)} Kč pro Liter, umgerechnet mit ${f2.format(CZ.rate)} Kč = 1 € (EZB). Teurer darf keine Tankstelle sein, oft ist es etwas günstiger.` : 'Für heute ist kein amtlicher Höchstpreis bekannt.';
+  return `<p class="hint">Tschechien: Dort gibt es keine Preis-Meldepflicht wie in Deutschland. ${own ? `Dein eingetragener Preis: <b>${f2.format(own.kc)} Kč</b> (${new Date(own.t).toLocaleDateString('de-DE')}). ` : capTxt}${r.oh ? ` Öffnungszeiten laut OpenStreetMap: ${esc(r.oh)}.` : ''}</p>
+    <div class="czf"><input id="czIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Preis an der Säule (Kč/l) für ${FUEL[f]}" aria-label="Preis in Kronen"><button type="button" class="btn" id="czSave">Speichern</button></div>`;
 }
 
 function showDetail(id) {
@@ -1261,6 +1337,7 @@ function showDetail(id) {
       <div class="tot"><span>Gesamtkosten</span><span>${eur(r.total)}</span></div>
       <div><span>Effektiver Literpreis</span><span>${f3.format(r.total / S.liters)} €</span></div>
       ${r.isRef ? '' : `<div><span>Nächste: ${esc(title(ref))} (${f3.format(ref.p)} €)</span><span>${eur(ref.total)}</span></div>`}
+      ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
     </div>`;
   }
   const fav = !!S.favs[r.id];
@@ -1268,10 +1345,11 @@ function showDetail(id) {
   const html = `
     <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
     <p class="addr">${esc(addr(r))}</p>
-    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
+    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.cz && !r.ohKnown ? 'Öffnungszeiten unbekannt' : r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
     <div class="hours" id="dHours"></div>
     ${r.at ? `<p class="hint">Österreich: Preise aus der amtlichen Spritpreisdatenbank (E-Control)${st.demo ? ' – echte Preise, auch ohne API-Key' : ''}. Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
-    <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? price(r[f]) : '–'}</b></div>`).join('')}</div>
+    <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]) : '–'}</b></div>`).join('')}</div>
+    ${r.cz ? czInfo(r) : ''}
     ${ref ? `<h3>Lohnt sich die Fahrt?</h3>${verdict}${calc}` : ''}
     ${hint ? `<p class="hint">${hint}</p>` : ''}
     ${ref ? `<p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und ${r.road != null ? 'der echten Fahrstrecke (OpenStreetMap-Routing)' : `Faktor ${f1.format(S.factor)} für Straße statt Luftlinie`}. Ändern in den Einstellungen.</p>` : ''}
@@ -1290,6 +1368,14 @@ function showDetail(id) {
   $('favBtn').addEventListener('click', () => toggleFav(r));
   $('logBtn').addEventListener('click', () => showLogForm({station: {id: r.id, name: title(r) + (r.street ? ', ' + r.street : '')}, ppl: r.p, fuel: S.fuel, avg: avgNow(S.fuel)}));
   $('shareBtn').addEventListener('click', () => share(r));
+  if (r.cz && $('czSave')) $('czSave').addEventListener('click', () => {
+    const v = parseFloat(String($('czIn').value).replace(',', '.'));
+    if (!(v > 15 && v < 80)) { toast('Bitte den Literpreis in Kč eingeben, z. B. 38,90'); return; }
+    S.czp[r.id] = {...(S.czp[r.id] || {}), [S.fuel]: {kc: v, t: Date.now()}}; save();
+    for (const x of [...st.stations, ...(st.atAll || [])]) if (x.id === r.id) Object.assign(x, czStation(CZ.list.find(y => y.id === r.id)), {dist: x.dist});
+    if (st.favPrices[r.id]) st.favPrices[r.id] = {...st.favPrices[r.id], ...czStation(CZ.list.find(y => y.id === r.id))};
+    compute(); render(); toast('Preis gespeichert'); showDetail(r.id);
+  });
   loadHours(r).then(h => { if (h && sheet.dataset.id === String(r.id) && $('dHours')) $('dHours').innerHTML = h; });
 }
 
@@ -1367,6 +1453,7 @@ function showSettings() {
 /* ---------- Öffnungszeiten & Teilen ---------- */
 const HOURS = {};
 async function loadHours(r) {
+  if (r.cz) return '';
   if (r.at) {
     const h = r.hours || st.favPrices[r.id]?.hours || [];
     if (!h.length) return '';
