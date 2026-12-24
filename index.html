@@ -514,7 +514,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-22.1';
+const APP_VERSION = '2026-12-24.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -860,7 +860,7 @@ async function search(q) {
 const ROUTE = {};
 let routeAt = 0, routeFail = 0, routeBusy = false, routeTimer = 0;
 const okey = () => (S.pos ? `${S.pos.lat.toFixed(2)},${S.pos.lng.toFixed(2)}` : '');
-const routeOf = s => { const e = ROUTE[s.id]; return S.route !== false && e && e.o === okey() ? e : null; };
+const routeOf = s => { const e = ROUTE[s.id]; return S.route !== false && e && !e.bad && e.o === okey() ? e : null; };
 async function loadRoutes() {
   if (!S.pos || S.route === false || routeBusy || st.loading) return;
   if (Date.now() - routeFail < 5 * 60e3) return;
@@ -876,7 +876,13 @@ async function loadRoutes() {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
     const j = await fetch(`${OSRM}${coords}?sources=0&annotations=distance,duration`, {signal: ctl.signal}).then(r => r.json()).finally(() => clearTimeout(tm));
     if (j.code !== 'Ok') throw new Error(j.code);
-    cand.forEach((x, i) => { const d = j.distances?.[0]?.[i + 1], t = j.durations?.[0]?.[i + 1]; if (d != null && t != null) ROUTE[x.id] = {km: d / 1000, min: t / 60, o: ok}; });
+    // Standort weit weg von jeder Straße (oder auf die Autobahn gerutscht): dann lieber schätzen
+    const snap = j.sources?.[0]?.distance ?? 0;
+    cand.forEach((x, i) => {
+      const d = j.distances?.[0]?.[i + 1], t = j.durations?.[0]?.[i + 1], air = x.dist;
+      const sane = d != null && t != null && snap < 250 && (j.destinations?.[i + 1]?.distance ?? 0) < 400 && d / 1000 <= air * 3 + 3;
+      ROUTE[x.id] = sane ? {km: d / 1000, min: t / 60, o: ok} : {o: ok, bad: true};
+    });
     if (okey() === ok) { compute(); render(); }
   } catch { routeFail = Date.now(); }
   routeBusy = false;
