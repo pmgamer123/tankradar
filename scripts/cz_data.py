@@ -10,7 +10,7 @@ DATA = os.path.join(ROOT, 'data')
 UA = {'User-Agent': 'tankradar-data/1.0 (+https://github.com/pmgamer123/tankradar)'}
 MF = 'https://mf.gov.cz/cs/kontrola-a-regulace/cenova-regulace-a-kontrola/maximalni-pripustne-ceny-benzinu-a-nafty'
 ECB = 'https://data-api.ecb.europa.eu/service/data/EXR/D.CZK.EUR.SP00.A?lastNObservations=1&format=csvdata'
-OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 MONTHS = {'ledna': 1, 'února': 2, 'března': 3, 'dubna': 4, 'května': 5, 'června': 6, 'července': 7, 'srpna': 8, 'září': 9, 'října': 10, 'listopadu': 11, 'prosince': 12}
 
 
@@ -59,18 +59,34 @@ def rate():
     return float(f[7]), f[6]
 
 
-def stations():
-    q = '[out:json][timeout:180];area["ISO3166-1"="CZ"][admin_level=2]->.a;nwr["amenity"="fuel"](area.a);out center tags;'
+def overpass(q):
     last = None
-    for url in OVERPASS:
-        try:
-            j = json.loads(get(url, urllib.parse.urlencode({'data': q}).encode(), timeout=240))
-            break
-        except Exception as e:
-            last = e
-            time.sleep(5)
-    else:
-        raise last
+    for attempt in range(3):
+        for url in OVERPASS:
+            try:
+                return json.loads(get(url, urllib.parse.urlencode({'data': q}).encode(), timeout=200))
+            except Exception as e:
+                last = e
+                print('  ', url, e, file=sys.stderr)
+                time.sleep(3)
+        time.sleep(20 * (attempt + 1))
+    raise last
+
+
+def stations():
+    # In Kacheln abfragen, das schont die Overpass-Server
+    els, seen = [], set()
+    lats, lngs = [48.5, 49.4, 50.2, 51.1], [12.0, 14.3, 16.6, 18.9]
+    for a in range(3):
+        for b in range(3):
+            bb = f'{lats[a]},{lngs[b]},{lats[a + 1]},{lngs[b + 1]}'
+            q = f'[out:json][timeout:120];area["ISO3166-1"="CZ"][admin_level=2]->.a;nwr["amenity"="fuel"](area.a)({bb});out center tags;'
+            for e in overpass(q).get('elements', []):
+                k = e['type'] + str(e['id'])
+                if k not in seen:
+                    seen.add(k); els.append(e)
+            time.sleep(2)
+    j = {'elements': els}
     out = []
     for e in j.get('elements', []):
         t = e.get('tags', {})
