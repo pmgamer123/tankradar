@@ -8,7 +8,12 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 - Österreichische Tankstellen in Grenznähe (amtliche Preise von E-Control, ohne Key)
 - Sortieren nach Preis, Nähe, Ersparnis oder Name
 - Umweg-Rechner mit eigenem Verbrauch und eigener Tankmenge, mit echter Fahrstrecke und Fahrzeit (OpenStreetMap-Routing)
-- Österreich-Check: günstigere Tankstelle hinter der Grenze, auch außerhalb des Umkreises
+- Ländervergleich Deutschland / Österreich / Tschechien: beste Tankstelle je Land mit Ersparnis inklusive Anfahrt
+- Tanken auf der Strecke: günstigste Tankstellen entlang einer Route, mit Umweg und Google-Maps-Zwischenstopp
+- Tankstand und Reichweite, mit Warnung und günstigster Tankstelle in Reichweite
+- Fahrmodus: große Anzeige der besten Tankstellen in Fahrtrichtung, Bildschirm bleibt an
+- Marken-Filter: Lieblingsmarken markieren, Marken und Autobahn-Tankstellen ausblenden
+- Deine beste Tankzeit: Wochentag-×-Uhrzeit-Übersicht aus den eigenen gespeicherten Preisen
 - Tschechien: Tankstellen aus OpenStreetMap mit dem amtlichen Höchstpreis (täglich per GitHub Action aktualisiert), eigener Preis in Kč eintragbar
 - Schnellauswahl beim Suchen: eigener Standort, Zuhause, Arbeit, letzte Orte (auch Orte in Österreich)
 - API-Key in den Einstellungen prüfen
@@ -18,7 +23,7 @@ Findet die günstigste Tankstelle in der Nähe und rechnet aus, ob sich der Umwe
 - Tank-Tipp: jetzt tanken oder warten, mit typischem Tagesverlauf (12-Uhr-Regel bis Ende 2026) bzw. eigenem Verlauf
 - Logos der Tankstellenmarken
 - Karte mit Preisen (OpenStreetMap)
-- Tankbuch: Ausgaben pro Monat, Ersparnis, echter Verbrauch, CSV-Export
+- Tankbuch: Ausgaben pro Monat, Jahresbilanz (Kosten pro 100 km, gefahrene Kilometer), Ersparnis, echter Verbrauch, CSV-Export
 - Zielpreis, Öffnungszeiten, Teilen, Ziehen zum Aktualisieren
 - Funktioniert offline mit den zuletzt geladenen Preisen
 
