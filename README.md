@@ -8,7 +8,7 @@ Auf dem iPhone in Safari öffnen, auf **Teilen** und dann **Zum Home-Bildschirm*
 
 ## Live-Preise
 
-Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.tankerkoenig.de). Dafür braucht jede Person einen eigenen, kostenlosen API-Key: auf [onboarding.tankerkoenig.de](https://onboarding.tankerkoenig.de) registrieren und den Key aus der E-Mail in den Einstellungen einfügen. Ohne Key zeigt die App Beispielpreise; Österreich und Tschechien funktionieren auch ohne Key.
+Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.tankerkoenig.de). Die App bringt einen Standard-Key mit, man muss also nichts eintragen. Wer einen eigenen, kostenlosen Key hat ([onboarding.tankerkoenig.de](https://onboarding.tankerkoenig.de)), kann ihn in den Einstellungen einfügen – dann wird der eigene genutzt.
 
 ## Funktionen
 

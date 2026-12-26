@@ -540,7 +540,7 @@ footer a{color:inherit}
 .tip.mid .ic{background:linear-gradient(145deg,#5ac8fa,#0a84ff)}
 .tip.wait .ic{background:linear-gradient(145deg,#ff9f0a,#f97316)}
 .tip .th2 span{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
-.tip .th2 b{display:block;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.tip .th2 b{display:block;font-size:17px;line-height:1.15;letter-spacing:-.01em}
 .tip p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
 .tip p strong{color:var(--ink)}
 .day{display:flex;gap:2px;margin-top:10px;position:relative;height:12px}
@@ -573,7 +573,8 @@ footer a{color:inherit}
 .fav:active{transform:scale(.97)}
 .fav .logo{width:38px;height:38px;border-radius:12px;font-size:13px}
 .fav .nm{margin-top:8px;font-size:15px}
-.fav .ad{font-size:12px}
+.fav .ad{font-size:12px;display:block}
+.fav .ad.cl,.fav .ad.ms{white-space:normal;line-height:1.3;margin-top:2px}
 .fav .pr{font-size:22px;margin-top:6px}
 .fav .tr{font-size:12px;font-weight:700}
 .up{color:var(--bad)}.dn{color:var(--good)}
@@ -594,6 +595,21 @@ footer a{color:inherit}
 .chs{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
 .chs b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .chs:empty{display:none}
+.chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--fill);font:inherit;font-size:14px;font-weight:600;color:var(--ink);border:0;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.chip:active{transform:scale(.95)}
+.chip svg{width:15px;height:15px;color:var(--accent)}
+.chip output{color:var(--ink)}
+.chip.on,.chip[aria-expanded=true],.chip.tg:has(input:checked){background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.chip.on #brSum{color:var(--accent)}
+#brSum{color:var(--ink2);font-weight:500}
+.chip.tg input{position:absolute;opacity:0;pointer-events:none}
+.chip.tg span::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink3,#999);margin-right:7px;vertical-align:1px;transition:background .2s}
+.chip.tg:has(input:checked) span::before{background:var(--good)}
+.radp{margin-top:12px;animation:fadeUp .3s cubic-bezier(.32,.72,0,1)}
+.radp .dayl{margin-top:4px}
 .lead{margin:6px 2px 14px;font-size:15px;line-height:1.4;color:var(--ink2)}
 .spg h2+.lead{margin-top:6px}
 .lastp{opacity:.45}
@@ -800,16 +816,16 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
   <div id="banner"></div>
 
   <div id="tStart">
-  <section class="card g tip" id="tip" aria-live="polite"></section>
-
   <section class="card g hero" id="hero" tabindex="0" role="button" aria-label="Bester Deal"></section>
-
-  <section class="card g lvl" id="lvl" aria-label="Tankstand und Reichweite"></section>
 
   <div id="favWrap" hidden>
     <div class="sec"><b>Favoriten</b><span id="favInfo"></span></div>
     <div class="favs" id="favs"></div>
   </div>
+
+  <section class="card g tip" id="tip" aria-live="polite"></section>
+
+  <section class="card g lvl" id="lvl" aria-label="Tankstand und Reichweite"></section>
 
   </div>
 
@@ -827,12 +843,8 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
       <button type="button" data-v="diesel">Diesel</button>
     </div>
 
-    <div class="row"><label for="rad">Umkreis</label><output id="radOut" for="rad">5 km</output></div>
-    <input type="range" id="rad" min="1" max="30" step="1" value="5">
-
-    <div id="sortRow">
-    <p class="sub-lbl">Sortieren nach</p>
-    <div class="seg sm" id="sortSeg" style="--n:4;--i:0">
+    <div id="sortRow" style="margin-top:10px">
+    <div class="seg sm" id="sortSeg" aria-label="Sortieren nach" style="--n:4;--i:0">
       <i class="th" aria-hidden="true"></i>
       <button type="button" data-v="price">Preis</button>
       <button type="button" data-v="dist">Nähe</button>
@@ -841,8 +853,12 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
     </div>
     </div>
 
-    <div class="row"><label for="open">Nur geöffnete Tankstellen</label><input type="checkbox" class="sw" id="open" checked></div>
-    <button type="button" class="linkrow" id="btnBrands"><span>Marken &amp; Autobahn</span><span id="brSum">Alle ›</span></button>
+    <div class="chips">
+      <button type="button" class="chip" id="radChip" aria-expanded="false" aria-controls="radP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg><output id="radOut" for="rad">5 km</output></button>
+      <label class="chip tg"><input type="checkbox" id="open" checked><span>Geöffnet</span></label>
+      <button type="button" class="chip" id="btnBrands"><span>Marken</span><span id="brSum">Alle</span></button>
+    </div>
+    <div class="radp" id="radP" hidden><input type="range" id="rad" min="1" max="30" step="1" value="5" aria-label="Umkreis"><div class="dayl"><span>1 km</span><span>10</span><span>20</span><span>30 km</span></div></div>
   </section>
   </div>
 
@@ -912,7 +928,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-27.2';
+const APP_VERSION = '2026-12-27.3';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -935,7 +951,7 @@ let S = {...DEF, ...load('tankradar', {})};
 if (S.nav !== 'apple' && S.nav !== 'google') S.nav = 'apple';   // Waze gibt es nicht mehr
 delete S.car;
 // Standard-Key für alle – wer einen eigenen einträgt, nutzt den eigenen
-const KEY0 = '';
+const KEY0 = 'e20ef3e9-95cf-41fc-9640-34cd7b2ae8e9';
 const apiKey = () => String(S.key || '').trim() || KEY0;
 if (!S.favs || typeof S.favs !== 'object') S.favs = {};
 if (!S.target || typeof S.target !== 'object') S.target = {};
@@ -965,8 +981,8 @@ const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; 
 const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
 const badLogo = new Set();
 const logo = (n, cls = '') => {
-  const h = hue(n), k = bkey(n), f = logoFile(n), d = f ? 'own:' + f : DOMAINS[k];
-  const src = f ? `logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}` : `https://www.google.com/s2/favicons?domain=${d}&sz=128`;
+  const h = hue(n), f = logoFile(n), d = f ? 'own:' + f : '';
+  const src = f ? `logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}` : '';
   const img = d && S.logos !== false && !badLogo.has(d) ? `<img class="${okLogo.has(d) ? 'ok' : ''} ${f && LOGOS.f[f] ? 'full' : ''}" src="${src}" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
   return `<div class="logo ${cls} ${h >= 38 && h <= 62 ? 'dk' : ''}" style="--h:${h}" aria-hidden="true">${PUMP}${img}</div>`;
 };
@@ -1856,7 +1872,8 @@ function renderControls() {
   $('radOut').textContent = S.rad + ' km';
   $('open').checked = S.open;
   const nh = Object.keys(S.hideB).length + (S.noBAB ? 1 : 0), nl = Object.keys(S.likeB).length;
-  $('brSum').textContent = (nh || nl ? [nh ? `${nh} ausgeblendet` : '', nl ? `${nl} ♥` : ''].filter(Boolean).join(', ') : 'Alle') + ' ›';
+  $('brSum').textContent = nh || nl ? [nh ? `−${nh}` : '', nl ? `${nl} ♥` : ''].filter(Boolean).join(' ') : 'Alle';
+  $('btnBrands').classList.toggle('on', !!(nh || nl));
 }
 function trend(r) {
   if (r.cz) return '';
@@ -1872,7 +1889,7 @@ function renderFavs() {
   $('favInfo').textContent = `${list.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
     ${logo(title(r))}<div class="nm">${esc(tname(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
-    <div class="pr">${r.missing ? missPrice(r) : price(r.p)}</div>${r.missing ? `<span class="ad ${r.closed ? 'cl' : ''}">${missTxt(r)}${r.last ? ' · ' + lastTxt(r) : ''}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
+    <div class="pr">${r.missing ? missPrice(r) : price(r.p)}</div>${r.missing ? `<span class="ad ms ${r.closed ? 'cl' : ''}">${missTxt(r)}${r.last ? `<br><span style="font-weight:500;opacity:.8">${lastTxt(r)}</span>` : ''}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
 /* ---------- Tankstand & Reichweite ---------- */
@@ -2187,13 +2204,13 @@ function render() {
     const b = st.best || ref;
     const avg = rows.reduce((s, r) => s + r.p, 0) / rows.length;
     const msg = st.best
-      ? `Gegenüber der nächsten Tankstelle (${esc(tname(ref))}, ${distTxt(ref)}) bei ${f0.format(S.liters)} l – Anfahrt eingerechnet.`
-      : `Weiter fahren lohnt sich bei ${f0.format(S.liters)} l hier nicht.`;
+      ? `Im Vergleich zur nächsten (${esc(tname(ref))}, ${km(ref.dist)}) bei ${f0.format(S.liters)} l, Anfahrt schon abgezogen.`
+      : `Weiter fahren lohnt sich bei ${f0.format(S.liters)} l nicht.`;
     hero.dataset.id = b.id;
     hero.innerHTML = `<div class="xhead"><span class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</span>${st.at ? `<span class="xlive"><i></i>${st.demo ? 'Beispiel' : 'Live'} · ${time(st.at)}</span>` : ''}</div>
       ${xMain(b)}${xBot(b, st.best ? xSave(b) : '<span class="xsv ref">die nächste ist die beste</span>')}
-      <p class="msg">${msg}</p>
-      <p class="hsum">Im Umkreis: günstigster ${price(st.cheap)} · Ø ${price(avg)} · Spanne ${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</p>`;
+      <p class="msg">${msg}</p>`;
+    st.avg = avg;
   }
   for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderFlow, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
   $('tip').hidden = S.cards.tip === false; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = S.cards.flow === false;
@@ -2203,7 +2220,7 @@ function render() {
   if (S.tab === 'favs') renderFavPage();
 
   $('count').textContent = S.pos ? `${rows.length} ${rows.length === 1 ? 'Tankstelle' : 'Tankstellen'}` : 'Tankstellen';
-  $('upd').innerHTML = (st.at ? `im Umkreis von ${S.rad} km · Stand ${time(st.at)}` : '') + (navigator.onLine === false ? '<span class="offl">OFFLINE</span>' : '');
+  $('upd').innerHTML = (st.at ? `${S.rad} km · Ø ${st.avg ? price(st.avg) : '–'} · Stand ${time(st.at)}` : '') + (navigator.onLine === false ? '<span class="offl">OFFLINE</span>' : '');
 
   const list = $('list');
   if (st.loading && !rows.length) list.innerHTML = '<li class="skel g"></li>'.repeat(4);
@@ -2859,6 +2876,7 @@ $('ltBody').addEventListener('pointerleave', () => ltHover(null));
 
 $('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 12; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
+$('radChip').addEventListener('click', () => { const o = $('radP').hidden; $('radP').hidden = !o; $('radChip').setAttribute('aria-expanded', o); });
 $('open').addEventListener('change', e => { S.open = e.target.checked; save(); compute(); render(); });
 $('btnLoc').addEventListener('click', () => locate());
 $('btnDrive').addEventListener('click', openDrive);
