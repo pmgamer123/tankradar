@@ -60,7 +60,12 @@ def candidates(dom):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    idx = {}
+    try:
+        idx = json.load(open(os.path.join(OUT, 'index.json')))   # bisherige behalten, falls eine Seite gerade nicht antwortet
+    except Exception:
+        idx = {}
+    for k in SKIP:
+        idx.pop(k, None)
     for key, dom in domains().items():
         if key in SKIP:
             continue
