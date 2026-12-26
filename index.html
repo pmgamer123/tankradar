@@ -847,7 +847,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-26.15';
+const APP_VERSION = '2026-12-26.16';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -900,9 +900,9 @@ const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; 
 const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
 const badLogo = new Set();
 const logo = (n, cls = '') => {
-  const h = hue(n), k = bkey(n), own = LOGOS && k in LOGOS, d = own ? 'own:' + k : DOMAINS[k];
-  const src = own ? `logos/${encodeURIComponent(k)}.png?v=${LOGOS._v || 1}` : `https://www.google.com/s2/favicons?domain=${d}&sz=128`;
-  const img = d && S.logos !== false && !badLogo.has(d) ? `<img class="${okLogo.has(d) ? 'ok' : ''} ${own && LOGOS[k] ? 'full' : ''}" src="${src}" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
+  const h = hue(n), k = bkey(n), f = logoFile(n), d = f ? 'own:' + f : DOMAINS[k];
+  const src = f ? `logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}` : `https://www.google.com/s2/favicons?domain=${d}&sz=128`;
+  const img = d && S.logos !== false && !badLogo.has(d) ? `<img class="${okLogo.has(d) ? 'ok' : ''} ${f && LOGOS.f[f] ? 'full' : ''}" src="${src}" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
   return `<div class="logo ${cls} ${h >= 38 && h <= 62 ? 'dk' : ''}" style="--h:${h}" aria-hidden="true">${PUMP}${img}</div>`;
 };
 // Logo nicht ladbar oder nur Mini-Icon: Initialen zeigen
@@ -911,7 +911,18 @@ const PUMP = '<svg class="pump" viewBox="0 0 24 24" fill="none" stroke="currentC
 const okLogo = new Set();
 // Mitgelieferte Logos (logos/index.json, vom Bot geladen): Marke → 1 = randlos
 let LOGOS = null;
-fetch('logos/index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j && Object.keys(j).length) { LOGOS = j; LOGOS._v = APP_VERSION; render(); } }).catch(() => {});
+fetch('logos/index.json').then(r => (r.ok ? r.json() : null)).then(j => { if (!j) return; if (!j.n) j = {n: Object.fromEntries(Object.keys(j).map(x => [lnorm(x), x])), f: j}; LOGOS = j; LOGOS._v = APP_VERSION; logoCache.clear(); render(); }).catch(() => {});
+// Name vereinfachen wie im Logo-Skript: „Aral Tankstelle“ → „aral tankstelle“, „Turmöl“ → „turmol“
+const lnorm = x => String(x || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const logoCache = new Map();
+// Logo zum Namen finden: ganzer Name, dann immer kürzer („Shell Express Rosenheim“ → „Shell Express“ → „Shell“)
+function logoFile(n) {
+  if (!LOGOS) return null;
+  if (logoCache.has(n)) return logoCache.get(n);
+  const w = lnorm(n).split(' ').filter(Boolean); let f = null;
+  for (let i = w.length; i > 0 && !f; i--) f = LOGOS.n[w.slice(0, i).join(' ')] || null;
+  logoCache.set(n, f); return f;
+}
 const dropLogo = img => { badLogo.add(img.dataset.d); img.remove(); };
 document.addEventListener('error', e => { if (e.target.matches?.('.logo img')) dropLogo(e.target); }, true);
 document.addEventListener('load', e => { if (!e.target.matches?.('.logo img')) return; if (e.target.naturalWidth < 32) dropLogo(e.target); else { okLogo.add(e.target.dataset.d); e.target.classList.add('ok'); } }, true);
