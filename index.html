@@ -579,8 +579,6 @@ footer a{color:inherit}
 .fhero .msg{margin:10px 0 0;font-size:14px;color:var(--ink2)}
 .fbtn{margin-top:12px}.fbtn .btn{width:100%;margin:0;height:46px}
 .fsp{display:flex;align-items:center;gap:8px;margin-top:4px}
-.spk{width:64px;height:18px;flex:none;fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.spk circle{fill:var(--ink);stroke:none}
 .favpage li.fe{display:flex;align-items:center;gap:10px}
 .favpage .rm{flex:none;width:30px;height:30px;border-radius:50%;background:#ff3b30;color:#fff;font-size:22px;font-weight:700;line-height:1;display:grid;place-items:center}
 .favpage li.fe .st{flex:1;min-width:0;pointer-events:none}
@@ -720,7 +718,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.7';
+const APP_VERSION = '2026-12-26.8';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -2215,26 +2213,13 @@ async function share(r) {
 }
 
 /* ---------- Favoriten-Seite ---------- */
-// Kleine Preiskurve der letzten 7 Tage (eine Reihe, ohne Legende)
-function spark(r) {
-  const t0 = Date.now() - 7 * DAY, pts = stationSeries(r).filter(p => p.t >= t0);
-  if (pts.length < 2) return '';
-  const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), W = 64, H = 18;
-  if (hi - lo < .001) return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-label="7 Tage gleicher Preis"><path d="M1 ${H / 2}H${W - 3}" /><circle cx="${W - 3}" cy="${H / 2}" r="2.2"/></svg>`;
-  const x = t => 1 + (t - t0) / (Date.now() - t0) * (W - 4), y = v => 2 + (hi - v) / (hi - lo) * (H - 4);
-  let d = `M${x(pts[0].t).toFixed(1)} ${y(pts[0].v).toFixed(1)}`;
-  for (let i = 1; i < pts.length; i++) d += `H${x(pts[i].t).toFixed(1)}V${y(pts[i].v).toFixed(1)}`;
-  const L = pts[pts.length - 1];
-  d += `H${W - 3}`;
-  return `<svg class="spk" viewBox="0 0 ${W} ${H}" role="img" aria-label="Preis 7 Tage: ${f3.format(lo)} bis ${f3.format(hi)} €"><path d="${d}"/><circle cx="${W - 3}" cy="${y(L.v).toFixed(1)}" r="2.2"/></svg>`;
-}
 function renderFavPage() {
   let list = favRows();
   const n = list.length, edit = !!st.favEdit && n > 0;
   if (S.favSort === 'dist') list = [...list].sort((a, b) => (a.missing - b.missing) || a.dist - b.dist);
   const top = `<div class="bk-top"><div><b>Favoriten</b><span>${n ? `${n} gespeichert` : 'Noch keine gespeichert'}</span></div>${n ? `<button type="button" class="pillbtn" id="favEdit">${edit ? 'Fertig' : 'Bearbeiten'}</button>` : ''}</div>`;
   if (!n) {
-    $('tFav').innerHTML = top + `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf <b>„☆ Als Favorit speichern“</b>. Hier siehst du dann alle deine Favoriten mit aktuellem Preis und Verlauf – auch wenn sie außerhalb deines Umkreises liegen.</div>`;
+    $('tFav').innerHTML = top + `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf <b>„☆ Als Favorit speichern“</b>. Hier siehst du dann alle deine Favoriten mit aktuellem Preis und Trend – auch wenn sie außerhalb deines Umkreises liegen.</div>`;
     return;
   }
   const ok = list.filter(r => !r.missing), b = ok.length ? ok.reduce((a, c) => (c.p < a.p || (c.p === a.p && c.dist < a.dist) ? c : a)) : null;
@@ -2250,7 +2235,7 @@ function renderFavPage() {
     return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(title(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}</div>
       <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>· ${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : ohSpan(r)}${inR || r.missing ? '' : '<span class="tr far">· außerhalb Umkreis</span>'}</div>
-      ${r.missing ? '' : `<div class="fsp">${spark(r)}${trend(r)}</div>`}</div>
+      ${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
       <div class="rt"><div class="pr">${r.missing ? '–' : priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('')}</ul>`;
 }
