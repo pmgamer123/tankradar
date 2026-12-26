@@ -23,7 +23,7 @@ Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.
 - Tank-Tipp: jetzt tanken oder warten (12-Uhr-Regel bis Ende 2026, danach eigener Verlauf)
 - Preisverlauf, Zielpreis und „Wann tanken?“: günstigste Tageszeit aus den eigenen gespeicherten Preisen
 - Favoriten mit Preistrend, Marken-Filter, Autobahn-Tankstellen ausblendbar
-- Karte mit Preisen, Navigation mit Apple Karten, Google Maps oder Waze
+- Karte mit Preisen, Navigation mit Apple Karten oder Google Maps
 - Einstellungen für Design (hell/dunkel), Startseite, Länder, Fahrmodus und mehr
 - Backup sichern und laden, z. B. für einen Handywechsel
 - Funktioniert offline mit den zuletzt geladenen Preisen

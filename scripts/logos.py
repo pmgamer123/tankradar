@@ -16,6 +16,12 @@ def get(url, timeout=25):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(), r.geturl(), r.headers.get('Content-Type', '')
 
+# Andere Adresse, wenn die deutsche Seite kein Logo liefert
+OVERRIDE = {'total': 'totalenergies.com', 'totalenergies': 'totalenergies.com', 'orlen': 'orlen.pl', 'mol': 'molgroup.info', 'tamoil': 'tamoil.it', 'kaufland': 'kaufland.com', 'marktkauf': 'marktkauf.de', 'socar': 'socarenergy.ch'}
+# Nur ein Standard-Symbol (z. B. WordPress) statt Logo
+SKIP = {'fill', 'genol'}
+
+
 def domains():
     src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     m = re.search(r'const DOMAINS = (\{.*?\});', src)
@@ -56,6 +62,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     idx = {}
     for key, dom in domains().items():
+        if key in SKIP:
+            continue
+        dom = OVERRIDE.get(key, dom)
         best = None
         for url in candidates(dom):
             try:
