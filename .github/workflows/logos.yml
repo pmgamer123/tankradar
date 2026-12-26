@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: logos
+  cancel-in-progress: false
+
 jobs:
   logos:
     runs-on: ubuntu-latest
