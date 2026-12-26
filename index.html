@@ -245,14 +245,6 @@ footer a{color:inherit}
 .chip.pri{color:var(--accent)}
 .sugg .sl{width:100%;font-size:13px;color:var(--ink2);margin:2px 4px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sugg .sl button{color:var(--accent);font-weight:600;font-size:13px}
-.atc{cursor:pointer}
-.atc .top{display:flex;align-items:center;gap:12px}
-.atc .who{flex:1;min-width:0}
-.atc .who span{display:block;font-size:13px;color:var(--ink2)}
-.atc .who b{display:block;font-size:17px;line-height:1.25}
-.atc .msg{margin:10px 0 0;font-size:15px;color:var(--ink2)}
-.atc .msg strong{color:var(--good)}
-.atc .pr{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .mx{font-size:11px;font-weight:700;color:var(--ink2);margin-right:3px;vertical-align:.45em;letter-spacing:0}
 .big .mx{font-size:13px}
 .czf{display:flex;gap:8px;align-items:center;margin-top:10px}
@@ -270,24 +262,27 @@ footer a{color:inherit}
 .chip.like{background:var(--accent);color:#fff}
 .chip.off{text-decoration:line-through;opacity:.45}
 .tag.like{background:rgba(255,45,85,.14);color:#e0245e}
-.cmp .cr{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left;border-top:.5px solid var(--stroke);color:var(--ink)}
-.cmp .cr:first-of-type{border-top:0;padding-top:2px}
-.cmp .cn{display:block;font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
-.cmp .who{flex:1;min-width:0}
-.cmp .who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmp .who span:last-child{display:block;font-size:13px;color:var(--ink2)}
-.cmp .rt{text-align:right;flex:none}
-.cmp .pr{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.cmp .msg{margin:8px 0 0;font-size:15px;color:var(--ink2)}
-.cmp .msg strong{color:var(--good)}
-.hm{display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:2px;margin-top:14px;font-size:10px;color:var(--ink2)}
-.hm i{aspect-ratio:1/1.15;border-radius:3px;box-shadow:inset 0 0 0 1px var(--stroke)}
-.hm i[data-c]{cursor:pointer}
-.hm i.sel{outline:2px solid var(--ink);outline-offset:1px}
-.hm span{align-self:center;line-height:1}
-.hmx{display:grid;grid-template-columns:24px repeat(4,minmax(0,1fr));font-size:10px;color:var(--ink2);margin-top:4px}
-.hmk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
-.hmk i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bt-head{font-size:19px;font-weight:700;line-height:1.3;margin:10px 2px 0;letter-spacing:-.01em}
+.bt-head em{font-style:normal;color:var(--good)}
+.bt-sub{font-size:15px;color:var(--ink2);margin:6px 2px 0}
+.bt-sub b{color:var(--ink)}
+.bt-lbl{font-size:13px;font-weight:600;color:var(--ink2);margin:18px 2px 6px;display:flex;justify-content:space-between}
+.bt-lbl span:last-child{font-weight:500}
+.btr{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;align-items:center;gap:10px;width:100%;padding:7px 2px;text-align:left;border-radius:10px;color:var(--ink)}
+.btr:active,.btr.sel{background:var(--fill)}
+.btr .l{font-size:14px;font-weight:600;line-height:1.15}
+.btr .l small{display:block;font-size:12px;font-weight:500;color:var(--ink2)}
+.btr .l .nowtag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--accent);color:#fff;vertical-align:1px}
+.btr .bw{position:relative;height:14px}
+.btr .bw::before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:var(--ink3)}
+.btr .bw i{position:absolute;top:2px;height:10px}
+.btr .bw i.lo{right:50%;background:#34c759;border-radius:4px 0 0 4px}
+.btr .bw i.hi{left:50%;background:#ff9500;border-radius:0 4px 4px 0}
+.btr .v{font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.btr .v.na{font-size:12px;font-weight:500;color:var(--ink3)}
+.btr.dim .l{color:var(--ink3)}
+.bt-axis{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:10px;font-size:12px;color:var(--ink2);margin-top:2px;padding:0 2px}
+.bt-axis div{display:flex;justify-content:space-between}
 .hmi{font-size:14px;margin:10px 2px 0;min-height:20px}
 .drive{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);background:rgba(8,10,18,.95);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#fff;overflow:auto}
 .drive[hidden]{display:none}
@@ -325,6 +320,20 @@ footer a{color:inherit}
 .yr button[aria-pressed=true]{background:var(--accent);color:#fff}
 .ybil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .okc{color:var(--good)!important}
+.btr .l .nowtag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--accent);color:#fff;vertical-align:1px}
+.hsum{margin:12px 0 0;font-size:13px;color:var(--ink2)}
+.hsum sup{font-size:.7em}
+.lvl-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lvl-r{font-size:14px;color:var(--ink2)}
+.lvl-r b{color:var(--ink);font-size:16px}
+.lvl .seg{margin-top:10px}
+.lvl-l{margin-top:12px!important;font-size:14px!important;color:var(--accent)!important}
+.bt-more{margin-top:10px}
+.bt-more summary{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;padding:6px 2px}
+.bt-more summary::-webkit-details-marker{display:none}
+.bt-more summary::after{content:" ›"}
+.bt-more[open] summary::after{content:" ‹"}
+#tMore .sec{margin-top:28px}
 .oh3{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oh2{display:block;font-size:13px}
 .oh2:empty{display:none}
@@ -379,28 +388,34 @@ footer a{color:inherit}
 
 /* Tank-Tipp */
 .tip .th2{display:flex;align-items:center;gap:10px}
-.tip .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff}
-.tip .ic svg{width:22px;height:22px}
+.tip .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff}
+.tip .ic svg{width:19px;height:19px}
 .tip.go .ic{background:linear-gradient(145deg,#34c759,#16a34a)}
 .tip.mid .ic{background:linear-gradient(145deg,#5ac8fa,#0a84ff)}
 .tip.wait .ic{background:linear-gradient(145deg,#ff9f0a,#f97316)}
-.tip .th2 span{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
-.tip .th2 b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.01em}
-.tip p{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+.tip .th2 span{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+.tip .th2 b{display:block;font-size:19px;line-height:1.15;letter-spacing:-.01em}
+.tip p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
 .tip p strong{color:var(--ink)}
-.day{display:flex;gap:2px;margin-top:14px;position:relative;height:26px}
+.day{display:flex;gap:2px;margin-top:10px;position:relative;height:12px}
 .day i{flex:1;border-radius:4px;background:color-mix(in srgb,var(--c1) calc(100% - var(--l)*100%),var(--c2))}
-.day i:first-child{border-radius:8px 4px 4px 8px}.day i:last-child{border-radius:4px 8px 8px 4px}
+.day i{border-radius:2px}.day i:first-child{border-radius:6px 2px 2px 6px}.day i:last-child{border-radius:2px 6px 6px 2px}
 .day i.na{background:var(--fill)}
 .day{--c1:#34c759;--c2:#ff9f0a}
 .now{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--glass2)}
-.dayl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.dayl{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:4px}
 .dayk{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
 .dayk span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#34c759}
 .dayk span.e::before{background:#ff9f0a}
 .dayk span.n::before{background:var(--ink)}
 .xnote{margin-top:12px!important;padding:10px 12px;border-radius:14px;background:var(--fill);color:var(--ink)!important;font-size:14px!important}
 .src{font-size:12px!important;color:var(--ink3)!important}
+.tip details{margin-top:8px}
+.tip summary{font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;display:inline-block}
+.tip summary::-webkit-details-marker{display:none}
+.tip summary::after{content:" ›";}
+.tip details[open] summary::after{content:" ‹"}
+.tip.card{padding-top:14px;padding-bottom:14px}
 
 /* Favoriten */
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
@@ -430,7 +445,9 @@ footer a{color:inherit}
 .chw .cx{stroke:var(--ink);stroke-width:1;stroke-opacity:.6}
 .tt{position:absolute;top:0;pointer-events:none;background:var(--glass2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:12px;padding:5px 9px;font-size:13px;white-space:nowrap;box-shadow:var(--shadow);transform:translateX(-50%);display:none}
 .tt b{font-variant-numeric:tabular-nums}
-.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.chs{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
+.chs b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.chs:empty{display:none}
 .chempty{margin:12px 0 0;padding:16px;border-radius:18px;background:var(--fill);font-size:14px;color:var(--ink2)}
 .sim{font-size:12px;color:var(--ink3);margin:8px 2px 0}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -547,8 +564,6 @@ footer a{color:inherit}
 
   <section class="card g hero" id="hero" tabindex="0" role="button" aria-label="Bester Deal"></section>
 
-  <section class="card g atc cmp" id="atc" aria-label="Ländervergleich" hidden></section>
-
   <section class="card g lvl" id="lvl" aria-label="Tankstand und Reichweite"></section>
 
   <div id="favWrap" hidden>
@@ -556,19 +571,6 @@ footer a{color:inherit}
     <div class="favs" id="favs"></div>
   </div>
 
-  <section class="card g" id="flow">
-    <div class="ctop"><b id="flowT">Preisverlauf</b>
-      <div class="seg sm" id="spanSeg" style="--n:3;--i:2">
-        <i class="th" aria-hidden="true"></i>
-        <button type="button" data-v="1">24 Std</button>
-        <button type="button" data-v="3">3 Tage</button>
-        <button type="button" data-v="7">7 Tage</button>
-      </div>
-    </div>
-    <div id="flowBody"></div>
-  </section>
-
-  <section class="card g" id="bestT" aria-label="Deine beste Tankzeit" hidden></section>
   </div>
 
   <div id="tMap" hidden>
@@ -587,7 +589,6 @@ footer a{color:inherit}
 
     <div class="row"><label for="rad">Umkreis</label><output id="radOut" for="rad">5 km</output></div>
     <input type="range" id="rad" min="1" max="30" step="1" value="5">
-    <div class="ticks" aria-hidden="true"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 km</span></div>
 
     <div id="sortRow">
     <p class="sub-lbl">Sortieren nach</p>
@@ -618,11 +619,28 @@ footer a{color:inherit}
   </div>
 
 
+  <div id="tMore">
+  <div class="sec"><b>Auswertung</b><span>aus deinen gespeicherten Preisen</span></div>
+  <section class="card g" id="flow">
+    <div class="ctop"><b id="flowT">Preisverlauf</b>
+      <div class="seg sm" id="spanSeg" style="--n:3;--i:2">
+        <i class="th" aria-hidden="true"></i>
+        <button type="button" data-v="1">24 Std</button>
+        <button type="button" data-v="3">3 Tage</button>
+        <button type="button" data-v="7">7 Tage</button>
+      </div>
+    </div>
+    <div id="flowBody"></div>
+  </section>
+
+  <section class="card g" id="bestT" aria-label="Wann tanken" hidden></section>
+  </div>
+
   <div id="tFav" class="favpage" hidden></div>
 
   <div id="tBook" hidden></div>
 
-  <footer>Preisdaten: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a> (CC BY 4.0), Quelle MTS-K. Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a>. Tschechien: Höchstpreise vom <a href="https://mf.gov.cz/cs/kontrola-a-regulace/cenova-regulace-a-kontrola/maximalni-pripustne-ceny-benzinu-a-nafty" target="_blank" rel="noopener">Finanzministerium ČR</a>, Kurs der EZB. Orte und tschechische Tankstellen: © OpenStreetMap-Mitwirkende (ODbL). Alle Angaben ohne Gewähr.</footer>
+  <footer>Preise: Tankerkönig (CC BY 4.0, MTS-K), E-Control, Finanzministerium ČR · Karten: © OpenStreetMap · Alle Angaben ohne Gewähr · <a href="#" id="ftSrc">Quellen &amp; Datenschutz</a></footer>
 </div>
 
 <div class="drive" id="drive" hidden role="dialog" aria-label="Fahrmodus"></div>
@@ -644,7 +662,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.1';
+const APP_VERSION = '2026-12-26.4';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -683,7 +701,7 @@ if (!Array.isArray(LOG)) LOG = [];
 const saveLog = () => store('tankradar-log', LOG);
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
 
-const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 30, req: 0, favPrices: {}};
+const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 12, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
 const price = p => { const s = (+p).toFixed(3); return S.sup === false ? `${s.slice(0, -4)},${s.slice(-3)}` : `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
@@ -816,7 +834,7 @@ function openInfo(r, d = new Date()) {
   return {s: 'no', txt: nx ? 'geschlossen · öffnet ' + at(nx[0]) : 'geschlossen'};
 }
 // Kurz für Listen: „· geöffnet bis 22:00“
-const ohSpan = r => { const o = openInfo(r); if (!o) return ''; const [a, ...b] = o.txt.split(' '); return `<span class="oh">· <i class="${o.s}">${a}</i>${b.length ? ' ' + b.join(' ') : ''}</span>`; };
+const ohSpan = r => { const o = openInfo(r); if (!o) return ''; const m = o.txt.match(/^(24 h geöffnet|\S+)(.*)$/); return `<span class="oh">· <i class="${o.s}">${m[1]}</i>${m[2]}</span>`; };
 // Wochenübersicht mit heute hervorgehoben, gleiche Tage zusammengefasst
 function weekHTML(h) {
   if (!h) return '';
@@ -843,7 +861,7 @@ async function fetchHoursDE(id) {
 let hrsBusy = false, hrsN = {t: 0, n: 0};
 function queueHours() {
   if (!S.key || st.demo || S.hrsAuto === false || hrsBusy || st.loading || !navigator.onLine) return;
-  const want = [...st.rows.slice(0, 10), st.best, ...(st.cmp || []).map(x => x[1]), ...favRows().filter(x => !x.missing)];
+  const want = [...st.rows.slice(0, 10), st.best, ...favRows().filter(x => !x.missing)];
   const ids = [...new Set(want.filter(r => r && !r.at && !r.cz && !/^(demo|at|cz)-/.test(String(r.id)) && !hrsFresh(r.id)).map(r => String(r.id)))].slice(0, 10);
   if (!ids.length) return;
   if (Date.now() - hrsN.t > H) hrsN = {t: Date.now(), n: 0};
@@ -1083,7 +1101,7 @@ async function loadStations(force) {
       await loadFavPrices();
       record([...st.stations.filter(s => s.dist <= S.rad || S.favs[s.id]), ...favOutside()]);
     }
-    st.fetchKey = fk; st.at = new Date(); st.shown = 30;
+    st.fetchKey = fk; st.at = new Date(); st.shown = 12;
     if (!st.demo) st.lastFetch = {t: Date.now(), lat: S.pos.lat, lng: S.pos.lng, key: S.key};
   } catch (e) {
     if (id !== st.req) return;
@@ -1290,15 +1308,7 @@ function compute() {
   st.best = rows.reduce((a, b) => (b.save > .005 && (!a || b.save > a.save) ? b : a), null);
   st.goal = S.target[S.fuel] || null;
   st.hits = st.goal ? rows.filter(r => r.p <= st.goal + 1e-9).sort((a, b) => a.p - b.p || a.dist - b.dist) : [];
-  // Ländervergleich: beste Tankstelle je Land (Deutschland im Umkreis, Österreich/Tschechien bis 45 km)
-  st.cmp = null;
-  const foreign = (st.atAll || []).filter(x => x.dist <= 45 && x[f] && okStation(x) && (!S.open || x.isOpen));
-  if (st.ref && foreign.length) {
-    const best = a => a.map(x => enrich(x, st.ref)).sort((a, b) => b.save - a.save || a.p - b.p)[0] || null;
-    const de = rows.filter(r => !r.at && !r.cz);
-    const L = [['Deutschland', de.length ? de.reduce((a, b) => (b.save > a.save ? b : a)) : null], ['Österreich', best(foreign.filter(x => x.at))], ['Tschechien', best(foreign.filter(x => x.cz))]].filter(x => x[1]);
-    if (L.length >= 2) st.cmp = L;
-  }
+
 }
 // Alle Favoriten mit aktuellen Preisen (im Umkreis oder einzeln geladen)
 function favRows() {
@@ -1310,7 +1320,7 @@ function favRows() {
 }
 function findRow(id) {
   id = String(id);
-  return st.rows.find(x => String(x.id) === id) || (st.cmp || []).map(x => x[1]).find(x => String(x.id) === id) || favRows().find(x => String(x.id) === id && !x.missing);
+  return st.rows.find(x => String(x.id) === id) || favRows().find(x => String(x.id) === id && !x.missing);
 }
 
 /* ---------- Tank-Tipp ---------- */
@@ -1380,11 +1390,13 @@ function renderTip() {
     <p>${a.text}</p>
     <div class="day" role="img" aria-label="Typischer Tagesverlauf: grün günstig, orange teuer">${a.L.map(l => (l == null ? '<i class="na"></i>' : `<i style="--l:${l.toFixed(2)}"></i>`)).join('')}<span class="now" style="left:${pos}%"></span></div>
     <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
-    <div class="dayk"><span>günstig</span><span class="e">teuer</span><span class="n">jetzt</span></div>
     ${a.goal ? `<p class="xnote good">${esc(a.goal)}</p>` : ''}
-    ${a.week ? `<p>${esc(a.week)}</p>` : ''}
-    ${a.extra ? `<p class="xnote">${esc(a.extra)}</p>` : ''}
-    <p class="src">${esc(a.src)}</p>`;
+    <details ${$('tip').querySelector('details[open]') ? 'open' : ''}><summary>Mehr dazu</summary>
+      <p>Balken: grün = meist günstig, orange = meist teuer, weißer Strich = jetzt.</p>
+      ${a.week ? `<p>${esc(a.week)}</p>` : ''}
+      ${a.extra ? `<p class="xnote">${esc(a.extra)}</p>` : ''}
+      <p class="src">${esc(a.src)}</p>
+    </details>`;
 }
 
 /* ---------- Diagramm ---------- */
@@ -1455,7 +1467,7 @@ function flowHTML(pts, days, what) {
 function fillFlow(box, pts, days, opt) {
   const w = box.querySelector('.chw'); if (!w) return;
   const s = chart(w, pts, days, opt);
-  if (s) box.querySelector('.chs').innerHTML = `<div class="stat"><span>Tief</span><b>${price(s.lo)}</b></div><div class="stat"><span>Hoch</span><b>${price(s.hi)}</b></div><div class="stat"><span>Jetzt</span><b>${price(s.cur)}</b></div>`;
+  if (s) box.querySelector('.chs').innerHTML = `<span>Tief <b>${price(s.lo)}</b></span><span>Hoch <b>${price(s.hi)}</b></span><span>Jetzt <b>${price(s.cur)}</b></span>`;
 }
 function renderFlow() {
   setSeg($('spanSeg'), String(S.span));
@@ -1503,20 +1515,6 @@ function renderFavs() {
     <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
-function renderAT() {
-  const el = $('atc'), L = st.cmp;
-  el.hidden = !L;
-  if (!L) return;
-  const top = L.reduce((a, b) => (b[1].save > a[1].save ? b : a));
-  const sum = top[1].save > .005 && !top[1].isRef
-    ? `Am meisten sparst du in <b>${top[0]}</b>: ${isCap(top[1]) ? 'mindestens ' : ''}<strong>${eur(top[1].save)}</strong> bei ${f0.format(S.liters)} l, Anfahrt eingerechnet.`
-    : `Ein Abstecher über die Grenze lohnt sich bei ${f0.format(S.liters)} l gerade nicht.`;
-  el.innerHTML = `<p class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px">Ländervergleich · ${FUEL[S.fuel]}</p>` +
-    L.map(([c, r]) => `<button type="button" class="cr" data-id="${esc(r.id)}">${logo(title(r))}<div class="who"><span class="cn">${c}</span><b>${esc(title(r))}</b><span>${distTxt(r)} ${ohSpan(r)}</span></div>
-      <div class="rt"><div class="pr">${priceTag(r)}</div>${r.isRef ? '<span class="sv ref">nächste</span>' : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`}</div></button>`).join('') +
-    `<p class="msg">${sum}</p>`;
-}
-
 /* ---------- Tankstand & Reichweite ---------- */
 const LV = [['Reserve', .08], ['¼', .25], ['½', .5], ['¾', .75], ['Voll', 1]];
 const levelNow = () => (S.level && Date.now() - S.level.t < 7 * DAY ? Math.max(0, Math.min(1, S.level.v)) : null);
@@ -1532,27 +1530,26 @@ function renderLevel() {
   const el = $('lvl'), v = levelNow(), R = rangeKm();
   const near = v == null ? -1 : LV.reduce((a, b, i) => (Math.abs(b[1] - v) < Math.abs(LV[a][1] - v) ? i : a), 0);
   const seg = `<div class="seg sm" id="lvlSeg" style="--n:5;--i:${Math.max(0, near)}"><i class="th" aria-hidden="true"${near < 0 ? ' style="opacity:0"' : ''}></i>${LV.map(([l, x], i) => `<button type="button" data-v="${x}" aria-pressed="${i === near}">${l}</button>`).join('')}</div>`;
-  let body;
-  if (v == null) body = `<p class="note" style="margin:10px 2px 0">Wie voll ist dein Tank? Dann zeigt die App deine Reichweite und rechnet mit der richtigen Tankmenge.</p>`;
-  else {
+  let side = '<span class="lvl-r">Wie voll ist dein Tank?</span>', warn = '';
+  if (v != null) {
+    side = `<span class="lvl-r"><b>≈ ${f0.format(R)} km</b> Reichweite</span>`;
     const inR = st.rows.filter(r => r.one <= R - 5);
     const cheapR = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null;
-    const warn = R < (S.warnKm || 80) ? `<p class="xnote" style="margin-top:12px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(title(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>` : '';
-    body = `<div class="rng2"><div><span>Reichweite</span><div class="big2">≈ ${f0.format(R)} km</div></div><div style="text-align:right"><span>Bis voll</span><div class="big2">${f0.format(Math.max(0, S.tank * (1 - v)))} l</div></div></div>${warn}
-      <p class="note" style="margin:10px 2px 0">Geschätzt aus Tankstand, ${f1.format(S.cons)} l/100 km und ${f0.format(S.tank)} l Tankgröße. Sinkt beim Fahren mit, solange die App offen ist.</p>`;
+    if (R < (S.warnKm || 80)) warn = `<p class="xnote" style="margin-top:10px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(title(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>`;
   }
-  el.innerHTML = `<div class="ctop"><b>Tankstand &amp; Reichweite</b></div>${seg}${body}<button type="button" class="btn wbtn" id="btnRoute">Tanken auf der Strecke planen</button>`;
+  el.innerHTML = `<div class="ctop lvl-t"><b>Tankstand</b>${side}</div>${seg}${warn}<button type="button" class="linkrow lvl-l" id="btnRoute"><span>🛣️ Tanken auf der Strecke planen</span><span>›</span></button>`;
 }
 
 /* ---------- Deine beste Tankzeit (aus eigenen Messungen) ---------- */
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const BLOCKS = [[0, 6, 'Nachts'], [6, 9, 'Früh'], [9, 12, 'Vormittags'], [12, 15, 'Mittags'], [15, 18, 'Nachmittags'], [18, 21, 'Abends'], [21, 24, 'Spätabends']];
 function bestTime() {
   if (st.demo || !S.pos) return null;
   const k = FI[S.fuel] + 3;
   const pts = HIST.area.filter(a => a[k] > 0 && a[0] > Date.now() - 60 * DAY && hav(a[1], a[2], S.pos.lat, S.pos.lng) < 15).map(a => ({t: a[0], v: a[k]})).sort((a, b) => a.t - b.t);
   const days = new Set(pts.map(p => new Date(p.t).toDateString())).size;
   if (pts.length < 20 || days < 3) return {few: true, n: pts.length, days};
-  // Abweichung vom Mittel der umliegenden ±3,5 Tage – so stört ein allgemeiner Preisanstieg nicht
+  // Abweichung vom Preisniveau der umliegenden ±3,5 Tage – so stört ein allgemeiner Preisanstieg nicht
   const W = 3.5 * DAY, dev = [];
   let lo = 0, hi = 0, sum = 0;
   for (const p of pts) {
@@ -1560,34 +1557,48 @@ function bestTime() {
     while (pts[lo].t < p.t - W) sum -= pts[lo++].v;
     dev.push({t: p.t, d: p.v - sum / (hi - lo)});
   }
-  const cell = Array.from({length: 7}, () => Array.from({length: 24}, () => ({s: 0, n: 0})));
-  for (const x of dev) { const d = new Date(x.t), c = cell[(d.getDay() + 6) % 7][d.getHours()]; c.s += x.d; c.n++; }
-  const agg = cs => { let s = 0, n = 0; for (const c of cs) { s += c.s; n += c.n; } return n >= 3 ? s / n : null; };
-  const wd = cell.map(r => agg(r)), hr = Array.from({length: 24}, (_, h) => agg(cell.map(r => r[h])));
-  return {cell, wd, hr, n: pts.length, days};
+  const grp = keyOf => {
+    const m = new Map();
+    for (const x of dev) { const kk = keyOf(new Date(x.t)); const g = m.get(kk) || {s: 0, n: 0, days: new Set()}; g.s += x.d; g.n++; g.days.add(new Date(x.t).toDateString()); m.set(kk, g); }
+    return m;
+  };
+  const bm = grp(d => BLOCKS.findIndex(b => d.getHours() >= b[0] && d.getHours() < b[1]));
+  const blocks = BLOCKS.map((b, i) => { const g = bm.get(i); const ok = g && g.n >= 3 && g.days.size >= 2; return {i, from: b[0], to: b[1], name: b[2], n: g?.n || 0, days: g?.days.size || 0, d: ok ? g.s / g.n : null}; });
+  const wm = grp(d => (d.getDay() + 6) % 7);
+  const wds = WDL.map((name, i) => { const g = wm.get(i); const ok = g && g.n >= 3 && g.days.size >= 2; return {i, name, n: g?.n || 0, days: g?.days.size || 0, d: ok ? g.s / g.n : null}; });
+  return {blocks, wds, n: pts.length, days};
 }
+const ctTxt = d => `${(Math.round(Math.abs(d) * 1000) / 10).toLocaleString('de-DE')} ct`;
 function renderBest() {
   const el = $('bestT'), B = bestTime();
   el.hidden = !B;
   if (!B) return;
-  const head = `<div class="ctop"><b>Deine beste Tankzeit · ${FUEL[S.fuel]}</b></div>`;
-  if (B.few) { el.innerHTML = head + `<p class="note" style="margin:10px 2px 0">Noch zu wenig Daten: ${B.n} ${B.n === 1 ? 'Messung' : 'Messungen'} an ${B.days} ${B.days === 1 ? 'Tag' : 'Tagen'}. Die App merkt sich bei jedem Öffnen die Preise in deiner Gegend. Nach ein paar Tagen siehst du hier, an welchem Tag und zu welcher Uhrzeit es bei dir wirklich am günstigsten ist.</p>`; return; }
-  const all = B.cell.flat().filter(c => c.n).map(c => Math.abs(c.s / c.n));
-  const mx = Math.max(.01, all.sort((a, b) => a - b)[Math.floor(all.length * .9)] || .01);
-  // Divergierend: grün = günstiger, orange = teurer, grau = durchschnittlich
-  const col = d => { const a = Math.min(1, Math.abs(d) / mx); if (a < .12) return 'rgba(128,128,128,.42)'; return d < 0 ? `rgba(52,199,89,${(.25 + .75 * a).toFixed(2)})` : `rgba(255,149,0,${(.25 + .75 * a).toFixed(2)})`; };
-  const ct = d => `${Math.abs(Math.round(d * 1000) / 10).toLocaleString('de-DE')} ct`;
-  const iMin = a => a.reduce((b, v, i) => (v != null && (b < 0 || v < a[b]) ? i : b), -1), iMax = a => a.reduce((b, v, i) => (v != null && (b < 0 || v > a[b]) ? i : b), -1);
-  const bw = iMin(B.wd), bh = iMin(B.hr), wh = iMax(B.hr);
-  const sum = bh >= 0 ? `Am günstigsten war es bei dir ${bw >= 0 ? `am <b>${WDL[bw]}</b> und ` : ''}um <b>${bh}–${bh + 1} Uhr</b> (${ct(B.hr[bh])} unter dem Schnitt).${wh >= 0 && wh !== bh && B.hr[wh] > 0 ? ` Am teuersten um ${wh}–${wh + 1} Uhr (+${ct(B.hr[wh])}).` : ''}` : 'Noch keine eindeutige Tageszeit.';
-  const grid = B.cell.map((r, w) => `<span>${WD[w]}</span>` + r.map((c, h) => (c.n ? `<i data-c="${w},${h}" style="background:${col(c.s / c.n)}" title="${WD[w]} ${h} Uhr"></i>` : '<i></i>')).join('')).join('');
-  el.innerHTML = head + `<p style="margin:10px 2px 0;font-size:15px">${sum}</p>
-    <div class="hm" role="img" aria-label="Wochentag und Uhrzeit: grün günstiger, orange teurer als üblich">${grid}</div>
-    <div class="hmx"><span></span><span>0</span><span>6</span><span>12</span><span>18 Uhr</span></div>
-    <div class="hmk"><i style="background:rgba(52,199,89,1)"></i>günstiger <i style="background:rgba(128,128,128,.42)"></i>üblich <i style="background:rgba(255,149,0,1)"></i>teurer <i style="box-shadow:inset 0 0 0 1px var(--stroke)"></i>keine Daten</div>
-    <p class="hmi" id="hmInfo">Tippe auf ein Feld für Details.</p>
-    <p class="note" style="margin:6px 2px 0">Grundlage: ${B.n} Preise aus ${B.days} Tagen im Umkreis von 15 km (letzte 60 Tage), jeweils verglichen mit dem Preisniveau der Tage davor und danach.</p>`;
-  el._cell = B.cell;
+  const head = `<div class="ctop"><b>Wann tanken? · ${FUEL[S.fuel]}</b></div>`;
+  if (B.few) { el.innerHTML = head + `<p class="note" style="margin:10px 2px 0">Noch zu wenig Daten: ${B.n} ${B.n === 1 ? 'Messung' : 'Messungen'} an ${B.days} ${B.days === 1 ? 'Tag' : 'Tagen'}. Die App merkt sich bei jedem Öffnen die Preise in deiner Gegend. Nach ein paar Tagen siehst du hier, zu welcher Tageszeit es bei dir wirklich am günstigsten ist.</p>`; return; }
+  const ok = B.blocks.filter(b => b.d != null);
+  const best = ok.reduce((a, b) => (!a || b.d < a.d ? b : a), null), worst = ok.reduce((a, b) => (!a || b.d > a.d ? b : a), null);
+  const spread = best && worst ? worst.d - best.d : 0;
+  const zeit = b => `${b.name.toLowerCase()} (${b.from}–${b.to} Uhr)`;
+  let msg;
+  if (!best || ok.length < 2) msg = `<p class="bt-head">Noch keine klare Tageszeit</p><p class="bt-sub">Öffne die App zu verschiedenen Uhrzeiten, dann wird die Auswertung schnell genauer.</p>`;
+  else if (spread < .01) msg = `<p class="bt-head">Bei dir ist die Uhrzeit fast egal</p><p class="bt-sub">Über den Tag schwanken die Preise in deiner Gegend nur um ${ctTxt(spread)}.</p>`;
+  else msg = `<p class="bt-head">Am günstigsten tankst du <em>${zeit(best)}</em></p>
+    <p class="bt-sub">Gegenüber ${worst.name.toLowerCase()} (${worst.from}–${worst.to} Uhr) sparst du etwa <b>${ctTxt(spread)} pro Liter</b> – bei ${f0.format(S.liters)} l rund <b>${eur(spread * S.liters)}</b>.</p>`;
+  const mx = Math.max(.01, ...ok.map(b => Math.abs(b.d)), ...B.wds.filter(w => w.d != null).map(w => Math.abs(w.d)));
+  const nowH = new Date().getHours(), nowW = (new Date().getDay() + 6) % 7;
+  const bar = d => (d == null ? '' : `<i class="${d < 0 ? 'lo' : 'hi'}" style="width:${Math.max(1.5, Math.abs(d) / mx * 50)}%"></i>`);
+  const val = d => (d == null ? '<span class="v na">zu wenig</span>' : Math.abs(d) < .0015 ? '<span class="v">±0 ct</span>' : `<span class="v">${d < 0 ? '−' : '+'}${ctTxt(d)}</span>`);
+  const rows = B.blocks.map(b => `<button type="button" class="btr ${b.d == null ? 'dim' : ''}" data-b="${b.i}"><span class="l">${b.name}<small>${b.from}–${b.to} Uhr${nowH >= b.from && nowH < b.to ? '<span class="nowtag">jetzt</span>' : ''}</small></span><span class="bw">${bar(b.d)}</span>${val(b.d)}</button>`).join('');
+  const wOk = B.wds.filter(w => w.d != null);
+  const wdHTML = B.days >= 14 && wOk.length >= 4
+    ? `<details class="bt-more"><summary>Nach Wochentag</summary>` + B.wds.map(w => `<button type="button" class="btr ${w.d == null ? 'dim' : ''}" data-w="${w.i}"><span class="l">${w.name}${w.i === nowW ? '<span class="nowtag">heute</span>' : ''}</span><span class="bw">${bar(w.d)}</span>${val(w.d)}</button>`).join('') + '</details>'
+    : `<p class="note" style="margin:14px 2px 0">Welcher Wochentag am günstigsten ist, zeigt die App ab 2 Wochen Daten (bisher ${B.days} ${B.days === 1 ? 'Tag' : 'Tage'}).</p>`;
+  el.innerHTML = head + msg +
+    `<p class="bt-lbl"><span>Nach Tageszeit</span><span>Abweichung vom Schnitt</span></p>${rows}
+    <div class="bt-axis"><span></span><div><span style="color:var(--good)">◀ günstiger</span><span style="color:#d97706">teurer ▶</span></div><span></span></div>
+    <p class="hmi" id="hmInfo"></p>${wdHTML}
+    <p class="note" style="margin:10px 2px 0">Grundlage: ${B.n} gespeicherte Preise aus ${B.days} Tagen (günstigste Tankstelle im Umkreis von 15 km). ${B.days < 14 ? 'Je länger du die App nutzt, desto genauer wird es.' : ''}</p>`;
+  el._b = B;
 }
 
 /* ---------- Fahrmodus ---------- */
@@ -1744,15 +1755,10 @@ function render() {
     hero.innerHTML = `<p class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</p>
       <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span><span class="oh2">${ohSpan(b).replace('· ', '')}</span></div><div class="big">${priceTag(b)}</div></div>
       <p class="msg">${msg}</p>
-      <div class="stats">
-        <div class="stat"><span>Günstigster</span><b>${price(st.cheap)}</b></div>
-        <div class="stat"><span>Durchschnitt</span><b>${price(avg)}</b></div>
-        <div class="stat"><span>Spanne</span><b>${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</b></div>
-      </div>`;
+      <p class="hsum">Im Umkreis: günstigster ${price(st.cheap)} · Ø ${price(avg)} · Spanne ${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</p>`;
   }
-  for (const f of [renderAT, renderLevel, renderFavs, renderBest, renderDrive, renderFlow]) { try { f(); } catch (e) { console.warn(e); } }
+  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderFlow]) { try { f(); } catch (e) { console.warn(e); } }
   $('tip').hidden = S.cards.tip === false; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = S.cards.flow === false;
-  if (S.cards.cmp === false) $('atc').hidden = true;
   if (S.cards.best === false) $('bestT').hidden = true;
   if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); }
   if (S.tab === 'map') renderMap();
@@ -1774,7 +1780,7 @@ function render() {
       <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
   $('more').hidden = rows.length <= st.shown;
-  $('more').textContent = `Weitere ${Math.min(30, rows.length - st.shown)} anzeigen`;
+  $('more').textContent = `Weitere ${Math.min(20, rows.length - st.shown)} anzeigen`;
 }
 
 /* ---------- Sheet ---------- */
@@ -1882,7 +1888,7 @@ function showDetail(id) {
 
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
 const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
-const CARDS = [['tip', 'Tank-Tipp'], ['cmp', 'Ländervergleich'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Deine beste Tankzeit']];
+const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Wann tanken? (deine Daten)']];
 let installEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2113,8 +2119,8 @@ function showSources() {
     <li>Karte: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Lizenz)</li>
     <li>Marken-Logos: Website-Symbole der Anbieter über Google; die Marken gehören ihren Inhabern</li>
   </ul><p>Tankradar ist ein privates, nicht kommerzielles Projekt und steht in keiner Verbindung zu den genannten Anbietern oder Tankstellenmarken. Alle Angaben ohne Gewähr.</p></div>
-    <button type="button" class="btn wbtn2" id="infoBack">Zurück</button>`, 'Quellen');
-  $('infoBack').addEventListener('click', showSettings);
+    <div class="setbtns"><button type="button" class="btn" id="infoPriv">Datenschutz</button><button type="button" class="btn" id="infoBack">Einstellungen</button></div>`, 'Quellen');
+  $('infoBack').addEventListener('click', showSettings); $('infoPriv').addEventListener('click', showPrivacy);
 }
 
 /* ---------- Öffnungszeiten & Teilen ---------- */
@@ -2158,7 +2164,7 @@ const TABS = ['start', 'map', 'favs', 'book'];
 function setTab(v, scroll = true) {
   if (!TABS.includes(v)) v = 'start';
   S.tab = v; save();
-  $('tStart').hidden = $('tList').hidden = v !== 'start';
+  $('tStart').hidden = $('tList').hidden = $('tMore').hidden = v !== 'start';
   $('tCtl').hidden = v === 'book' || v === 'favs';
   $('tFav').hidden = v !== 'favs';
   $('sortRow').hidden = v === 'map';
@@ -2370,7 +2376,7 @@ segClick($('fuelSeg'), 'fuel');
 segClick($('sortSeg'), 'sort');
 segClick($('spanSeg'), 'span', Number);
 
-$('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 30; compute(); render(); });
+$('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 12; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
 $('open').addEventListener('change', e => { S.open = e.target.checked; save(); compute(); render(); });
 $('btnLoc').addEventListener('click', () => locate());
@@ -2381,11 +2387,12 @@ $('lvl').addEventListener('click', e => {
   const b = e.target.closest('#lvlSeg button'); if (b) setLevel(+b.dataset.v);
 });
 $('bestT').addEventListener('click', e => {
-  const c = e.target.closest('[data-c]'); if (!c) return;
-  const [w, h] = c.dataset.c.split(',').map(Number), x = $('bestT')._cell?.[w]?.[h]; if (!x) return;
-  $('bestT').querySelectorAll('.sel').forEach(i => i.classList.remove('sel')); c.classList.add('sel');
-  const d = x.s / x.n, ct = Math.abs(Math.round(d * 1000) / 10).toLocaleString('de-DE');
-  $('hmInfo').textContent = `${WDL[w]}, ${h}–${h + 1} Uhr: ${Math.abs(d) < .002 ? 'ungefähr wie üblich' : `${ct} ct ${d < 0 ? 'günstiger' : 'teurer'} als üblich`} · ${x.n} ${x.n === 1 ? 'Messung' : 'Messungen'}`;
+  const r = e.target.closest('.btr'), B = $('bestT')._b; if (!r || !B) return;
+  const x = r.dataset.b != null ? B.blocks[+r.dataset.b] : B.wds[+r.dataset.w];
+  $('bestT').querySelectorAll('.btr.sel').forEach(i => i.classList.remove('sel')); r.classList.add('sel');
+  const lbl = r.dataset.b != null ? `${x.name} ${x.from}–${x.to} Uhr` : x.name;
+  $('hmInfo').textContent = x.d == null ? `${lbl}: erst ${x.n} ${x.n === 1 ? 'Messung' : 'Messungen'} an ${x.days} ${x.days === 1 ? 'Tag' : 'Tagen'} – noch zu wenig für eine Aussage.`
+    : `${lbl}: ${Math.abs(x.d) < .0015 ? 'etwa wie üblich' : `${ctTxt(x.d)} ${x.d < 0 ? 'günstiger' : 'teurer'} als üblich`} · ${x.n} Messungen an ${x.days} Tagen`;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && driveOn) closeDrive(); });
 $('q').addEventListener('focus', () => showSugg(true));
@@ -2400,11 +2407,11 @@ $('sugg').addEventListener('click', e => {
   const p = g[0] === 'r' ? (S.recent || [])[+g.slice(1)] : (S.places || {})[g];
   if (p) goPlace(p, g[0] !== 'r' ? false : true);
 });
-$('atc').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) showDetail(b.dataset.id); });
 $('btnRef').addEventListener('click', () => (S.pos ? loadStations(true) : locate()));
 $('btnSet').addEventListener('click', showSettings);
+$('ftSrc').addEventListener('click', e => { e.preventDefault(); showSources(); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
-$('more').addEventListener('click', () => { st.shown += 30; render(); });
+$('more').addEventListener('click', () => { st.shown += 20; render(); });
 $('list').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) showDetail(b.dataset.id); });
 $('favs').addEventListener('click', e => {
   const b = e.target.closest('.fav'); if (!b) return;
