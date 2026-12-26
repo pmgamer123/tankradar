@@ -56,16 +56,6 @@
           "sizes": "192x192"
         }
       ]
-    },
-    {
-      "name": "Tankbuch",
-      "url": "./?tab=book",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }

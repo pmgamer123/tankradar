@@ -23,7 +23,6 @@ Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.
 - Tank-Tipp: jetzt tanken oder warten (12-Uhr-Regel bis Ende 2026, danach eigener Verlauf)
 - Preisverlauf, Zielpreis und „Wann tanken?“: günstigste Tageszeit aus den eigenen gespeicherten Preisen
 - Favoriten mit Preistrend, Marken-Filter, Autobahn-Tankstellen ausblendbar
-- Tankbuch mit Monats- und Jahresbilanz, echtem Verbrauch, Kosten pro 100 km und CSV-Export
 - Karte mit Preisen, Navigation mit Apple Karten, Google Maps oder Waze
 - Einstellungen für Design (hell/dunkel), Startseite, Länder, Fahrmodus und mehr
 - Backup sichern und laden, z. B. für einen Handywechsel
@@ -31,7 +30,7 @@ Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.
 
 ## Datenschutz
 
-Es gibt kein Konto, kein Tracking und keinen eigenen Server. Einstellungen, Favoriten, Verlauf und Tankbuch bleiben im Browser-Speicher des Geräts. Das Gerät fragt die Dienste direkt ab: Tankerkönig, E-Control, OpenStreetMap (Nominatim, Kartenkacheln), OSRM-Routing und – abschaltbar – Google für die Marken-Logos. Details stehen in der App unter Einstellungen › Datenschutz.
+Es gibt kein Konto, kein Tracking und keinen eigenen Server. Einstellungen, Favoriten und Verlauf bleiben im Browser-Speicher des Geräts. Das Gerät fragt die Dienste direkt ab: Tankerkönig, E-Control, OpenStreetMap (Nominatim, Kartenkacheln), OSRM-Routing und – abschaltbar – Google für die Marken-Logos. Details stehen in der App unter Einstellungen › Datenschutz.
 
 ## Datenquellen
 
