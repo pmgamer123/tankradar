@@ -471,6 +471,24 @@ footer a{color:inherit}
 .set label{font-size:16px}
 .set small{display:block;font-size:12px;color:var(--ink2)}
 .num{display:flex;align-items:center;gap:6px;flex:none}
+.sel{appearance:none;-webkit-appearance:none;max-width:58%;height:36px;border:0;border-radius:11px;background:var(--glass2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center/16px;padding:0 30px 0 12px;font-size:16px;color:var(--ink);text-align:right;text-align-last:right}
+.sel:disabled{opacity:.5}
+.carres{margin-top:16px;border-radius:20px;background:var(--fill);padding:14px}
+.carres:has(> .note:only-child){background:none;padding:0}
+.cr-top span{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.cr-top b{display:block;font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.cr-top b small{font-size:15px;font-weight:600;color:var(--ink2)}
+.cr-top em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}
+.cr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cr-grid div{border-radius:14px;background:var(--glass2);padding:8px 12px}
+.cr-grid span{display:block;font-size:12px;color:var(--ink2)}
+.cr-grid b{font-size:17px;font-variant-numeric:tabular-nums}
+.cr-e10{font-size:13px;margin:10px 2px 0;color:var(--ink2)}
+.cr-e10.ok::first-letter{color:var(--good)}
+.cr-e10.warn{color:#d97706}
+.cr-e10 a{color:var(--accent)}
+.cr-use{width:100%;height:48px;margin-top:12px;font-size:16px}
+#cKm{width:96px}
 .num input{width:76px;height:36px;border:0;border-radius:11px;background:var(--glass2);text-align:right;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums}
 .num span{font-size:14px;color:var(--ink2);width:34px}
 .keyin{width:100%;height:46px;border:0;border-radius:14px;background:var(--glass2);padding:0 14px;font-size:16px;font-family:ui-monospace,Menlo,monospace;margin-top:8px}
@@ -786,7 +804,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.10';
+const APP_VERSION = '2026-12-26.11';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -801,7 +819,7 @@ const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const H = 3600e3, DAY = 24 * H;
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, nav: 'apple', theme: 'auto', sup: true, logos: true, startTab: 'last', cards: {}, at: true, cz: true, hrsAuto: true, warnKm: 80, driveDir: true, wake: true, onb: 0, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}, driveSort: 'save', favSort: 'price'};
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, nav: 'apple', theme: 'auto', sup: true, logos: true, startTab: 'last', cards: {}, at: true, cz: true, hrsAuto: true, warnKm: 80, driveDir: true, wake: true, onb: 0, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}, driveSort: 'save', favSort: 'price', car: null};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const FRESH = (() => { try { return !localStorage.getItem('tankradar'); } catch { return false; } })();
@@ -2113,6 +2131,121 @@ const SICO = {
   daten: ['#636366', '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'],
   about: ['#8e8e93', '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-width="2.4"/>'],
 };
+/* ---------- Dein Auto: Verbrauch schätzen ---------- */
+// Klasse: [Name, Verbrauch Benzin real l/100 km bei typischer Leistung (Baujahr 2020, gemischt), typische PS]
+const CL = {mini: ['Kleinstwagen', 5.2, 70], klein: ['Kleinwagen', 5.8, 95], kompakt: ['Kompaktklasse', 6.4, 130], mittel: ['Mittelklasse', 7.0, 160], ober: ['Oberklasse', 8.0, 230], suvk: ['Kleiner SUV', 6.4, 110], suvm: ['Kompakt-SUV', 7.3, 150], suvg: ['Großer SUV', 8.6, 220], van: ['Van', 7.0, 130], bus: ['Transporter / Bus', 8.8, 150], sport: ['Sportwagen', 9.8, 300]};
+// Modell: [Name, Klasse, Tank l, typische PS, Antriebe (b Benzin, d Diesel, h Hybrid, m Mild-Hybrid)]
+const CARS = {
+  'VW': [['up!', 'mini', 35, 65, 'b'], ['Polo', 'klein', 40, 95, 'bd'], ['Golf', 'kompakt', 50, 130, 'bdm'], ['T-Cross', 'suvk', 40, 110, 'b'], ['T-Roc', 'suvk', 50, 150, 'bd'], ['Taigo', 'suvk', 40, 110, 'b'], ['Tiguan', 'suvm', 58, 150, 'bd'], ['Touran', 'van', 58, 150, 'bd'], ['Passat', 'mittel', 66, 150, 'bd'], ['Arteon', 'mittel', 66, 190, 'bd'], ['Touareg', 'suvg', 90, 286, 'd'], ['Sharan', 'van', 70, 150, 'bd'], ['Caddy', 'van', 50, 122, 'bd'], ['Transporter / Multivan', 'bus', 70, 150, 'd'], ['Scirocco', 'kompakt', 55, 180, 'b']],
+  'Audi': [['A1', 'klein', 40, 110, 'b'], ['A3', 'kompakt', 50, 150, 'bd'], ['A4', 'mittel', 54, 190, 'bd'], ['A5', 'mittel', 58, 204, 'bd'], ['A6', 'ober', 73, 245, 'bd'], ['Q2', 'suvk', 50, 150, 'bd'], ['Q3', 'suvm', 60, 150, 'bd'], ['Q5', 'suvg', 70, 204, 'bd'], ['Q7', 'suvg', 85, 286, 'd'], ['TT', 'sport', 55, 245, 'b']],
+  'BMW': [['1er', 'kompakt', 50, 136, 'bd'], ['2er Active Tourer', 'van', 54, 136, 'bd'], ['3er', 'mittel', 59, 184, 'bd'], ['4er', 'mittel', 59, 184, 'bd'], ['5er', 'ober', 68, 245, 'bd'], ['X1', 'suvm', 54, 136, 'bd'], ['X2', 'suvm', 54, 136, 'bd'], ['X3', 'suvg', 65, 190, 'bd'], ['X5', 'suvg', 80, 286, 'd'], ['Z4', 'sport', 52, 197, 'b']],
+  'Mercedes': [['A-Klasse', 'kompakt', 43, 136, 'bd'], ['B-Klasse', 'van', 43, 136, 'bd'], ['CLA', 'kompakt', 43, 163, 'bd'], ['C-Klasse', 'mittel', 66, 204, 'bd'], ['E-Klasse', 'ober', 66, 245, 'bd'], ['GLA', 'suvm', 43, 163, 'bd'], ['GLB', 'suvm', 52, 163, 'bd'], ['GLC', 'suvg', 62, 204, 'bd'], ['GLE', 'suvg', 85, 272, 'd'], ['Vito / V-Klasse', 'bus', 70, 163, 'd'], ['Sprinter', 'bus', 71, 150, 'd']],
+  'Opel': [['Adam', 'mini', 38, 70, 'b'], ['Corsa', 'klein', 44, 100, 'bd'], ['Astra', 'kompakt', 52, 130, 'bd'], ['Insignia', 'mittel', 61, 170, 'bd'], ['Mokka', 'suvk', 44, 130, 'b'], ['Crossland', 'suvk', 44, 110, 'b'], ['Grandland', 'suvm', 53, 130, 'bd'], ['Meriva', 'van', 54, 120, 'b'], ['Zafira', 'van', 58, 140, 'bd'], ['Vivaro', 'bus', 70, 150, 'd']],
+  'Ford': [['Ka', 'mini', 35, 70, 'b'], ['Fiesta', 'klein', 42, 100, 'b'], ['Focus', 'kompakt', 52, 125, 'bdm'], ['Puma', 'suvk', 42, 125, 'm'], ['EcoSport', 'suvk', 52, 125, 'b'], ['C-Max', 'van', 56, 125, 'b'], ['Kuga', 'suvm', 54, 150, 'bdh'], ['Mondeo', 'mittel', 62, 150, 'bdh'], ['S-Max / Galaxy', 'van', 70, 190, 'd'], ['Transit Custom', 'bus', 70, 130, 'd'], ['Ranger', 'suvg', 80, 170, 'd'], ['Mustang', 'sport', 61, 450, 'b']],
+  'Skoda': [['Citigo', 'mini', 35, 60, 'b'], ['Fabia', 'klein', 40, 95, 'b'], ['Scala', 'kompakt', 50, 110, 'bd'], ['Octavia', 'kompakt', 50, 150, 'bdm'], ['Superb', 'mittel', 66, 150, 'bd'], ['Kamiq', 'suvk', 50, 110, 'b'], ['Karoq', 'suvm', 50, 150, 'bd'], ['Kodiaq', 'suvg', 58, 150, 'bd'], ['Yeti', 'suvm', 60, 140, 'bd'], ['Roomster', 'van', 55, 86, 'b']],
+  'Seat': [['Mii', 'mini', 35, 60, 'b'], ['Ibiza', 'klein', 40, 95, 'b'], ['Arona', 'suvk', 40, 110, 'b'], ['Leon', 'kompakt', 50, 130, 'bdm'], ['Ateca', 'suvm', 50, 150, 'bd'], ['Tarraco', 'suvg', 60, 150, 'bd'], ['Alhambra', 'van', 70, 150, 'd']],
+  'Cupra': [['Leon', 'kompakt', 50, 245, 'b'], ['Formentor', 'suvm', 55, 150, 'b'], ['Ateca', 'suvm', 55, 300, 'b']],
+  'Renault': [['Twingo', 'mini', 35, 70, 'b'], ['Clio', 'klein', 42, 90, 'bh'], ['Captur', 'suvk', 48, 130, 'bh'], ['Mégane', 'kompakt', 50, 140, 'bd'], ['Kadjar', 'suvm', 55, 140, 'bd'], ['Austral', 'suvm', 55, 160, 'h'], ['Scénic', 'van', 52, 140, 'bd'], ['Kangoo', 'van', 54, 100, 'bd'], ['Trafic', 'bus', 80, 150, 'd']],
+  'Dacia': [['Sandero', 'klein', 50, 90, 'b'], ['Logan', 'klein', 50, 90, 'b'], ['Duster', 'suvk', 50, 130, 'bd'], ['Jogger', 'van', 50, 110, 'b']],
+  'Peugeot': [['108', 'mini', 35, 72, 'b'], ['208', 'klein', 44, 100, 'bd'], ['2008', 'suvk', 44, 130, 'b'], ['308', 'kompakt', 52, 130, 'bd'], ['3008', 'suvm', 53, 130, 'bd'], ['5008', 'suvm', 56, 130, 'bd'], ['508', 'mittel', 62, 180, 'bd'], ['Rifter / Partner', 'van', 50, 110, 'bd']],
+  'Citroën': [['C1', 'mini', 35, 72, 'b'], ['C3', 'klein', 45, 83, 'b'], ['C3 Aircross', 'suvk', 45, 110, 'b'], ['C4', 'kompakt', 50, 130, 'bd'], ['C5 Aircross', 'suvm', 53, 130, 'bd'], ['Berlingo', 'van', 50, 110, 'bd']],
+  'Toyota': [['Aygo', 'mini', 35, 72, 'b'], ['Yaris', 'klein', 36, 116, 'hb'], ['Yaris Cross', 'suvk', 36, 116, 'h'], ['Auris', 'kompakt', 50, 136, 'hb'], ['Corolla', 'kompakt', 43, 140, 'h'], ['Prius', 'kompakt', 43, 122, 'h'], ['C-HR', 'suvm', 43, 140, 'h'], ['RAV4', 'suvg', 55, 218, 'h'], ['Proace', 'bus', 70, 140, 'd']],
+  'Hyundai': [['i10', 'mini', 36, 67, 'b'], ['i20', 'klein', 40, 100, 'bm'], ['i30', 'kompakt', 50, 120, 'bdm'], ['Kona', 'suvk', 50, 120, 'bh'], ['ix35', 'suvm', 58, 136, 'bd'], ['Tucson', 'suvm', 54, 150, 'bdh'], ['Santa Fe', 'suvg', 67, 230, 'hd']],
+  'Kia': [['Picanto', 'mini', 35, 67, 'b'], ['Rio', 'klein', 45, 100, 'b'], ['Stonic', 'suvk', 45, 100, 'bm'], ['Ceed', 'kompakt', 50, 140, 'bdm'], ['XCeed', 'suvk', 50, 140, 'b'], ['Niro', 'suvm', 42, 141, 'h'], ['Sportage', 'suvm', 54, 150, 'bdh'], ['Sorento', 'suvg', 67, 230, 'hd']],
+  'Mazda': [['2', 'klein', 44, 90, 'b'], ['3', 'kompakt', 51, 122, 'b'], ['6', 'mittel', 62, 165, 'bd'], ['CX-3', 'suvk', 48, 121, 'b'], ['CX-30', 'suvm', 48, 150, 'b'], ['CX-5', 'suvm', 56, 165, 'bd'], ['MX-5', 'sport', 45, 184, 'b']],
+  'Fiat': [['500', 'mini', 35, 70, 'bm'], ['Panda', 'mini', 37, 70, 'bm'], ['Tipo', 'kompakt', 50, 100, 'bd'], ['500X', 'suvk', 48, 120, 'b'], ['Doblò', 'van', 60, 100, 'd'], ['Ducato', 'bus', 75, 140, 'd']],
+  'Nissan': [['Micra', 'klein', 41, 92, 'b'], ['Juke', 'suvk', 46, 114, 'b'], ['Qashqai', 'suvm', 55, 140, 'bdm'], ['X-Trail', 'suvg', 55, 163, 'bd']],
+  'Volvo': [['V40', 'kompakt', 52, 150, 'bd'], ['XC40', 'suvm', 54, 163, 'bd'], ['V60 / S60', 'mittel', 60, 197, 'bd'], ['XC60', 'suvg', 71, 197, 'bd'], ['V90 / S90', 'ober', 60, 197, 'bd'], ['XC90', 'suvg', 71, 250, 'bd']],
+  'Suzuki': [['Ignis', 'mini', 32, 83, 'm'], ['Swift', 'klein', 37, 83, 'm'], ['Vitara', 'suvk', 47, 129, 'm'], ['S-Cross', 'suvk', 47, 129, 'm'], ['Jimny', 'suvk', 40, 102, 'b']],
+  'Honda': [['Jazz', 'klein', 40, 109, 'h'], ['HR-V', 'suvk', 40, 131, 'h'], ['Civic', 'kompakt', 47, 182, 'bh'], ['CR-V', 'suvg', 57, 184, 'h']],
+  'Mini': [['Mini / Cooper', 'klein', 44, 136, 'b'], ['Clubman', 'kompakt', 48, 136, 'b'], ['Countryman', 'suvk', 51, 136, 'bd']],
+  'Smart': [['fortwo', 'mini', 28, 71, 'b'], ['forfour', 'mini', 35, 71, 'b']],
+  'Mitsubishi': [['Space Star', 'mini', 35, 71, 'b'], ['ASX', 'suvk', 63, 117, 'b'], ['Outlander', 'suvg', 60, 150, 'b']],
+  'Jeep': [['Renegade', 'suvk', 48, 130, 'b'], ['Compass', 'suvm', 55, 130, 'b'], ['Wrangler', 'suvg', 81, 272, 'b']],
+  'Land Rover': [['Evoque', 'suvm', 65, 200, 'bd'], ['Discovery Sport', 'suvg', 65, 180, 'd'], ['Defender', 'suvg', 90, 250, 'd']],
+  'Porsche': [['911', 'sport', 64, 385, 'b'], ['Macan', 'suvg', 65, 265, 'b'], ['Cayenne', 'suvg', 75, 340, 'b'], ['Panamera', 'ober', 80, 330, 'b']],
+};
+const CFUEL = {b: 'Benzin', d: 'Diesel', h: 'Hybrid', m: 'Mild-Hybrid'};
+const carModel = c => (c && CARS[c.brand] ? CARS[c.brand].find(m => m[0] === c.model) : null);
+const carClass = c => { const m = carModel(c); return m ? m[1] : (c && CL[c.cl] ? c.cl : 'kompakt'); };
+function carEst(c) {
+  const cl = carClass(c), [, base, ps0] = CL[cl], f = c.fuel || 'b', y = c.year || 2018;
+  let v = base * {b: 1, d: .8, h: .78, m: .95}[f];
+  v *= Math.pow(Math.max(40, c.ps || ps0) / ps0, .3);           // mehr Leistung = mehr Verbrauch
+  v *= y < 2020 ? 1 + .011 * (2020 - y) : 1 - .006 * (y - 2020); // ältere Autos brauchen mehr
+  if (c.gear === 'a') v *= y < 2012 ? 1.07 : 1.02;
+  v *= ({city: {b: 1.18, d: 1.15, h: .92, m: 1.12}, mix: {b: 1, d: 1, h: 1, m: 1}, land: {b: .9, d: .9, h: .92, m: .9}, bab: {b: 1.08, d: 1.03, h: 1.12, m: 1.07}}[c.prof || 'mix'] || {})[f] || 1;
+  v *= {eco: .92, norm: 1, sport: 1.12}[c.style || 'norm'];
+  return {v: Math.round(v * 10) / 10, lo: Math.round(v * .92 * 10) / 10, hi: Math.round(v * 1.08 * 10) / 10, cl};
+}
+const carName = c => (c && c.brand ? (c.brand === 'Andere' ? CL[carClass(c)][0] : `${c.brand} ${c.model || ''}`.trim()) : '');
+// Durchschnittspreis im Umkreis für eine Sorte
+const avgFuel = f => { const a = st.stations.map(x => x[f]).filter(v => v > 0); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : ({e5: 1.80, e10: 1.74, diesel: 1.70})[f]; };
+function carResHTML(c) {
+  if (!c || !c.brand) return '<p class="note" style="margin:10px 4px 0">Wähle Marke und Modell – die App schätzt dann deinen Verbrauch, die Reichweite und was dich das Tanken im Monat kostet.</p>';
+  const e = carEst(c), m = carModel(c), tank = m ? m[2] : S.tank, fu = c.fuel === 'd' ? 'diesel' : S.fuel === 'diesel' ? 'e5' : S.fuel;
+  const pr = avgFuel(fu), per100 = e.v * pr, kmY = c.km || 12000, co2 = e.v * (c.fuel === 'd' ? 2.65 : 2.37);
+  const e10 = c.fuel !== 'd' ? (c.year >= 2012 ? '<p class="cr-e10 ok">✓ Verträgt sehr wahrscheinlich E10 – zur Sicherheit in der <a href="https://www.dat.de/e10/" target="_blank" rel="noopener">DAT-Liste</a> prüfen.</p>' : '<p class="cr-e10 warn">Bei Autos vor 2012 unbedingt in der <a href="https://www.dat.de/e10/" target="_blank" rel="noopener">DAT-Liste</a> prüfen, ob E10 erlaubt ist.</p>') : '';
+  return `<div class="cr-top"><span>Geschätzter Verbrauch</span><b>≈ ${f1.format(e.v)} <small>l/100 km</small></b><em>meist zwischen ${f1.format(e.lo)} und ${f1.format(e.hi)} l · ${CL[e.cl][0]}</em></div>
+    <div class="cr-grid">
+      <div><span>Tank</span><b>${f0.format(tank)} l</b></div><div><span>Reichweite</span><b>≈ ${f0.format(Math.round(tank / e.v * 10) * 10)} km</b></div>
+      <div><span>Pro 100 km</span><b>${eur(per100)}</b></div><div><span>Pro Monat</span><b>≈ ${f0.format(per100 * kmY / 100 / 12)} €</b></div>
+      <div><span>Pro Jahr</span><b>≈ ${f0.format(Math.round(per100 * kmY / 100 / 10) * 10)} €</b></div><div><span>CO₂ / 100 km</span><b>${f1.format(co2)} kg</b></div>
+    </div>
+    <p class="note" style="margin:8px 2px 0">Kosten bei ${f3.format(pr)} €/l (${FUEL[fu]}, Ø im Umkreis) und ${f0.format(kmY)} km im Jahr.</p>
+    ${e10}
+    <button type="button" class="btn pri cr-use" id="carUse">Übernehmen · ${f1.format(e.v)} l · ${f0.format(tank)} l Tank</button>${c.fuel === 'd' && S.fuel !== 'diesel' ? '<p class="note" style="margin:6px 2px 0;text-align:center">Die Spritsorte wird dabei auf Diesel gestellt.</p>' : c.fuel !== 'd' && S.fuel === 'diesel' ? '<p class="note" style="margin:6px 2px 0;text-align:center">Die Spritsorte wird dabei auf Super E5 gestellt.</p>' : ''}
+    <p class="note" style="margin:8px 2px 0">Schätzung aus Fahrzeugklasse, Leistung, Baujahr, Antrieb und Fahrprofil. Zeigt dein Bordcomputer einen anderen Schnitt, trag ihn unten ein – der ist genauer.</p>`;
+}
+function carHTML() {
+  const c = S.car || {}, models = c.brand === 'Andere' ? Object.entries(CL).map(([k, v]) => [k, v[0]]) : (CARS[c.brand] || []).map(m => [m[0], m[0]]);
+  const yrs = []; for (let y = new Date().getFullYear(); y >= 1995; y--) yrs.push(y);
+  const opt = (v, l, sel) => `<option value="${esc(String(v))}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(String(l))}</option>`;
+  return `<div class="set car">
+      <div><label for="cBrand">Marke</label><select id="cBrand" class="sel"><option value="">Wählen …</option>${Object.keys(CARS).map(b => opt(b, b, c.brand)).join('')}${opt('Andere', 'Andere Marke', c.brand)}</select></div>
+      <div><label for="cModel">${c.brand === 'Andere' ? 'Fahrzeugklasse' : 'Modell'}</label><select id="cModel" class="sel" ${c.brand ? '' : 'disabled'}><option value="">Wählen …</option>${models.map(([v, l]) => opt(v, l, c.brand === 'Andere' ? c.cl : c.model)).join('')}</select></div>
+      <div><label for="cYear">Baujahr</label><select id="cYear" class="sel">${yrs.map(y => opt(y, y, c.year || 2018)).join('')}</select></div>
+      <div><label for="cPS">Leistung</label><span class="num"><input id="cPS" type="number" inputmode="numeric" min="40" max="900" step="1" value="${c.ps || ''}" placeholder="${CL[carClass(c)][2]}"><span>PS</span></span></div>
+      <div><label for="cKm">Fahrleistung<small>pro Jahr</small></label><span class="num"><input id="cKm" type="number" inputmode="numeric" min="1000" max="100000" step="1000" value="${c.km || 12000}"><span>km</span></span></div>
+    </div>
+    <p class="sub-lbl">Antrieb</p>${segH('cFuel', Object.entries(CFUEL), c.fuel || 'b')}
+    <p class="sub-lbl">Getriebe</p>${segH('cGear', [['m', 'Schaltung'], ['a', 'Automatik']], c.gear || 'm')}
+    <p class="sub-lbl">Du fährst meist</p>${segH('cProf', [['city', 'Stadt'], ['mix', 'Gemischt'], ['land', 'Land'], ['bab', 'Autobahn']], c.prof || 'mix')}
+    <p class="sub-lbl">Fahrweise</p>${segH('cStyle', [['eco', 'Sparsam'], ['norm', 'Normal'], ['sport', 'Sportlich']], c.style || 'norm')}
+    <div class="carres" id="carRes">${carResHTML(S.car)}</div>`;
+}
+function bindCar() {
+  const root = $('sheetBody').querySelector('.spg[data-pg="auto"]'); if (!root) return;
+  const c = () => (S.car = S.car || {year: 2018, fuel: 'b', gear: 'm', prof: 'mix', style: 'norm', km: 12000});
+  const redraw = full => { save(); if (full) { root.querySelector('.carwrap').innerHTML = carHTML(); } else $('carRes').innerHTML = carResHTML(S.car); };
+  root.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'cBrand') { const x = c(); x.brand = t.value; x.model = ''; x.cl = ''; x.ps = null; redraw(true); }
+    else if (t.id === 'cModel') { const x = c(); if (x.brand === 'Andere') x.cl = t.value; else { x.model = t.value; const m = carModel(x); if (m) { x.ps = m[3]; if (!m[4].includes(x.fuel)) x.fuel = m[4][0]; } } redraw(true); }
+    else if (t.id === 'cYear') { c().year = +t.value; redraw(); }
+  });
+  root.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'cPS') { const v = parseInt(t.value, 10); c().ps = v >= 40 && v <= 900 ? v : null; redraw(); }
+    else if (t.id === 'cKm') { const v = parseInt(t.value, 10); if (v >= 1000 && v <= 100000) { c().km = v; redraw(); } }
+  });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.seg button');
+    if (b && ['cFuel', 'cGear', 'cProf', 'cStyle'].includes(b.parentElement.id)) {
+      const k = {cFuel: 'fuel', cGear: 'gear', cProf: 'prof', cStyle: 'style'}[b.parentElement.id];
+      c()[k] = b.dataset.v; setSeg(b.parentElement, b.dataset.v); redraw(); return;
+    }
+    if (e.target.closest('#carUse')) {
+      const x = S.car, est = carEst(x), m = carModel(x);
+      S.cons = est.v; if (m) S.tank = m[2];
+      if (x.fuel === 'd') S.fuel = 'diesel'; else if (S.fuel === 'diesel') S.fuel = 'e5';
+      if (S.autoL && levelNow() != null) S.liters = Math.max(5, Math.round(S.tank * (1 - S.level.v)));
+      save(); compute(); render();
+      $('sCons').value = S.cons; $('sTank').value = S.tank;
+      toast(`Übernommen: ${f1.format(S.cons)} l/100 km`);
+    }
+  });
+}
 function setMainHTML() {
   const tg = ['e5', 'e10', 'diesel'].filter(f => S.target[f]);
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
@@ -2120,7 +2253,7 @@ function setMainHTML() {
   const row = (k, l, v, warn) => `<button type="button" class="srow" data-go="${k}"><i class="sico" style="background:${SICO[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICO[k][1]}</svg></i><span class="lb">${l}</span><span class="vl ${warn ? 'warn' : ''}">${v}</span></button>`;
   return `${!S.key ? `<button type="button" class="skey g" data-go="key"><b>Live-Preise einschalten</b><span>Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›</span></button>` : ''}
     <div class="sgrp">
-      ${row('auto', 'Dein Auto', `${f1.format(S.cons)} l · ${f0.format(S.liters)} l`)}
+      ${row('auto', 'Dein Auto', S.car?.brand && (S.car.model || S.car.cl) ? `${carName(S.car)} · ${f1.format(S.cons)} l` : `${f1.format(S.cons)} l/100 km`)}
       ${row('umweg', 'Umweg-Rechnung', S.route !== false ? 'echte Strecke' : `× ${f1.format(S.factor)}`)}
       ${row('ziel', 'Zielpreis', tg.length ? tg.map(f => `${FUEL[f].replace('Super ', '')} ${f2.format(S.target[f])}`).join(', ') : 'Aus')}
     </div>
@@ -2141,7 +2274,7 @@ function showSettings(pg) {
   sheet.dataset.mode = 'settings'; sheet.dataset.key = S.key; sheet.dataset.reload = '';
   const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
-    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2>
+    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><div class="carwrap">${carHTML()}</div><p class="sub-lbl" style="margin-top:22px">Deine Werte</p>
     <div class="set">
       <div><label for="sCons">Verbrauch<small>Durchschnitt laut Bordcomputer</small></label><span class="num"><input id="sCons" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${S.cons}"><span>l/100</span></span></div>
       <div><label for="sTank">Tankgröße<small>Für die Reichweite</small></label><span class="num"><input id="sTank" type="number" inputmode="numeric" step="1" min="10" max="200" value="${S.tank}"><span>Liter</span></span></div>
@@ -2234,6 +2367,7 @@ function showSettings(pg) {
     sheet.scrollTop = 0; $('sheetBody').scrollTop = 0;
     $('sheetBody').querySelector(`.spg[data-pg="${pg}"]`)?.classList.add('in');
   });
+  bindCar();
   if (pg) $('sheetBody').querySelector(`[data-go="${pg}"]`)?.click();
   const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); setSeg($(id), b.dataset.v); save(); compute(); render(); });
   seg('ruleSeg', v => { S.rule = v; });
