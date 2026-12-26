@@ -233,8 +233,11 @@ footer a{color:inherit}
 .pc b{font-size:21px;font-variant-numeric:tabular-nums}
 .pc.on{background:var(--accent);color:#fff}
 .pc.on span{color:rgba(255,255,255,.8)}
-.verdict{border-radius:20px;padding:14px 16px;font-size:15px}
-.verdict b{display:block;font-size:22px;letter-spacing:-.01em}
+.verdict{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px 14px;font-size:14px}
+.verdict b{display:block;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.verdict span{display:block;color:var(--ink2);margin-top:2px}
+.verdict .vi{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--ink3)}
+.verdict.good .vi{background:var(--good)}.verdict.bad .vi{background:var(--bad)}
 .verdict.good{background:var(--goodbg)}.verdict.good b{color:var(--good)}
 .verdict.bad{background:var(--badbg)}.verdict.bad b{color:var(--bad)}
 .verdict.ref{background:var(--fill)}
@@ -245,6 +248,41 @@ footer a{color:inherit}
 .calc span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .calc .tot span{color:var(--ink);font-weight:700}
 .hint{font-size:14px;color:var(--ink2);margin:12px 2px 0}
+.dvh{display:flex;gap:14px;align-items:center;padding-right:46px}
+.dvh .t{min-width:0}
+.dvh h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.dvh p{margin:3px 0 0;color:var(--ink2);font-size:14px}
+.dvp{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:14px}
+.dvp .main{border-radius:22px;padding:12px 16px;background:linear-gradient(150deg,#2f8cff,var(--accent));color:#fff;box-shadow:0 6px 18px rgba(0,122,255,.25)}
+.dvp .main span{display:block;font-size:13px;font-weight:600;opacity:.85}
+.dvp .main b{display:block;font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dvp .main small{display:block;font-size:12px;opacity:.85;min-height:15px}
+.dvp .main .mx,.dvp .oth .mx{font-size:.4em;opacity:.8;margin-right:3px}
+.dvp .oth{display:grid;gap:8px}
+.dvp .oth button{border-radius:16px;background:var(--fill);padding:0 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;color:var(--ink)}
+.dvp .oth button:active{transform:scale(.97)}
+.dvp .oth span{font-size:12px;color:var(--ink2)}
+.dvp .oth b{font-size:18px;font-variant-numeric:tabular-nums}
+.dva{display:flex;gap:8px;margin-top:12px}
+.dva .btn.pri{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px}
+.dva .btn.pri svg{width:19px;height:19px}
+.dva .ic{flex:none;width:50px;height:50px;border-radius:25px;background:var(--fill);display:grid;place-items:center;color:var(--accent)}
+.dva .ic svg{width:22px;height:22px}
+.dva .ic.on{color:#e0a100;background:rgba(255,184,0,.18)}
+.dvo{font-size:13px;color:var(--ink2);margin:8px 0 0;text-align:center}
+.dvo a{color:var(--accent);text-decoration:none;font-weight:600}
+.dvc{margin-top:14px;border-radius:20px;background:var(--fill);padding:14px}
+.sheet .dvc h3{margin:0 0 10px;font-size:15px}
+.dvc .hours{margin:0;padding:0;background:none;border-radius:0}
+.dvc .verdict.ref{background:var(--glass2)}
+.dvc .calc{background:var(--glass2)}
+.dvd{margin-top:8px}
+.dvd summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--accent);padding:6px 2px}
+.dvd summary::-webkit-details-marker{display:none}
+.dvd summary::after{content:" ›"}
+.dvd[open] summary::after{content:" ‹"}
+.dvd .calc{margin-top:4px}
+.dvd .hint{margin-top:10px}
 .sugg{margin-top:8px;border-radius:22px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;background:var(--glass2,var(--glass))}
 .sugg[hidden]{display:none}
 .chip{height:34px;padding:0 14px;border-radius:17px;background:var(--fill);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -718,7 +756,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.8';
+const APP_VERSION = '2026-12-26.9';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1884,14 +1922,17 @@ function closeSheet() {
   lastFocus?.focus?.({preventScroll: true});
 }
 
+const starSVG = on => `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
 function toggleFav(r) {
   if (S.favs[r.id]) delete S.favs[r.id];
   else S.favs[r.id] = {id: r.id, brand: r.brand, name: r.name, street: r.street, houseNumber: r.houseNumber, postCode: r.postCode, place: r.place, lat: r.lat, lng: r.lng, at: !!r.at, cz: !!r.cz};
   save();
   if (!st.demo && S.favs[r.id]) record([r]);
   render();
-  const b = $('favBtn');
-  if (b) { const on = !!S.favs[r.id]; b.classList.toggle('on', on); b.textContent = on ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'; }
+  const b = $('favBtn'), on = !!S.favs[r.id];
+  if (b && b.classList.contains('ic')) { b.classList.toggle('on', on); b.innerHTML = starSVG(on); b.setAttribute('aria-label', on ? 'Favorit entfernen' : 'Als Favorit speichern'); }
+  else if (b) { b.classList.toggle('on', on); b.textContent = on ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'; }
+  toast(on ? 'Als Favorit gespeichert' : 'Favorit entfernt');
 }
 
 function czInfo(r) {
@@ -1909,13 +1950,14 @@ function showDetail(id) {
   let verdict = '', hint = '', calc = '';
   const way = S.round ? 'hin & zurück' : 'einfache Strecke';
   if (ref) {
-    if (r.isRef) verdict = `<div class="verdict ref"><b>Nächste Tankstelle</b>Mit ihr werden alle anderen verglichen.</div>`;
-    else if (r.save > .005) verdict = `<div class="verdict good"><b>Lohnt sich: ${eur(r.save)} gespart</b>gegenüber ${esc(title(ref))} (${distTxt(ref)}), inklusive Sprit für den Umweg.</div>`;
-    else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${distTxt(ref)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
+    const ic = k => `<i class="vi">${k === 'good' ? '✓' : k === 'bad' ? '✕' : '•'}</i>`;
+    if (r.isRef) verdict = `<div class="verdict ref">${ic('ref')}<div><b>Nächste Tankstelle</b><span>Mit ihr werden alle anderen verglichen.</span></div></div>`;
+    else if (r.save > .005) verdict = `<div class="verdict good">${ic('good')}<div><b>Lohnt sich – ${eur(r.save)} gespart</b><span>gegenüber ${esc(title(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
+    else verdict = `<div class="verdict bad">${ic('bad')}<div><b>Lohnt sich nicht – ${eur(-r.save)} teurer</b><span>als ${esc(title(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
     if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
       const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
       hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
-    } else if (!r.isRef && r.p >= ref.p) hint = `Hier ist der Literpreis nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nie lohnen.`;
+    } else if (!r.isRef && r.p >= ref.p) hint = `Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.`;
     calc = `<div class="calc">
       <div><span>Tanken: ${f0.format(S.liters)} l × ${f3.format(r.p)} €</span><span>${eur(r.fill)}</span></div>
       <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.trip)}</span></div>
@@ -1927,29 +1969,39 @@ function showDetail(id) {
   }
   const fav = !!S.favs[r.id];
   const pts = stationSeries(r);
+  const o = openInfo(r), hrs = hrsOf(r);
+  const open = `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`;
+  const way2 = r.road != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : `${km(r.dist)} Luftlinie`;
+  const capP = f => (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]);
+  const tr = trend(r).replace(/<[^>]+>/g, '');
+  const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
+  const k = NAVS[S.nav] ? S.nav : 'apple';
   const html = `
-    <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
-    <p class="addr">${esc(addr(r))}</p>
-    <div class="pills">${(o => `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`)(openInfo(r))}<span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
-    <div class="hours wk" id="dHours">${weekHTML(hrsOf(r))}</div>
-    ${r.at ? `<p class="hint">Österreich: Preise aus der amtlichen Spritpreisdatenbank (E-Control)${st.demo ? ' – echte Preise, auch ohne API-Key' : ''}. Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
-    <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]) : '–'}</b></div>`).join('')}</div>
+    <div class="dvh">${logo(title(r), 'lg')}<div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
+    <div class="pills">${open}<span class="pill">${way2}</span>${r.at ? '<span class="pill">Österreich</span>' : r.cz ? '<span class="pill">Tschechien</span>' : ''}</div>
+    <div class="dvp">
+      <div class="main"><span>${FUEL[S.fuel]}</span><b>${r[S.fuel] ? capP(S.fuel) : '–'}</b><small>${tr ? `${tr} zuletzt` : st.at ? `Stand ${time(st.at)}` : ''}</small></div>
+      <div class="oth">${others.map(f => `<button type="button" data-f="${f}" ${r[f] ? '' : 'disabled'}><span>${FUEL[f]}</span><b>${r[f] ? capP(f) : '–'}</b></button>`).join('')}</div>
+    </div>
+    <div class="dva">
+      <a class="btn pri" href="${navUrl(r, k)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg>Route</a>
+      <button type="button" class="ic favbtn ${fav ? 'on' : ''}" id="favBtn" aria-label="${fav ? 'Favorit entfernen' : 'Als Favorit speichern'}">${starSVG(fav)}</button>
+      <button type="button" class="ic" id="shareBtn" aria-label="Teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    </div>
+    <p class="dvo">mit ${NAVS[k]} · oder ${Object.keys(NAVS).filter(x => x !== k).map(x => `<a href="${navUrl(r, x)}" target="_blank" rel="noopener">${NAVS[x]}</a>`).join(' · ')}</p>
     ${r.cz ? czInfo(r) : ''}
-    ${ref ? `<h3>Lohnt sich die Fahrt?</h3>${verdict}${calc}` : ''}
-    ${hint ? `<p class="hint">${hint}</p>` : ''}
-    ${ref ? `<p class="hint">Gerechnet mit ${f1.format(S.cons)} l/100 km und ${r.road != null ? 'der echten Fahrstrecke (OpenStreetMap-Routing)' : `Faktor ${f1.format(S.factor)} für Straße statt Luftlinie`}. Ändern in den Einstellungen.</p>` : ''}
-    <h3>Preisverlauf hier · ${FUEL[S.fuel]}</h3>
-    <div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div>
-    ${st.demo ? '<p class="hint"><b>Hinweis:</b> Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}
-    <div class="nav">
-      <button type="button" class="btn favbtn ${fav ? 'on' : ''}" id="favBtn">${fav ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'}</button>
-      <button type="button" class="btn" id="shareBtn">Teilen</button>
-      ${navBtns(r, 'favbtn')}
-    </div>`;
+    ${ref ? `<section class="dvc"><h3>Lohnt sich die Fahrt?</h3>${verdict}
+      <details class="dvd"><summary>Rechnung ansehen</summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
+      <p class="hint">Gerechnet mit ${f0.format(S.liters)} l, ${f1.format(S.cons)} l/100 km und ${r.road != null ? 'der echten Fahrstrecke' : `Faktor ${f1.format(S.factor)} für Straße statt Luftlinie`}. Ändern in den Einstellungen.</p></details></section>` : ''}
+    <section class="dvc" id="dHoursC" ${hrs ? '' : 'hidden'}><h3>Öffnungszeiten</h3><div class="hours wk" id="dHours">${weekHTML(hrs)}</div></section>
+    <section class="dvc"><h3>Preisverlauf · ${FUEL[S.fuel]}</h3><div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div></section>
+    ${r.at ? `<p class="hint">Preise aus der amtlichen Spritpreisdatenbank Österreichs (E-Control). Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
+    ${st.demo ? '<p class="hint">Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}`;
   openSheet(html, title(r));
   fillFlow($('dFlow'), pts, 7, {noon: regime() === 'r12', end: st.demo ? 0 : HIST.seen[r.id]});
   $('favBtn').addEventListener('click', () => toggleFav(r));
   $('shareBtn').addEventListener('click', () => share(r));
+  $('sheetBody').querySelectorAll('.dvp [data-f]').forEach(b => b.addEventListener('click', () => { S.fuel = b.dataset.f; save(); compute(); render(); showDetail(r.id); }));
   if (r.cz && $('czSave')) $('czSave').addEventListener('click', () => {
     const v = parseFloat(String($('czIn').value).replace(',', '.'));
     if (!(v > 15 && v < 80)) { toast('Bitte den Literpreis in Kč eingeben, z. B. 38,90'); return; }
@@ -1960,7 +2012,7 @@ function showDetail(id) {
   });
   if (!hrsOf(r) && S.key && !st.demo && !r.at && !r.cz && !String(r.id).startsWith('demo-') && !hrsFresh(r.id)) fetchHoursDE(r.id).then(h => {
     if (!h || sheet.dataset.id !== String(r.id) || !$('dHours')) return;
-    $('dHours').innerHTML = weekHTML(h);
+    $('dHours').innerHTML = weekHTML(h); $('dHoursC').hidden = false;
     const o = openInfo(r); if (o) { $('dOpen').className = 'pill ' + o.s; $('dOpen').textContent = o.txt.charAt(0).toUpperCase() + o.txt.slice(1); }
     render();
   });
