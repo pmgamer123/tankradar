@@ -86,6 +86,33 @@ def dedupe(rows):
     return keep
 
 
+def fill_places(rows):
+    """Tankstellen ohne Ortsangabe bekommen den nächstgelegenen Ort (Stadt, Kleinstadt, Dorf) aus OpenStreetMap."""
+    if all(r[5] for r in rows):
+        return rows
+    q = '[out:json][timeout:180];area["ISO3166-1"="CZ"][admin_level=2]->.a;node["place"~"^(city|town|village|suburb)$"](area.a);out;'
+    grid = {}
+    for e in overpass(q).get('elements', []):
+        n = (e.get('tags') or {}).get('name')
+        if n:
+            grid.setdefault((int(e['lat'] / .05), int(e['lon'] / .05)), []).append((e['lat'], e['lon'], n, e['tags'].get('place')))
+    for r in rows:
+        if r[5]:
+            continue
+        gx, gy = int(r[1] / .05), int(r[2] / .05)
+        best = None
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                for la, lo, n, kind in grid.get((gx + a, gy + b), []):
+                    d = ((la - r[1]) * 111) ** 2 + ((lo - r[2]) * 73) ** 2
+                    d *= .5 if kind in ('city', 'town') else 1   # größere Orte leicht bevorzugen
+                    if best is None or d < best[0]:
+                        best = (d, n)
+        if best and best[0] < 36:   # ~6 km
+            r[5] = best[1]
+    return rows
+
+
 def stations():
     # In Kacheln abfragen, das schont die Overpass-Server
     els, seen = [], set()
@@ -110,7 +137,7 @@ def stations():
         brand = t.get('brand') or ''
         street = ' '.join(x for x in [t.get('addr:street') or t.get('addr:place') or '', t.get('addr:housenumber') or t.get('addr:conscriptionnumber') or ''] if x)
         out.append([e['type'][0] + str(e['id']), round(lat, 6), round(lng, 6), brand, t.get('name') or '', t.get('addr:city') or t.get('addr:place') or '', street, t.get('opening_hours') or ''])
-    out = dedupe(out)
+    out = fill_places(dedupe(out))
     if len(out) < 1000:
         raise ValueError(f'nur {len(out)} Tankstellen – Abfrage unvollständig?')
     return out
@@ -137,10 +164,16 @@ def main():
     age = 1e9
     if st.get('updated'):
         age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.strptime(st['updated'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)).days
-    if age >= 7 or '--stations' in sys.argv:
+    if st.get('s') and age < 7 and ('--places' in sys.argv or not st.get('placesAt')):
+        try:
+            st['s'] = fill_places(st['s']); st['placesAt'] = now; dump('cz-stations.json', st)
+            print('Orte ergänzt:', sum(1 for r in st['s'] if r[5]), 'von', len(st['s']))
+        except Exception as e:
+            print('Orte:', e, file=sys.stderr)
+    elif age >= 7 or '--stations' in sys.argv:
         try:
             s = stations()
-            dump('cz-stations.json', {'updated': now, 'src': '© OpenStreetMap-Mitwirkende (ODbL)', 'cols': ['id', 'lat', 'lng', 'brand', 'name', 'city', 'street', 'hours'], 's': s})
+            dump('cz-stations.json', {'updated': now, 'placesAt': now, 'src': '© OpenStreetMap-Mitwirkende (ODbL)', 'cols': ['id', 'lat', 'lng', 'brand', 'name', 'city', 'street', 'hours'], 's': s})
             print('Tankstellen:', len(s))
         except Exception as e:
             print('Tankstellen:', e, file=sys.stderr); ok = False
