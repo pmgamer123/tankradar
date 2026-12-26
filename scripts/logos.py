@@ -19,7 +19,7 @@ BOT = {'User-Agent': 'tankradar-logo-bot/1.0 (https://github.com/pmgamer123/tank
 NSI = 'https://raw.githubusercontent.com/osmlab/name-suggestion-index/main/data/brands/amenity/fuel.json'
 LANDS = {'de', 'at', 'cz', '001', '150'}
 # Nur ein Standard-Symbol (z. B. WordPress) statt Logo
-SKIP = {'fill', 'genol', 'f1', 'freie'}
+SKIP = {'fill', 'genol', 'f1', 'freie', 'tam', 'neste', 'texaco'}
 # Andere Adresse, wenn die eigene Seite nichts liefert
 OVERRIDE = {'total': 'totalenergies.com', 'totalenergies': 'totalenergies.com', 'orlen': 'orlen.pl', 'mol': 'molgroup.info', 'tamoil': 'tamoil.it', 'kaufland': 'kaufland.com', 'socar': 'socarenergy.ch'}
 FUELWORDS = re.compile(r'fuel|petrol|gas station|filling|tankst|čerpac|cerpac|benzin|mineral|oil|energ|tankování|petrochem', re.I)

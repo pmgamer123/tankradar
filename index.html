@@ -594,6 +594,8 @@ footer a{color:inherit}
 .chs{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
 .chs b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .chs:empty{display:none}
+.lastp{opacity:.45}
+.cl{color:#d97706!important;font-weight:600}
 .lthd{margin:10px 2px 0;font-size:15px;color:var(--ink2)}
 .lthd b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
 .lthd .up{color:var(--bad);font-weight:600}.lthd .dn{color:var(--good);font-weight:600}
@@ -908,7 +910,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-26.18';
+const APP_VERSION = '2026-12-27.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1598,11 +1600,23 @@ function compute() {
 
 }
 // Alle Favoriten mit aktuellen Preisen (im Umkreis oder einzeln geladen)
+// Letzter gespeicherter Preis einer Tankstelle für die gewählte Sorte
+function lastPrice(id) {
+  const a = HIST.st[id] || [];
+  for (let i = a.length - 1; i >= 0; i--) { const v = a[i][FI[S.fuel]]; if (v) return {v, t: a[i][0]}; }
+  return null;
+}
+const missTxt = r => (r.closed ? 'gerade geschlossen' : st.demo ? 'nicht im Beispiel' : 'kein Preis gemeldet');
+const lastTxt = r => (r.last ? `zuletzt ${new Date(r.last.t).toDateString() === new Date().toDateString() ? 'heute' : new Date(r.last.t).toLocaleDateString('de-DE', {weekday: 'short'})} ${time(r.last.t)}` : '');
+const missPrice = r => (r.last ? `<span class="lastp">${price(r.last.v)}</span>` : '–');
 function favRows() {
   const all = [...st.stations, ...favOutside()];
   return Object.values(S.favs).map(f => {
     const s = all.find(x => x.id === f.id);
-    return s && s[S.fuel] ? enrich(s, st.ref) : {...f, missing: true, dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0};
+    if (s && s[S.fuel]) return enrich(s, st.ref);
+    // Kein aktueller Preis – meist weil die Tankstelle gerade zu hat: zuletzt bekannten Preis zeigen
+    const fp = st.favPrices[f.id], closed = s ? s.isOpen === false : fp ? fp.isOpen === false : false;
+    return {...f, ...(s || {}), missing: true, closed, last: lastPrice(f.id), dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0};
   }).sort((a, b) => (a.missing - b.missing) || (a.p || 9) - (b.p || 9));
 }
 function findRow(id) {
@@ -1856,7 +1870,7 @@ function renderFavs() {
   $('favInfo').textContent = `${list.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
     ${logo(title(r))}<div class="nm">${esc(tname(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
-    <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
+    <div class="pr">${r.missing ? missPrice(r) : price(r.p)}</div>${r.missing ? `<span class="ad ${r.closed ? 'cl' : ''}">${missTxt(r)}${r.last ? ' · ' + lastTxt(r) : ''}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
 /* ---------- Tankstand & Reichweite ---------- */
@@ -2652,15 +2666,16 @@ function renderFavPage() {
     const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
     return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm">${esc(tname(r))}${flag(r)}</div>
-      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
+      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
       ${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
-      <div class="rt"><div class="pr">${r.missing ? '–' : priceTag(r)}</div>${sv}</div></button></li>`;
+      <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('')}</ul>`;
 }
 function showMissingFav(id) {
-  const f = S.favs[id]; if (!f) return;
+  if (!S.favs[id]) return;
+  const f = favRows().find(x => String(x.id) === String(id)) || S.favs[id];
   sheet.dataset.mode = 'detail'; sheet.dataset.id = id;
-  openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(tname(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f));
+  openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(tname(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">${f.closed ? `Die Tankstelle hat gerade geschlossen – geschlossene Tankstellen melden keinen Preis.` : `Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.`}${f.last ? ` Zuletzt gesehen: <b>${price(f.last.v)}</b> (${lastTxt(f).replace('zuletzt ', '')}).` : ''}</p>${f.hrs || hrsOf(f) ? `<div class="dvc" style="margin-top:12px"><h3>Öffnungszeiten</h3><div class="hours">${weekHTML(hrsOf(f))}</div></div>` : ''}<div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f));
   $('favBtn').addEventListener('click', () => { delete S.favs[f.id]; save(); render(); closeSheet(); toast('Favorit entfernt'); });
 }
 
