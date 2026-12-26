@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tankradar</title>
-<meta name="description" content="Findet die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich der Umweg lohnt.">
+<meta name="description" content="Findet die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich der Umweg lohnt. Mit Öffnungszeiten, Tanken auf der Strecke, Österreich und Tschechien.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +12,14 @@
 <meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tankradar – günstig tanken">
+<meta property="og:description" content="Günstigste Tankstelle in deiner Nähe, mit Umweg-Rechner, Öffnungszeiten und Tanken auf der Strecke.">
+<meta property="og:url" content="https://pmgamer123.github.io/tankradar/">
+<meta property="og:image" content="https://pmgamer123.github.io/tankradar/og.jpg">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
@@ -26,7 +33,7 @@
   --bad:#d63c41;--badbg:rgba(255,69,58,.13);
   --accent:#007aff;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){html:not(.light){
   --ink:#f3f5fa;--ink2:rgba(243,245,250,.62);--ink3:rgba(243,245,250,.38);
   --glass:rgba(28,32,46,.42);--glass2:rgba(34,38,54,.78);
   --stroke:rgba(255,255,255,.14);--hi:rgba(255,255,255,.24);
@@ -35,11 +42,21 @@
   --good:#32d77c;--goodbg:rgba(50,215,124,.16);
   --bad:#ff6b6b;--badbg:rgba(255,107,107,.15);
   --accent:#3b9bff;
-}}
+}}html.dark{
+  --ink:#f3f5fa;--ink2:rgba(243,245,250,.62);--ink3:rgba(243,245,250,.38);
+  --glass:rgba(28,32,46,.42);--glass2:rgba(34,38,54,.78);
+  --stroke:rgba(255,255,255,.14);--hi:rgba(255,255,255,.24);
+  --fill:rgba(120,120,128,.26);
+  --shadow:0 12px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
+  --good:#32d77c;--goodbg:rgba(50,215,124,.16);
+  --bad:#ff6b6b;--badbg:rgba(255,107,107,.15);
+  --accent:#3b9bff;
+}
+html.light{color-scheme:light}html.dark{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:#eef2f9}
-@media (prefers-color-scheme:dark){body{background:#05070f}}
+@media (prefers-color-scheme:dark){html:not(.light) body{background:#05070f}}html.dark body{background:#05070f}
 body.lock{overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -51,12 +68,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
   radial-gradient(44% 34% at 78% 62%,#86efc4 0%,transparent 70%),
   radial-gradient(40% 30% at 6% 78%,#ffd28f 0%,transparent 70%),
   radial-gradient(36% 26% at 50% 100%,#b9a8ff 0%,transparent 70%)}
-@media (prefers-color-scheme:dark){.bg{opacity:.55;background:
+@media (prefers-color-scheme:dark){html:not(.light) .bg{opacity:.55;background:
   radial-gradient(38% 30% at 12% 6%,#1957d8 0%,transparent 70%),
   radial-gradient(34% 28% at 92% 16%,#b0186a 0%,transparent 70%),
   radial-gradient(44% 34% at 78% 62%,#057a57 0%,transparent 70%),
   radial-gradient(40% 30% at 6% 78%,#b45a09 0%,transparent 70%),
-  radial-gradient(36% 26% at 50% 100%,#5b3fd6 0%,transparent 70%)}}
+  radial-gradient(36% 26% at 50% 100%,#5b3fd6 0%,transparent 70%)}}html.dark .bg{opacity:.55;background:
+  radial-gradient(38% 30% at 12% 6%,#1957d8 0%,transparent 70%),
+  radial-gradient(34% 28% at 92% 16%,#b0186a 0%,transparent 70%),
+  radial-gradient(44% 34% at 78% 62%,#057a57 0%,transparent 70%),
+  radial-gradient(40% 30% at 6% 78%,#b45a09 0%,transparent 70%),
+  radial-gradient(36% 26% at 50% 100%,#5b3fd6 0%,transparent 70%)}
 
 /* Liquid Glass */
 .g{position:relative;isolation:isolate;background:var(--glass);
@@ -64,7 +86,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--stroke),var(--shadow)}
 .g::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
   background:linear-gradient(155deg,rgba(255,255,255,.5),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 72%,rgba(255,255,255,.16))}
-@media (prefers-color-scheme:dark){.g::before{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 75%,rgba(255,255,255,.05))}}
+@media (prefers-color-scheme:dark){html:not(.light) .g::before{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 75%,rgba(255,255,255,.05))}}html.dark .g::before{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 75%,rgba(255,255,255,.05))}
 
 .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom));
   padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -281,6 +303,7 @@ footer a{color:inherit}
 .dcard .pr{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;text-align:right}
 .dcard .pr .mx{color:rgba(255,255,255,.7)}
 .dcard .go{display:block;font-size:15px;font-weight:700;color:#4cd964;text-align:right;margin-top:8px}
+.dcard .dh2{font-size:15px;margin-top:2px}.dcard .dh2.soon{color:#ffb340}.dcard .dh2.no{color:#ff8a80}.dcard .dh2.ok{color:#7ee2a0}
 .drive .dempty{font-size:19px;color:rgba(255,255,255,.75);margin-top:40px;text-align:center}
 .drive .dnote{font-size:13px;color:rgba(255,255,255,.5);margin-top:auto;padding-top:16px}
 .rti{border-radius:20px;background:var(--fill);padding:12px;margin-top:10px}
@@ -301,7 +324,36 @@ footer a{color:inherit}
 .yr button{height:32px;padding:0 14px;border-radius:16px;background:var(--fill);font-weight:600;font-size:14px}
 .yr button[aria-pressed=true]{background:var(--accent);color:#fff}
 .ybil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.okc{color:var(--good)!important}.errc{color:var(--bad)!important}
+.okc{color:var(--good)!important}
+.oh3{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oh2{display:block;font-size:13px}
+.oh2:empty{display:none}
+.oh{white-space:nowrap}
+.oh i{font-style:normal;font-weight:600}
+.oh .ok,.pill.ok{color:var(--good)}
+.oh .soon{color:#d97706}
+.oh .no{color:var(--bad)}
+.pill.soon{background:rgba(255,149,0,.16);color:#d97706}
+.wk div.today span{color:var(--ink)!important;font-weight:700}
+.ob{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.ob li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.ob li b{display:block}
+.ob li span{color:var(--ink2);font-size:14px}
+.ob .e{font-size:22px;line-height:1.2;flex:none;width:28px;text-align:center}
+.step{border-radius:20px;background:var(--fill);padding:14px;margin-top:12px}
+.step b{display:block;font-size:16px}
+.step p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.step .btn{margin-top:10px;width:100%;height:44px}
+.step .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.wbtn2{width:100%;height:50px;margin-top:16px}
+.setbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.setbtns .btn{height:44px;font-size:15px}
+.setbtns .wide{grid-column:1/-1}
+.ver{font-size:13px;color:var(--ink2);text-align:center;margin:18px 0 4px}
+.prose p{font-size:15px;margin:10px 2px 0}
+.prose ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+.prose li{margin:4px 0}
+.offl{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--badbg);color:var(--bad);vertical-align:2px}.errc{color:var(--bad)!important}
 .keyrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .keyrow .btn{height:40px;padding:0 16px;font-size:15px}
 .nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
@@ -391,7 +443,7 @@ footer a{color:inherit}
 .logo.lg img{padding:9px}
 .favbtn{grid-column:1/-1}
 .favbtn.on{color:#b37f00;background:rgba(255,184,0,.18)}
-@media (prefers-color-scheme:dark){.favbtn.on{color:#ffcc33}}
+@media (prefers-color-scheme:dark){html:not(.light) .favbtn.on{color:#ffcc33}}html.dark .favbtn.on{color:#ffcc33}
 
 /* Tab-Leiste */
 .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -428,7 +480,7 @@ footer a{color:inherit}
 .maploc.on{color:#fff;background:#007aff}
 .leaflet-container{font:inherit;background:var(--fill)}
 .leaflet-control-attribution{font-size:10px}
-@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88)}}
+@media (prefers-color-scheme:dark){html:not(.light) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88)}}html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88)}
 
 /* Tankbuch */
 .bk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
@@ -592,7 +644,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-25.1';
+const APP_VERSION = '2026-12-26.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -607,18 +659,22 @@ const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const H = 3600e3, DAY = 24 * H;
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, nav: 'apple', theme: 'auto', sup: true, logos: true, startTab: 'last', cards: {}, at: true, cz: true, hrsAuto: true, warnKm: 80, driveDir: true, wake: true, onb: 0, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const FRESH = (() => { try { return !localStorage.getItem('tankradar'); } catch { return false; } })();
 let S = {...DEF, ...load('tankradar', {})};
 if (!S.favs || typeof S.favs !== 'object') S.favs = {};
 if (!S.target || typeof S.target !== 'object') S.target = {};
-if (!S.presetReinpold) {
-  S.presetReinpold = 1;
-  S.favs['at-34987'] = S.favs['at-34987'] || {id: 'at-34987', brand: 'Reinpold', name: 'Tankstelle WR GmbH', street: 'Gränzing 33', postCode: '6346', place: 'Niederndorferberg (AT)', lat: 47.6785448, lng: 12.2542989, at: true};
-  try { localStorage.setItem('tankradar', JSON.stringify(S)); } catch {}
-}
+if (!S.cards || typeof S.cards !== 'object') S.cards = {};
+if (!FRESH && !S.onb) S.onb = 1;
 const save = () => store('tankradar', S);
+function applyTheme() {
+  const h = document.documentElement;
+  h.classList.toggle('dark', S.theme === 'dark'); h.classList.toggle('light', S.theme === 'light');
+  document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = S.theme === 'dark' ? '#05070f' : S.theme === 'light' ? '#eef2f9' : i ? '#05070f' : '#eef2f9'; });
+}
+applyTheme();
 // Verlauf: st = {id: [[t,e5,e10,diesel],...]}, seen = {id: t}, area = [[t,lat,lng,rad,e5,e10,diesel],...]
 let HIST = {st: {}, seen: {}, area: [], ...load('tankradar-hist', {})};
 // Tankbuch: [{id, t, liters, ppl, fuel, station, km, full, avg}]
@@ -630,7 +686,7 @@ const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.ad
 const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 30, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
-const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
+const price = p => { const s = (+p).toFixed(3); return S.sup === false ? `${s.slice(0, -4)},${s.slice(-3)}` : `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
 const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
@@ -639,7 +695,7 @@ const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, 
 const badLogo = new Set();
 const logo = (n, cls = '') => {
   const h = hue(n), d = DOMAINS[bkey(n)];
-  const img = d && !badLogo.has(d) ? `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=128" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
+  const img = d && S.logos !== false && !badLogo.has(d) ? `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=128" alt="" loading="lazy" decoding="async" data-d="${d}">` : '';
   return `<div class="logo ${cls} ${h >= 38 && h <= 62 ? 'dk' : ''}" style="--h:${h}" aria-hidden="true">${esc(initials(n))}${img}</div>`;
 };
 // Logo nicht ladbar oder nur Mini-Icon: Initialen zeigen
@@ -648,6 +704,10 @@ document.addEventListener('error', e => { if (e.target.matches?.('.logo img')) d
 document.addEventListener('load', e => { if (e.target.matches?.('.logo img') && e.target.naturalWidth < 32) dropLogo(e.target); }, true);
 
 const title = s => (s.brand && s.brand.trim()) || s.name || 'Tankstelle';
+const NAVS = {apple: 'Apple Karten', google: 'Google Maps', waze: 'Waze'};
+const navUrl = (r, app = S.nav) => app === 'google' ? `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving`
+  : app === 'waze' ? `https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes` : `https://maps.apple.com/?daddr=${r.lat},${r.lng}&dirflg=d`;
+const navBtns = (r, cls = '') => { const k = NAVS[S.nav] ? S.nav : 'apple'; return `<a class="btn pri ${cls}" href="${navUrl(r, k)}" target="_blank" rel="noopener">Route mit ${NAVS[k]}</a>` + Object.keys(NAVS).filter(x => x !== k).map(x => `<a class="btn" href="${navUrl(r, x)}" target="_blank" rel="noopener">${NAVS[x]}</a>`).join(''); };
 const addr = s => [[s.street, s.houseNumber].filter(Boolean).join(' '), [s.postCode, s.place].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const hav = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180; const x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const num = v => (typeof v === 'number' && v > 0 ? v : null);
@@ -656,6 +716,152 @@ const wd = d => new Date(d).toLocaleDateString('de-DE', {weekday: 'short'}).repl
 const dur = ms => { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} Std ${m % 60} Min` : `${m} Min`; };
 const rnd32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+
+/* ---------- Öffnungszeiten ---------- */
+// Modell: {ok, all, w: [Mo..So][[von, bis] in Minuten], raw: [[Text, Zeit]]}
+const WD7 = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], WD7L = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const hm2m = x => { const m = String(x || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+const m2hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const emptyW = () => Array.from({length: 7}, () => []);
+const hAll = () => ({ok: true, all: true, w: Array.from({length: 7}, () => [[0, 1440]])});
+const DW = {mo: 0, montag: 0, di: 1, dienstag: 1, mi: 2, mittwoch: 2, do: 3, donnerstag: 3, fr: 4, freitag: 4, sa: 5, samstag: 5, sonnabend: 5, so: 6, sonntag: 6};
+function deDays(txt) {
+  const t = String(txt || '').toLowerCase().replace(/\./g, '');
+  if (/täglich|taeglich|durchgehend|\bmo\s*-\s*so\b|montag\s*-\s*sonntag/.test(t)) return /au(ss|ß)er\s+so/.test(t) ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+  if (/werktag/.test(t)) return [0, 1, 2, 3, 4, 5];
+  const out = new Set(), W = 'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|mo|di|mi|do|fr|sa|so';
+  for (const m of t.matchAll(new RegExp(`\\b(${W})\\b(?:\\s*(?:-|–|bis)\\s*(${W})\\b)?`, 'g'))) {
+    const a = DW[m[1]], b = m[2] != null ? DW[m[2]] : a;
+    for (let i = a, n = 0; n < 7; i = (i + 1) % 7, n++) { out.add(i); if (i === b) break; }
+  }
+  return [...out];
+}
+const span2 = (f, t) => (f === 0 && (t === 0 || t === 1440) ? [0, 1440] : [f, t === 0 ? 1440 : t]);
+function hoursDE(s) {
+  if (!s) return null;
+  if (s.wholeDay) return {...hAll(), over: !!s.overrideOpeningTimes?.length};
+  const ot = s.openingTimes || [];
+  if (!ot.length) return null;
+  const w = emptyW(), raw = []; let ok = true;
+  for (const o of ot) {
+    const f = hm2m(o.start), t = hm2m(o.end), days = deDays(o.text);
+    raw.push([o.text || '', f == null || t == null ? '' : f === 0 && (t === 0 || t === 1440) ? '24 Stunden' : `${m2hm(f)}–${t === 0 ? '24:00' : m2hm(t)}`]);
+    if (f == null || t == null) { ok = false; continue; }
+    if (!days.length) { if (!/feiertag/i.test(o.text || '')) ok = false; continue; }
+    for (const d of days) w[d].push(span2(f, t));
+  }
+  return {ok, all: w.every(d => d.some(x => x[0] === 0 && x[1] === 1440)), w, raw, over: !!s.overrideOpeningTimes?.length};
+}
+const ATD = {MO: 0, DI: 1, MI: 2, DO: 3, FR: 4, SA: 5, SO: 6};
+function hoursAT(arr) {
+  if (!Array.isArray(arr) || !arr.length) return null;
+  const w = emptyW(), raw = [];
+  for (const x of arr) {
+    const f = hm2m(x.from), t = hm2m(x.to), closed = f == null || t == null || (f === 0 && t === 0 && x.to !== '24:00');
+    raw.push([x.label || x.day, closed ? 'geschlossen' : `${x.from}–${x.to}`]);
+    if (x.day in ATD && !closed) w[ATD[x.day]].push(span2(f, t));
+  }
+  return {ok: arr.some(x => x.day in ATD), all: w.every(d => d.some(x => x[0] === 0 && x[1] === 1440)), w, raw};
+}
+const OSD = {Mo: 0, Tu: 1, We: 2, Th: 3, Fr: 4, Sa: 5, Su: 6};
+function hoursOSM(oh) {
+  if (!oh) return null;
+  if (/^\s*24\/7\s*$/.test(oh)) return hAll();
+  const w = emptyW(), bad = {ok: false, w: emptyW(), raw: [['Laut OpenStreetMap', oh]]};
+  for (const rule of oh.split(';').map(x => x.trim()).filter(Boolean)) {
+    if (/^PH\b|^SH\b/.test(rule)) continue;
+    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)?\s*(.*)$/);
+    if (!m) return bad;
+    const days = new Set();
+    if (m[1]) for (const part of m[1].split(',').map(x => x.trim()).filter(x => x && x !== 'PH')) {
+      const [a, b] = part.split('-'); if (!(a in OSD) || (b && !(b in OSD))) return bad;
+      for (let i = OSD[a], n = 0; n < 7; i = (i + 1) % 7, n++) { days.add(i); if (i === OSD[b || a]) break; }
+    } else for (let i = 0; i < 7; i++) days.add(i);
+    const times = m[2].trim();
+    if (!days.size) continue;
+    if (/^(off|closed)$/.test(times)) { for (const d of days) w[d] = []; continue; }
+    const sp = [...times.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)];
+    if (!sp.length) return bad;
+    for (const d of days) w[d] = sp.map(x => span2(+x[1] * 60 + +x[2], +x[3] * 60 + +x[4]));
+  }
+  return {ok: true, all: w.every(d => d.some(x => x[0] === 0 && x[1] === 1440)), w, raw: [['Laut OpenStreetMap', oh]]};
+}
+// Zeiträume ab heute 0 Uhr (gestern bis in einer Woche), zusammengefasst
+function hSpans(h, k) {
+  const iv = [];
+  for (let o = -1; o <= 7; o++) for (const [f, t] of h.w[((k + o) % 7 + 7) % 7]) iv.push([o * 1440 + f, o * 1440 + (t > f ? t : t + 1440)]);
+  iv.sort((a, b) => a[0] - b[0]);
+  const m = [];
+  for (const x of iv) { const l = m[m.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else m.push([...x]); }
+  return m;
+}
+const nowKM = (d = new Date()) => [(d.getDay() + 6) % 7, d.getHours() * 60 + d.getMinutes()];
+function hOpenNow(h, d) { if (!h || !h.ok) return null; if (h.all) return true; const [k, m] = nowKM(d); return hSpans(h, k).some(x => x[0] <= m && m < x[1]); }
+const HRS = load('tankradar-hours', {});
+const hrsOf = r => r && (r.hrs || HRS[r.id]?.h || st.favPrices?.[r.id]?.hrs) || null;
+// Status in Worten: „bis 22:00“, „schließt 21:30“, „öffnet morgen 6:00“, „24 h geöffnet“
+function openInfo(r, d = new Date()) {
+  const h = hrsOf(r), live = r.isOpen;
+  if (!h || !h.ok) return live === false && !(r.cz && !r.ohKnown) ? {s: 'no', txt: 'geschlossen'} : null;
+  if (h.all) return live === false ? {s: 'no', txt: 'geschlossen'} : {s: 'ok', txt: '24 h geöffnet'};
+  const [k, m] = nowKM(d), iv = hSpans(h, k);
+  const at = abs => { let dd = Math.floor(abs / 1440), mm = abs - dd * 1440; if (!mm && dd > 0) { dd--; mm = 1440; } const t = mm === 1440 ? '24:00' : m2hm(mm); return dd <= 0 ? t : dd === 1 ? 'morgen ' + t : WD7[(k + dd) % 7] + ' ' + t; };
+  const cur = iv.find(x => x[0] <= m && m < x[1]);
+  if (cur && live !== false) {
+    if (cur[1] - m >= 6 * 1440) return {s: 'ok', txt: '24 h geöffnet'};
+    return cur[1] - m <= 30 ? {s: 'soon', txt: 'schließt ' + at(cur[1])} : {s: 'ok', txt: 'geöffnet bis ' + at(cur[1])};
+  }
+  if (live === true) return {s: 'ok', txt: 'geöffnet'};
+  const nx = iv.find(x => x[0] > m);
+  return {s: 'no', txt: nx ? 'geschlossen · öffnet ' + at(nx[0]) : 'geschlossen'};
+}
+// Kurz für Listen: „· geöffnet bis 22:00“
+const ohSpan = r => { const o = openInfo(r); if (!o) return ''; const [a, ...b] = o.txt.split(' '); return `<span class="oh">· <i class="${o.s}">${a}</i>${b.length ? ' ' + b.join(' ') : ''}</span>`; };
+// Wochenübersicht mit heute hervorgehoben, gleiche Tage zusammengefasst
+function weekHTML(h) {
+  if (!h) return '';
+  if (!h.ok) return (h.raw || []).map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('');
+  const txt = d => (!h.w[d].length ? 'geschlossen' : h.w[d].map(([f, t]) => (f === 0 && t === 1440 ? '24 Stunden' : `${m2hm(f)}–${t >= 1440 ? m2hm(t - 1440 || 1440).replace(/^24:00$/, '24:00') : m2hm(t)}`)).join(', ').replace(/–0:00/g, '–24:00'));
+  const [k] = nowKM(), g = [];
+  for (let d = 0; d < 7; d++) { const l = g[g.length - 1]; if (l && l.t === txt(d)) l.b = d; else g.push({a: d, b: d, t: txt(d)}); }
+  const rows = g.length === 1 ? `<div class="today"><span>Täglich</span><span>${g[0].t}</span></div>`
+    : g.map(x => `<div class="${k >= x.a && k <= x.b ? 'today' : ''}"><span>${x.a === x.b ? WD7L[x.a] : WD7[x.a] + (x.b - x.a > 1 ? '–' : ', ') + WD7[x.b]}</span><span>${x.t}</span></div>`).join('');
+  return rows + (h.over ? '<div><span>Hinweis</span><span>an Feiertagen evtl. abweichend</span></div>' : '');
+}
+// Deutsche Tankstellen: Öffnungszeiten über Tankerkönig (detail.php), 3 Wochen auf dem Gerät gemerkt
+const hrsFresh = id => { const e = HRS[id]; return e && Date.now() - e.t < (e.h ? 21 : 1) * DAY; };
+async function fetchHoursDE(id) {
+  try {
+    const j = await api('detail.php', {id});
+    HRS[id] = {t: Date.now(), h: hoursDE(j.station)};
+  } catch (e) { if (e.offline) return null; HRS[id] = {t: Date.now(), h: null}; }
+  const ids = Object.keys(HRS);
+  if (ids.length > 500) ids.sort((a, b) => HRS[a].t - HRS[b].t).slice(0, ids.length - 500).forEach(x => delete HRS[x]);
+  store('tankradar-hours', HRS);
+  return HRS[id].h;
+}
+let hrsBusy = false, hrsN = {t: 0, n: 0};
+function queueHours() {
+  if (!S.key || st.demo || S.hrsAuto === false || hrsBusy || st.loading || !navigator.onLine) return;
+  const want = [...st.rows.slice(0, 10), st.best, ...(st.cmp || []).map(x => x[1]), ...favRows().filter(x => !x.missing)];
+  const ids = [...new Set(want.filter(r => r && !r.at && !r.cz && !/^(demo|at|cz)-/.test(String(r.id)) && !hrsFresh(r.id)).map(r => String(r.id)))].slice(0, 10);
+  if (!ids.length) return;
+  if (Date.now() - hrsN.t > H) hrsN = {t: Date.now(), n: 0};
+  if (hrsN.n >= 60) return;
+  hrsBusy = true;
+  (async () => {
+    for (const [i, id] of ids.entries()) { if (hrsN.n >= 60) break; if (i) await sleep(600); hrsN.n++; await fetchHoursDE(id); }
+    hrsBusy = false; render();
+  })();
+}
+function demoHours(rnd) {
+  const x = rnd();
+  if (x < .3) return hAll();
+  const w = emptyW(), a = x < .65 ? [360, 1320, 420, 1320, 480, 1260] : x < .85 ? [330, 1380, 360, 1380, 420, 1380] : [420, 1200, 480, 1140, null, null];
+  for (let d = 0; d < 5; d++) w[d].push([a[0], a[1]]);
+  w[5].push([a[2], a[3]]); if (a[4] != null) w[6].push([a[4], a[5]]);
+  return {ok: true, all: false, w};
+}
 
 /* ---------- Preisregel & typischer Tagesverlauf ---------- */
 // Seit 1. April 2026 dürfen Preise nur um 12 Uhr steigen; laut Bundestagsbeschluss fällt die Regel ab 1. Januar 2027 weg.
@@ -685,8 +891,9 @@ function demoStations(pos) {
       id: 'demo-' + i, brand, name: brand === 'Freie Tankstelle' ? 'Tankstelle ' + streets[i % streets.length].replace(/straße|weg|allee/i, '') : brand + ' Tankstelle',
       street: streets[Math.floor(rnd() * streets.length)], houseNumber: String(1 + Math.floor(rnd() * 140)), postCode: '', place: 'Beispielort',
       lat, lng, dist: Math.round(hav(pos.lat, pos.lng, lat, lng) * 10) / 10,
-      e5, e10: rnd() < .06 ? null : Math.round((e5 - .06) * 1000) / 1000, diesel: p(e5 - .1 + (rnd() - .5) * .05), isOpen: rnd() > .12
+      e5, e10: rnd() < .06 ? null : Math.round((e5 - .06) * 1000) / 1000, diesel: p(e5 - .1 + (rnd() - .5) * .05)
     });
+    const o = out[out.length - 1]; o.hrs = demoHours(rnd); o.isOpen = hOpenNow(o.hrs);
   }
   return out;
 }
@@ -714,7 +921,7 @@ const AT_BRANDS = ['BP', 'OMV', 'ENI', 'AVIA', 'Shell', 'Turmöl', 'AVANTI', 'JE
 function atStation(x) {
   const L = x.location || {}, nm = String(x.name || '');
   const brand = AT_ALIAS[x.id] || AT_BRANDS.find(b => nm.toLowerCase().startsWith(b.toLowerCase())) || '';
-  return {id: 'at-' + x.id, brand, name: nm, street: L.address, houseNumber: '', postCode: L.postalCode, place: (L.city || '') + ' (AT)', lat: L.latitude, lng: L.longitude, e5: null, e10: null, diesel: null, isOpen: !!x.open, at: true, hours: x.openingHours || []};
+  return {id: 'at-' + x.id, brand, name: nm, street: L.address, houseNumber: '', postCode: L.postalCode, place: (L.city || '') + ' (AT)', lat: L.latitude, lng: L.longitude, e5: null, e10: null, diesel: null, isOpen: !!x.open, at: true, hrs: hoursAT(x.openingHours)};
 }
 // Liefert die 10 nächsten Tankstellen; Preise zeigt E-Control nur für die günstigeren davon
 async function ecFetch(lat, lng) {
@@ -731,7 +938,7 @@ async function ecFetch(lat, lng) {
 // Nachbarländer: Österreich (E-Control) und Tschechien (Höchstpreis + OSM)
 async function atNearby(rad) {
   const pos = S.pos;
-  const [at, cz] = await Promise.all([nearAT(pos) ? ecFetch(pos.lat, pos.lng) : [], czNearby(45, pos).catch(() => [])]);
+  const [at, cz] = await Promise.all([S.at !== false && nearAT(pos) ? ecFetch(pos.lat, pos.lng) : [], S.cz !== false ? czNearby(45, pos).catch(() => []) : []]);
   const all = [...at.map(x => ({...x, dist: hav(pos.lat, pos.lng, x.lat, x.lng)})), ...cz];
   st.atAll = all;
   return all.filter(x => x.dist <= rad + .05);
@@ -747,38 +954,13 @@ const loadCZ = () => czLoading || (czLoading = Promise.all([
 const czDay = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Prague'}).format(new Date());
 const czCap = () => (CZ && CZ.max && CZ.rate && (!CZ.valid?.to || czDay() <= CZ.valid.to) && (!CZ.valid?.from || czDay() >= CZ.valid.from) ? CZ.max : null);
 const OWN_DAYS = 3;
-// Einfache Auswertung der OSM-Öffnungszeiten: "24/7", "Mo-Fr 06:00-22:00; Sa,Su 07:00-21:00"
-function ohOpen(oh, d = new Date()) {
-  if (!oh) return null;
-  if (/^\s*24\/7\s*$/.test(oh)) return true;
-  const D = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], now = new Date(d.toLocaleString('en-US', {timeZone: 'Europe/Prague'}));
-  const wd = D[now.getDay()], mins = now.getHours() * 60 + now.getMinutes();
-  let res = null;
-  for (const rule of oh.split(';').map(x => x.trim()).filter(Boolean)) {
-    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/);
-    if (!m) return null;
-    const days = m[1], times = m[2].trim();
-    let hit = !days;
-    if (days) for (const part of days.split(',').filter(Boolean)) {
-      const [a, b] = part.split('-'), i = D.indexOf(a), j = D.indexOf(b || a), k = D.indexOf(wd);
-      if (i < 0 || j < 0) return null;
-      if (i <= j ? k >= i && k <= j : k >= i || k <= j) hit = true;
-    }
-    if (!hit) continue;
-    if (times === 'off' || times === 'closed') { res = false; continue; }
-    const spans = [...times.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)];
-    if (!spans.length) return null;
-    res = spans.some(x => { const f = +x[1] * 60 + +x[2], t = +x[3] * 60 + +x[4]; return t > f ? mins >= f && mins < t : mins >= f || mins < t; });
-  }
-  return res;
-}
 function czStation(x) {
   const cap = czCap(), own = S.czp[x.id] || {}, fresh = o => o && Date.now() - o.t < OWN_DAYS * DAY;
   const pr = (f, capKey) => (fresh(own[f]) ? own[f].kc / (CZ?.rate || 24.5) : cap ? cap[capKey] / CZ.rate : null);
-  const open = ohOpen(x.oh);
+  const hrs = hoursOSM(x.oh), open = hOpenNow(hrs);
   const brand = x.brand && !/independent|s\.\s?r\.\s?o|a\.\s?s\.|spol\./i.test(x.brand) ? x.brand.replace(/\s*s\.r\.o\.?$/i, '') : (x.name || x.brand || '').replace(/,.*$/, '');
   return {id: x.id, brand, name: x.name || brand || 'Tankstelle', street: x.street, houseNumber: '', postCode: '', place: x.city ? x.city + ' (CZ)' : 'Tschechien', lat: x.lat, lng: x.lng,
-    e5: pr('e5', 'benzin'), e10: pr('e10', 'benzin'), diesel: pr('diesel', 'nafta'), isOpen: open !== false, ohKnown: open != null, oh: x.oh, cz: true,
+    e5: pr('e5', 'benzin'), e10: pr('e10', 'benzin'), diesel: pr('diesel', 'nafta'), isOpen: open !== false, ohKnown: open != null, oh: x.oh, hrs, cz: true,
     cap: {e5: !fresh(own.e5), e10: !fresh(own.e10), diesel: !fresh(own.diesel)}, own: {e5: fresh(own.e5) ? own.e5 : null, e10: fresh(own.e10) ? own.e10 : null, diesel: fresh(own.diesel) ? own.diesel : null}};
 }
 async function czNearby(maxKm = 45, pos = S.pos) {
@@ -805,7 +987,7 @@ function record(rows, area = true) {
   if (inR.length && S.pos) HIST.area.push([t, +S.pos.lat.toFixed(3), +S.pos.lng.toFixed(3), S.rad, mn('e5'), mn('e10'), mn('diesel')]);
   // Aufräumen: 14 Tage, höchstens 250 Tankstellen
   const cut = t - 14 * DAY;
-  HIST.area = HIST.area.filter(a => a[0] > cut).slice(-3000);
+  HIST.area = HIST.area.filter(a => a[0] > t - 60 * DAY).slice(-8000);
   const ids = Object.keys(HIST.st).sort((a, b) => (HIST.seen[b] || 0) - (HIST.seen[a] || 0));
   ids.forEach((id, i) => {
     const keep = (HIST.st[id] || []).filter((e, j, arr) => e[0] > cut || (arr[j + 1] && arr[j + 1][0] > cut));
@@ -928,12 +1110,12 @@ async function loadFavPrices(atOnly) {
   if (!atOnly) st.favPrices = {};
   await Promise.all(Object.values(S.favs).filter(f => f.id.startsWith('at-') && !have.has(f.id) && f.lat).map(async f => {
     const x = (await ecFetch(f.lat, f.lng)).find(y => y.id === f.id);
-    if (x) st.favPrices[f.id] = {e5: x.e5, e10: x.e10, diesel: x.diesel, isOpen: x.isOpen, hours: x.hours, at: true};
+    if (x) st.favPrices[f.id] = {e5: x.e5, e10: x.e10, diesel: x.diesel, isOpen: x.isOpen, hrs: x.hrs, at: true};
   }));
   const czF = Object.values(S.favs).filter(f => f.id.startsWith('cz-') && !have.has(f.id));
   if (czF.length && await loadCZ()) for (const f of czF) {
     const x = CZ.list.find(y => y.id === f.id);
-    if (x) { const c = czStation(x); st.favPrices[f.id] = {e5: c.e5, e10: c.e10, diesel: c.diesel, isOpen: c.isOpen, cz: true, cap: c.cap, own: c.own, oh: c.oh, ohKnown: c.ohKnown}; }
+    if (x) { const c = czStation(x); st.favPrices[f.id] = {e5: c.e5, e10: c.e10, diesel: c.diesel, isOpen: c.isOpen, cz: true, cap: c.cap, own: c.own, oh: c.oh, ohKnown: c.ohKnown, hrs: c.hrs}; }
   }
   if (!S.key || atOnly) return;
   for (let i = 0; i < ids.length; i += 10) {
@@ -963,7 +1145,7 @@ function locate(quiet) {
   }, e => {
     st.locating = false;
     if (quiet && S.pos) { if (st.at && Date.now() - st.at > 5 * 60e3) loadStations(true); return; }
-    st.err = e.code === 1 ? 'Kein Zugriff auf deinen Standort. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste › Safari, oder suche oben nach einem Ort.' : 'Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.';
+    st.err = e.code === 1 ? (isIOS ? 'Kein Zugriff auf deinen Standort. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites, oder suche oben nach einem Ort.' : 'Kein Zugriff auf deinen Standort. Erlaube ihn in den Website-Einstellungen deines Browsers, oder suche oben nach einem Ort.') : 'Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.';
     renderLoc(); if (S.pos) loadStations(); else render();
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 }
@@ -1318,7 +1500,7 @@ function renderFavs() {
   $('favInfo').textContent = `${list.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
     ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
-    <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r) || (r.isOpen ? '' : '<span class="tr up">geschlossen</span>')}</button>`).join('');
+    <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
 function renderAT() {
@@ -1330,7 +1512,7 @@ function renderAT() {
     ? `Am meisten sparst du in <b>${top[0]}</b>: ${isCap(top[1]) ? 'mindestens ' : ''}<strong>${eur(top[1].save)}</strong> bei ${f0.format(S.liters)} l, Anfahrt eingerechnet.`
     : `Ein Abstecher über die Grenze lohnt sich bei ${f0.format(S.liters)} l gerade nicht.`;
   el.innerHTML = `<p class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 8px">Ländervergleich · ${FUEL[S.fuel]}</p>` +
-    L.map(([c, r]) => `<button type="button" class="cr" data-id="${esc(r.id)}">${logo(title(r))}<div class="who"><span class="cn">${c}</span><b>${esc(title(r))}</b><span>${distTxt(r)}</span></div>
+    L.map(([c, r]) => `<button type="button" class="cr" data-id="${esc(r.id)}">${logo(title(r))}<div class="who"><span class="cn">${c}</span><b>${esc(title(r))}</b><span>${distTxt(r)} ${ohSpan(r)}</span></div>
       <div class="rt"><div class="pr">${priceTag(r)}</div>${r.isRef ? '<span class="sv ref">nächste</span>' : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`}</div></button>`).join('') +
     `<p class="msg">${sum}</p>`;
 }
@@ -1355,7 +1537,7 @@ function renderLevel() {
   else {
     const inR = st.rows.filter(r => r.one <= R - 5);
     const cheapR = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null;
-    const warn = R < 80 ? `<p class="xnote" style="margin-top:12px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(title(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>` : '';
+    const warn = R < (S.warnKm || 80) ? `<p class="xnote" style="margin-top:12px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(title(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>` : '';
     body = `<div class="rng2"><div><span>Reichweite</span><div class="big2">≈ ${f0.format(R)} km</div></div><div style="text-align:right"><span>Bis voll</span><div class="big2">${f0.format(Math.max(0, S.tank * (1 - v)))} l</div></div></div>${warn}
       <p class="note" style="margin:10px 2px 0">Geschätzt aus Tankstand, ${f1.format(S.cons)} l/100 km und ${f0.format(S.tank)} l Tankgröße. Sinkt beim Fahren mit, solange die App offen ist.</p>`;
   }
@@ -1412,7 +1594,7 @@ function renderBest() {
 let driveOn = false, wake = null;
 const bearing = (a, b, c, d) => { const r = x => x * Math.PI / 180, y = Math.sin(r(d - b)) * Math.cos(r(c)), x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; };
 const headingNow = () => (me && me.hd != null && !isNaN(me.hd) && (me.spd == null || me.spd > 1.5) ? me.hd : me && me.hd2 != null && Date.now() - (me.hd2t || 0) < 120e3 ? me.hd2 : null);
-async function keepAwake() { try { if (driveOn && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch {} }
+async function keepAwake() { try { if (driveOn && S.wake !== false && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch {} }
 function openDrive() {
   driveOn = true; $('drive').hidden = false; document.body.classList.add('lock');
   if (!S.pos || !S.pos.gps) locate(); else { stopWatch(); startWatch(true); }
@@ -1427,15 +1609,15 @@ function renderDrive() {
   if (!driveOn) return;
   const hd = headingNow(), R = rangeKm();
   let rows = st.rows.filter(r => r.p);
-  if (hd != null && S.pos) rows = rows.filter(r => { const b = bearing(S.pos.lat, S.pos.lng, r.lat, r.lng), df = Math.abs(((b - hd + 540) % 360) - 180); return df <= 70 || r.dist < .4; });
+  if (hd != null && S.pos && S.driveDir !== false) rows = rows.filter(r => { const b = bearing(S.pos.lat, S.pos.lng, r.lat, r.lng), df = Math.abs(((b - hd + 540) % 360) - 180); return df <= 70 || r.dist < .4; });
   const top = [...rows].sort((a, b) => b.save - a.save || a.p - b.p).slice(0, 3);
-  const sub = [hd != null ? 'Tankstellen in Fahrtrichtung' : 'Alle Richtungen – beim Fahren nur Tankstellen vor dir', R != null ? `Reichweite ≈ ${f0.format(R)} km` : ''].filter(Boolean).join(' · ');
+  const sub = [S.driveDir === false ? 'Alle Richtungen' : hd != null ? 'Tankstellen in Fahrtrichtung' : 'Alle Richtungen – beim Fahren nur Tankstellen vor dir', R != null ? `Reichweite ≈ ${f0.format(R)} km` : ''].filter(Boolean).join(' · ');
   $('drive').innerHTML = `<div class="dtop"><b>Fahrmodus · ${FUEL[S.fuel]}</b><button type="button" class="dx" id="driveX" aria-label="Fahrmodus beenden">✕</button></div>
     <p class="dsub">${sub}</p>
-    ${st.loading && !top.length ? '<p class="dempty">Suche Tankstellen …</p>' : top.length ? top.map((r, i) => `<a class="dcard ${i === 0 ? 'best' : ''}" href="https://maps.apple.com/?daddr=${r.lat},${r.lng}&dirflg=d" target="_blank" rel="noopener">
-      ${logo(title(r), 'lg')}<div class="who"><b>${esc(title(r))}</b><span>${distTxt(r)}${r.at ? ' · Österreich' : r.cz ? ' · Tschechien' : ''}</span></div>
+    ${st.loading && !top.length ? '<p class="dempty">Suche Tankstellen …</p>' : top.length ? top.map((r, i) => `<a class="dcard ${i === 0 ? 'best' : ''}" href="${navUrl(r)}" target="_blank" rel="noopener">
+      ${logo(title(r), 'lg')}<div class="who"><b>${esc(title(r))}</b><span>${distTxt(r)}${r.at ? ' · Österreich' : r.cz ? ' · Tschechien' : ''}</span>${(o => (o ? `<span class="dh2 ${o.s}">${o.txt}</span>` : ''))(openInfo(r))}</div>
       <div><div class="pr">${priceTag(r)}</div><span class="go">${r.isRef ? 'nächste' : r.save > .005 ? `spart ${eur(r.save)}` : 'Navigation'} ›</span></div></a>`).join('') : `<p class="dempty">Keine Tankstelle ${hd != null ? 'in Fahrtrichtung ' : ''}im Umkreis von ${S.rad} km.</p>`}
-    <p class="dnote">Tippe eine Tankstelle an, um die Navigation in Apple Karten zu starten. Der Bildschirm bleibt an, solange der Fahrmodus offen ist. Bitte nur bedienen, wenn das Auto steht.</p>`;
+    <p class="dnote">Tippe eine Tankstelle an, um die Navigation in ${NAVS[S.nav] || 'Apple Karten'} zu starten. ${S.wake !== false ? 'Der Bildschirm bleibt an, solange der Fahrmodus offen ist. ' : ''} Bitte nur bedienen, wenn das Auto steht.</p>`;
   $('driveX').addEventListener('click', closeDrive);
 }
 
@@ -1496,8 +1678,8 @@ async function planRoute(dest) {
           L = (r.stations || []).map(x => ({...x, e5: num(x.e5), e10: num(x.e10), diesel: num(x.diesel)}));
         } catch (e) { if (e.offline || /api.?key/i.test(e.message) || i === 0) throw e; }
       } else L = demoStations(sp).filter(x => x.dist <= rad).map(x => ({...x, id: x.id + '-' + i}));
-      if (nearAT(sp)) L = L.concat(await ecFetch(sp.lat, sp.lng));
-      if (nearCZ(sp)) L = L.concat(await czNearby(rad, sp).catch(() => []));
+      if (S.at !== false && nearAT(sp)) L = L.concat(await ecFetch(sp.lat, sp.lng));
+      if (S.cz !== false && nearCZ(sp)) L = L.concat(await czNearby(rad, sp).catch(() => []));
       for (const x of L) if (!found.has(x.id)) found.set(x.id, x);
       if (id !== routeReqId) return;
     }
@@ -1524,20 +1706,21 @@ async function planRoute(dest) {
     const reachTxt = R == null ? '<p class="note">Tipp: Trag oben auf der Startseite deinen Tankstand ein, dann zeigt die App auch, bis wohin dein Tank reicht.</p>'
       : R < total ? `<p class="xnote" style="margin-top:12px">Mit deinem Tankstand (≈ ${f0.format(R)} km) musst du unterwegs tanken – spätestens bei <b>km ${f0.format(Math.max(0, R - 15))}</b>.</p>`
       : `<p class="xnote good" style="margin-top:12px">Dein Tankstand reicht bis ans Ziel (≈ ${f0.format(R)} km Reichweite). Tanken lohnt sich, wo es am günstigsten ist.</p>`;
-    o2.innerHTML = `<div class="rsum"><b>${esc(dest.label)}</b>${km(total)} · ${dur(RT.duration * 1000)} · ${cand.length} Tankstellen an der Strecke, Ø ${f3.format(avg)} € (${FUEL[f]})</div>${reachTxt}
+    const tl = total * lpk;
+    o2.innerHTML = `<div class="rsum"><b>${esc(dest.label)}</b>${km(total)} · ${dur(RT.duration * 1000)} · ${cand.length} Tankstellen an der Strecke, Ø ${f3.format(avg)} € (${FUEL[f]})<br>Sprit für die Fahrt: ≈ ${f1.format(tl)} l ≈ <b style="display:inline;font-size:inherit">${eur(tl * avg)}</b> (hin und zurück ${eur(2 * tl * avg)})</div>${reachTxt}
       ${best.map((c, i) => `<div class="rti ${i === 0 ? 'top1' : ''}"><div class="tp">${logo(title(c))}<div class="who"><b>${esc(title(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b>
         <span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}${R != null && !reach(c) ? ' · <span style="color:var(--bad)">nicht mehr in Reichweite</span>' : bestReach && c === bestReach ? ' · <span style="color:var(--good)">günstigste in Reichweite</span>' : ''}</span>
-        <span>${esc(addr(c))}</span></div>
+        <span>${esc(addr(c))} ${ohSpan(c)}</span></div>
         <div class="rt"><div class="pr">${priceTag({...c, cap: c.cap})}</div>${c.save > .005 ? `<span class="sv good">spart ${eur(c.save)}</span>` : `<span class="sv bad">${eur(c.save).replace('-', '−')}</span>`}</div></div>
-        <div class="acts"><a class="btn pri" href="${gm(c)}" target="_blank" rel="noopener">Route mit Stopp</a><a class="btn" href="https://maps.apple.com/?daddr=${c.lat},${c.lng}&dirflg=d" target="_blank" rel="noopener">Apple Karten</a></div></div>`).join('')}
-      <p class="note">„Spart“ = gegenüber dem Durchschnitt an der Strecke bei ${f0.format(S.liters)} l, Umweg eingerechnet. „Route mit Stopp“ öffnet Google Maps mit der Tankstelle als Zwischenziel, Apple Karten navigiert direkt zur Tankstelle.</p>`;
+        <div class="acts"><a class="btn pri" href="${gm(c)}" target="_blank" rel="noopener">Route mit Stopp</a><a class="btn" href="${navUrl(c)}" target="_blank" rel="noopener">${NAVS[S.nav] || 'Apple Karten'}</a></div></div>`).join('')}
+      <p class="note">„Spart“ = gegenüber dem Durchschnitt an der Strecke bei ${f0.format(S.liters)} l, Umweg eingerechnet. „Route mit Stopp“ öffnet Google Maps mit der Tankstelle als Zwischenziel, ${NAVS[S.nav] || 'Apple Karten'} navigiert direkt zur Tankstelle.</p>`;
   } catch (e) {
     fail(e.offline ? 'Keine Internetverbindung.' : e.name === 'AbortError' ? 'Der Routen-Dienst antwortet gerade nicht. Bitte gleich noch mal versuchen.' : e.message || 'Route konnte nicht berechnet werden.');
   }
 }
 
 function render() {
-  renderLoc(); renderControls(); renderTip();
+  renderLoc(); renderControls(); try { renderTip(); } catch (e) { console.warn(e); }
   const B = [];
   if (st.err) B.push(`<div class="banner g err"><p>${esc(st.err)}</p></div>`);
   if (st.demo && !st.loading) B.push(`<div class="banner g"><div><b>Beispielpreise</b><p>Für echte Live-Preise trage deinen kostenlosen Tankerkönig-API-Key ein.</p></div><button type="button" class="pillbtn" data-act="settings">Key eintragen</button></div>`);
@@ -1559,7 +1742,7 @@ function render() {
       : `Die nächste Tankstelle ist hier die beste Wahl. Weiter fahren lohnt sich bei ${f0.format(S.liters)} l nicht.`;
     hero.dataset.id = b.id;
     hero.innerHTML = `<p class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</p>
-      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span></div><div class="big">${priceTag(b)}</div></div>
+      <div class="top">${logo(title(b), 'lg')}<div class="who"><b>${esc(title(b))}</b><span>${esc(b.street || b.name)} · ${distTxt(b)}</span><span class="oh2">${ohSpan(b).replace('· ', '')}</span></div><div class="big">${priceTag(b)}</div></div>
       <p class="msg">${msg}</p>
       <div class="stats">
         <div class="stat"><span>Günstigster</span><b>${price(st.cheap)}</b></div>
@@ -1567,19 +1750,17 @@ function render() {
         <div class="stat"><span>Spanne</span><b>${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</b></div>
       </div>`;
   }
-  renderAT();
-  renderLevel();
-  renderFavs();
-  renderBest();
-  renderDrive();
-  renderFlow();
-  if (!st.loading) setTimeout(loadRoutes, 0);
+  for (const f of [renderAT, renderLevel, renderFavs, renderBest, renderDrive, renderFlow]) { try { f(); } catch (e) { console.warn(e); } }
+  $('tip').hidden = S.cards.tip === false; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = S.cards.flow === false;
+  if (S.cards.cmp === false) $('atc').hidden = true;
+  if (S.cards.best === false) $('bestT').hidden = true;
+  if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); }
   if (S.tab === 'map') renderMap();
   if (S.tab === 'book') renderBook();
   if (S.tab === 'favs') renderFavPage();
 
   $('count').textContent = S.pos ? `${rows.length} ${rows.length === 1 ? 'Tankstelle' : 'Tankstellen'}` : 'Tankstellen';
-  $('upd').textContent = st.at ? `im Umkreis von ${S.rad} km · Stand ${time(st.at)}` : '';
+  $('upd').innerHTML = (st.at ? `im Umkreis von ${S.rad} km · Stand ${time(st.at)}` : '') + (navigator.onLine === false ? '<span class="offl">OFFLINE</span>' : '');
 
   const list = $('list');
   if (st.loading && !rows.length) list.innerHTML = '<li class="skel g"></li>'.repeat(4);
@@ -1589,7 +1770,7 @@ function render() {
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') + (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
-      <div class="meta"><span>${distTxt(r)}</span>${r.isOpen ? '' : '<span class="closed">· geschlossen</span>'}${r.at ? '<span class="tag">Österreich</span>' : ''}${r.cz ? '<span class="tag">Tschechien</span>' : ''}${tags}</div></div>
+      <div class="meta"><span>${distTxt(r)}</span>${ohSpan(r)}${r.at ? '<span class="tag">Österreich</span>' : ''}${r.cz ? '<span class="tag">Tschechien</span>' : ''}${tags}</div></div>
       <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
   $('more').hidden = rows.length <= st.shown;
@@ -1609,7 +1790,8 @@ function openSheet(html, label) {
 function closeSheet() {
   sheet.classList.remove('on'); $('scrim').classList.remove('on'); document.body.classList.remove('lock');
   sheet.style.transform = '';
-  if (sheet.dataset.mode === 'settings') loadStations(S.key !== sheet.dataset.key);
+  if (sheet.dataset.mode === 'settings') loadStations(S.key !== sheet.dataset.key || sheet.dataset.reload === '1');
+  if (sheet.dataset.mode === 'welcome' && !S.onb) { S.onb = 1; save(); if (!S.pos) locate(); }
   sheet.dataset.mode = '';
   lastFocus?.focus?.({preventScroll: true});
 }
@@ -1640,8 +1822,8 @@ function showDetail(id) {
   const way = S.round ? 'hin & zurück' : 'einfache Strecke';
   if (ref) {
     if (r.isRef) verdict = `<div class="verdict ref"><b>Nächste Tankstelle</b>Mit ihr werden alle anderen verglichen.</div>`;
-    else if (r.save > .005) verdict = `<div class="verdict good"><b>Lohnt sich: ${eur(r.save)} gespart</b>gegenüber ${esc(title(ref))} (${km(ref.dist)}), inklusive Sprit für den Umweg.</div>`;
-    else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${km(ref.dist)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
+    else if (r.save > .005) verdict = `<div class="verdict good"><b>Lohnt sich: ${eur(r.save)} gespart</b>gegenüber ${esc(title(ref))} (${distTxt(ref)}), inklusive Sprit für den Umweg.</div>`;
+    else verdict = `<div class="verdict bad"><b>Lohnt sich nicht: ${eur(-r.save)} teurer</b>als bei ${esc(title(ref))} (${distTxt(ref)}), wenn du den Sprit für die Anfahrt mitrechnest.</div>`;
     if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
       const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
       hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
@@ -1660,8 +1842,8 @@ function showDetail(id) {
   const html = `
     <div class="dh">${logo(title(r), 'lg')}<div><h2>${esc(title(r))}</h2><p>${esc(r.name)}</p></div></div>
     <p class="addr">${esc(addr(r))}</p>
-    <div class="pills"><span class="pill ${r.isOpen ? 'ok' : 'no'}">${r.cz && !r.ohKnown ? 'Öffnungszeiten unbekannt' : r.isOpen ? 'Geöffnet' : 'Geschlossen'}</span><span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
-    <div class="hours" id="dHours"></div>
+    <div class="pills">${(o => `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`)(openInfo(r))}<span class="pill">${km(r.dist)} Luftlinie</span><span class="pill">${r.road != null ? `${km(r.road)} Strecke · ${Math.max(1, Math.round(r.min))} Min` : `≈ ${km(r.dist * S.factor)} Strecke`}</span></div>
+    <div class="hours wk" id="dHours">${weekHTML(hrsOf(r))}</div>
     ${r.at ? `<p class="hint">Österreich: Preise aus der amtlichen Spritpreisdatenbank (E-Control)${st.demo ? ' – echte Preise, auch ohne API-Key' : ''}. Dort gibt es nur Super 95, der Preis gilt hier für E5 und E10.</p>` : ''}
     <div class="prices">${['e5', 'e10', 'diesel'].map(f => `<div class="pc ${f === S.fuel ? 'on' : ''}"><span>${FUEL[f]}</span><b>${r[f] ? (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]) : '–'}</b></div>`).join('')}</div>
     ${r.cz ? czInfo(r) : ''}
@@ -1675,8 +1857,7 @@ function showDetail(id) {
       <button type="button" class="btn favbtn ${fav ? 'on' : ''}" id="favBtn">${fav ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'}</button>
       <button type="button" class="btn" id="logBtn">Hier getankt</button>
       <button type="button" class="btn" id="shareBtn">Teilen</button>
-      <a class="btn pri" href="https://maps.apple.com/?daddr=${r.lat},${r.lng}&dirflg=d" target="_blank" rel="noopener">Apple Karten</a>
-      <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>
+      ${navBtns(r, 'favbtn')}
     </div>`;
   openSheet(html, title(r));
   fillFlow($('dFlow'), pts, 7, {noon: regime() === 'r12', end: st.demo ? 0 : HIST.seen[r.id]});
@@ -1691,11 +1872,27 @@ function showDetail(id) {
     if (st.favPrices[r.id]) st.favPrices[r.id] = {...st.favPrices[r.id], ...czStation(CZ.list.find(y => y.id === r.id))};
     compute(); render(); toast('Preis gespeichert'); showDetail(r.id);
   });
-  loadHours(r).then(h => { if (h && sheet.dataset.id === String(r.id) && $('dHours')) $('dHours').innerHTML = h; });
+  if (!hrsOf(r) && S.key && !st.demo && !r.at && !r.cz && !String(r.id).startsWith('demo-') && !hrsFresh(r.id)) fetchHoursDE(r.id).then(h => {
+    if (!h || sheet.dataset.id !== String(r.id) || !$('dHours')) return;
+    $('dHours').innerHTML = weekHTML(h);
+    const o = openInfo(r); if (o) { $('dOpen').className = 'pill ' + o.s; $('dOpen').textContent = o.txt.charAt(0).toUpperCase() + o.txt.slice(1); }
+    render();
+  });
 }
 
+const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
+const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
+const CARDS = [['tip', 'Tank-Tipp'], ['cmp', 'Ländervergleich'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Deine beste Tankzeit']];
+let installEv = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installHTML = () => standalone() ? '<p class="note" style="margin-top:0">Tankradar ist auf diesem Gerät als App installiert. 👍</p>'
+  : installEv ? '<div class="setbtns"><button type="button" class="btn pri wide" id="instBtn">Als App installieren</button></div>'
+  : isIOS ? '<p class="note" style="margin-top:0">In Safari unten auf <b>Teilen</b> tippen und <b>Zum Home-Bildschirm</b> wählen. Dann startet Tankradar wie eine eigene App im Vollbild.</p>'
+  : '<p class="note" style="margin-top:0">Im Browser-Menü <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen.</p>';
 function showSettings() {
-  sheet.dataset.mode = 'settings'; sheet.dataset.key = S.key;
+  sheet.dataset.mode = 'settings'; sheet.dataset.key = S.key; sheet.dataset.reload = '';
   const html = `
     <h2>Einstellungen</h2>
     <h3>Dein Auto</h3>
@@ -1712,13 +1909,36 @@ function showSettings() {
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
         <small>Gilt, wenn keine echte Strecke verfügbar ist. Echte Wege sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
-    <h3>Tank-Tipp</h3>
-    <div class="seg sm" id="ruleSeg" style="--n:3;--i:0">
-      <i class="th" aria-hidden="true"></i>
-      <button type="button" data-v="auto">Automatisch</button>
-      <button type="button" data-v="r12">12-Uhr-Regel</button>
-      <button type="button" data-v="free">Ohne Regel</button>
+    <h3>Navigation</h3>
+    ${segH('navSeg', [['apple', 'Apple Karten'], ['google', 'Google Maps'], ['waze', 'Waze']], S.nav)}
+    <p class="note">Diese App öffnet sich beim Tippen auf „Route“, im Fahrmodus und beim Teilen.</p>
+    <h3>Darstellung</h3>
+    <p class="sub-lbl" style="margin-top:4px">Design</p>
+    ${segH('themeSeg', [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']], S.theme)}
+    <p class="sub-lbl">Preise anzeigen als</p>
+    ${segH('supSeg', [['1', '1,79⁹'], ['0', '1,799']], S.sup === false ? '0' : '1')}
+    <p class="sub-lbl">Beim Öffnen zeigen</p>
+    ${segH('startSeg', [['last', 'Zuletzt'], ['start', 'Preise'], ['map', 'Karte'], ['favs', 'Favoriten']], S.startTab || 'last')}
+    <div class="set" style="margin-top:12px">
+      ${tgl('logos', 'Marken-Logos', 'Werden über Google geladen', S.logos !== false)}
     </div>
+    <h3>Startseite</h3>
+    <div class="set">${CARDS.map(([k, l]) => tgl(k, l, '', S.cards[k] !== false, 'data-card')).join('')}</div>
+    <h3>Länder & Öffnungszeiten</h3>
+    <div class="set">
+      ${tgl('at', 'Österreich', 'Amtliche Preise (E-Control) in Grenznähe', S.at !== false)}
+      ${tgl('cz', 'Tschechien', 'Tankstellen mit amtlichem Höchstpreis', S.cz !== false)}
+      ${tgl('hrsAuto', 'Öffnungszeiten laden', 'Für die angezeigten Tankstellen in Deutschland, 3 Wochen gemerkt', S.hrsAuto !== false)}
+    </div>
+    <h3>Unterwegs</h3>
+    <div class="set">
+      <div class="rng"><div class="row"><label for="sWarn">Reichweiten-Warnung ab</label><output id="sWarnOut">${S.warnKm} km</output></div>
+        <input id="sWarn" type="range" min="20" max="200" step="10" value="${S.warnKm}" style="--p:${(S.warnKm - 20) / 180 * 100}%"></div>
+      ${tgl('driveDir', 'Fahrmodus: nur in Fahrtrichtung', 'Tankstellen hinter dir ausblenden', S.driveDir !== false)}
+      ${tgl('wake', 'Fahrmodus: Bildschirm anlassen', '', S.wake !== false)}
+    </div>
+    <h3>Tank-Tipp</h3>
+    ${segH('ruleSeg', [['auto', 'Automatisch'], ['r12', '12-Uhr-Regel'], ['free', 'Ohne Regel']], S.rule)}
     <p class="note">Automatisch: bis 31.12.2026 gilt die 12-Uhr-Regel, danach nicht mehr (Beschluss des Bundestags vom 11.12.2026). Falls sich daran etwas ändert, kannst du es hier umstellen. Sobald genug eigene Preise gespeichert sind, nutzt der Tipp deine echten Daten.</p>
     <h3>Zielpreis</h3>
     <div class="set">${['e5', 'e10', 'diesel'].map(f => `<div><label for="tg_${f}">${FUEL[f]}</label><span class="num"><input id="tg_${f}" type="number" inputmode="decimal" step="0.01" min="1" max="3" placeholder="–" value="${S.target[f] ?? ''}"><span>€/l</span></span></div>`).join('')}</div>
@@ -1727,19 +1947,48 @@ function showSettings() {
     <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
     <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" value="${esc(S.key)}">
     <div class="keyrow"><button type="button" class="btn" id="keyTest">Key prüfen</button><span class="note" id="keyRes" style="margin:0"></span></div>
-    <p class="note">Kostenlos: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise.</p>
-    <h3>Gespeicherte Daten</h3>
-    <p class="note" style="margin-top:0">${Object.keys(HIST.st).length} Tankstellen und ${HIST.area.length} Messungen im Verlauf, ${Object.keys(S.favs).length} Favoriten, ${LOG.length} Einträge im Tankbuch. Alles bleibt nur auf diesem iPhone.</p>
+    <p class="note">Kostenlos: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise. Der Key bleibt nur auf deinem Gerät.</p>
+    <h3>Deine Daten</h3>
+    <p class="note" style="margin-top:0">${Object.keys(HIST.st).length} Tankstellen und ${HIST.area.length} Messungen im Verlauf, ${Object.keys(S.favs).length} Favoriten, ${LOG.length} Einträge im Tankbuch. Alles bleibt nur auf diesem Gerät – sichere es ab und zu, vor allem vor einem Handywechsel.</p>
+    <div class="setbtns">
+      <button type="button" class="btn" id="bkSave">Backup sichern</button>
+      <button type="button" class="btn" id="bkLoad">Backup laden</button>
+      <button type="button" class="btn" id="histDel">Verlauf löschen</button>
+      <button type="button" class="btn danger" id="allDel">Alles löschen</button>
+    </div>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden>
     <h3>Als App installieren</h3>
-    <p class="note" style="margin-top:0">In Safari unten auf <b>Teilen</b> tippen und <b>Zum Home-Bildschirm</b> wählen. Dann startet Tankradar wie eine eigene App im Vollbild.</p>`;
+    ${installHTML()}
+    <h3>Über Tankradar</h3>
+    <div class="setbtns">
+      <button type="button" class="btn" id="shareApp">App teilen</button>
+      <button type="button" class="btn" id="privBtn">Datenschutz</button>
+      <button type="button" class="btn" id="srcBtn">Quellen & Lizenzen</button>
+      <button type="button" class="btn" id="welBtn">Einführung</button>
+      <a class="btn wide" href="https://github.com/pmgamer123/tankradar/issues" target="_blank" rel="noopener">Fehler melden / Idee vorschlagen</a>
+    </div>
+    <p class="ver">Tankradar · Version ${APP_VERSION}</p>`;
   openSheet(html, 'Einstellungen');
-  setSeg($('ruleSeg'), S.rule);
-  $('ruleSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.rule = b.dataset.v; save(); setSeg($('ruleSeg'), S.rule); render(); });
+  const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); setSeg($(id), b.dataset.v); save(); compute(); render(); });
+  seg('ruleSeg', v => { S.rule = v; });
+  seg('navSeg', v => { S.nav = v; });
+  seg('themeSeg', v => { S.theme = v; applyTheme(); });
+  seg('supSeg', v => { S.sup = v === '1'; });
+  seg('startSeg', v => { S.startTab = v; });
+  $('sheetBody').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
+    else if (t.dataset.card) S.cards = {...S.cards, [t.dataset.card]: t.checked};
+    else return;
+    save(); compute(); render();
+  });
+  $('sWarn').addEventListener('input', () => { S.warnKm = +$('sWarn').value; $('sWarnOut').textContent = S.warnKm + ' km'; $('sWarn').style.setProperty('--p', (S.warnKm - 20) / 180 * 100 + '%'); save(); render(); });
   const upd = () => {
     const c = parseFloat(String($('sCons').value).replace(',', '.')), l = parseFloat(String($('sLit').value).replace(',', '.'));
     if (c > 0 && c < 50) S.cons = c;
     if (l > 0 && l < 300 && l !== S.liters) { S.liters = l; S.autoL = false; }
-    const tk = parseFloat(String($('sTank').value).replace(',', '.')); if (tk >= 10 && tk <= 250) S.tank = tk;
+    const tk = parseFloat(String($('sTank').value).replace(',', '.'));
+    if (tk >= 10 && tk <= 250 && tk !== S.tank) { S.tank = tk; if (S.autoL && levelNow() != null) S.liters = Math.max(5, Math.round(S.tank * (1 - S.level.v))); }
     S.round = $('sRound').checked; S.route = $('sRoute').checked;
     S.factor = +$('sFactor').value;
     $('sFactor').style.setProperty('--p', (S.factor - 1) / .8 * 100 + '%');
@@ -1764,32 +2013,113 @@ function showSettings() {
       out.className = 'note ' + (j.ok ? 'okc' : 'errc');
     } catch { out.textContent = 'Keine Internetverbindung.'; out.className = 'note errc'; }
   });
+  const sure = (b, txt, fn) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.dataset.old = b.textContent; b.textContent = txt; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.old; } }, 4000); return; } fn(); };
+  $('bkSave').addEventListener('click', backup);
+  $('bkLoad').addEventListener('click', () => $('bkFile').click());
+  $('bkFile').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; });
+  $('histDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich löschen?', () => { HIST = {st: {}, seen: {}, area: []}; store('tankradar-hist', HIST); toast('Preisverlauf gelöscht'); render(); showSettings(); }));
+  $('allDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich alles?', () => { for (const k of ['tankradar', 'tankradar-hist', 'tankradar-log', 'tankradar-last', 'tankradar-hours']) localStorage.removeItem(k); location.reload(); }));
+  $('instBtn')?.addEventListener('click', async () => { try { installEv.prompt(); await installEv.userChoice; } catch {} installEv = null; showSettings(); });
+  $('shareApp').addEventListener('click', shareApp);
+  $('privBtn').addEventListener('click', showPrivacy);
+  $('srcBtn').addEventListener('click', showSources);
+  $('welBtn').addEventListener('click', showWelcome);
 }
 
+/* ---------- Backup ---------- */
+function backup() {
+  const data = {app: 'tankradar', v: 1, at: new Date().toISOString(), settings: S, hist: HIST, log: LOG, hours: HRS};
+  const name = `tankradar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+  try {
+    const file = new File([blob], name, {type: 'application/json'});
+    if (navigator.canShare?.({files: [file]})) { navigator.share({files: [file], title: 'Tankradar-Backup'}).catch(() => {}); return; }
+  } catch {}
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('Backup gespeichert');
+}
+async function restore(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (d?.app !== 'tankradar' || typeof d.settings !== 'object') throw 0;
+    if (!confirm(`Backup vom ${new Date(d.at).toLocaleDateString('de-DE')} laden? Deine aktuellen Daten auf diesem Gerät werden ersetzt.`)) return;
+    store('tankradar', {...d.settings, onb: 1});
+    store('tankradar-hist', d.hist || {st: {}, seen: {}, area: []});
+    store('tankradar-log', Array.isArray(d.log) ? d.log : []);
+    store('tankradar-hours', d.hours || {});
+    localStorage.removeItem('tankradar-last');
+    location.reload();
+  } catch { toast('Diese Datei ist kein Tankradar-Backup'); }
+}
+async function shareApp() {
+  const url = location.origin + location.pathname;
+  try {
+    if (navigator.share) await navigator.share({title: 'Tankradar', text: 'Günstig tanken in der Nähe – mit Umweg-Rechner:', url});
+    else { await navigator.clipboard.writeText(url); toast('Link kopiert'); }
+  } catch {}
+}
+
+/* ---------- Willkommen, Datenschutz, Quellen ---------- */
+function showWelcome() {
+  sheet.dataset.mode = 'welcome';
+  openSheet(`<h2>Willkommen bei Tankradar</h2>
+    <p class="note" style="font-size:15px;margin:8px 2px 0">Zeigt dir die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich ein Umweg wirklich lohnt.</p>
+    <ul class="ob">
+      <li><span class="e">⛽️</span><div><b>Live-Preise bis 30 km</b><span>Deutschland, dazu Österreich und Tschechien in Grenznähe</span></div></li>
+      <li><span class="e">🧮</span><div><b>Lohnt sich der Umweg?</b><span>Mit deinem Verbrauch und der echten Fahrstrecke</span></div></li>
+      <li><span class="e">🛣️</span><div><b>Tanken auf der Strecke</b><span>Die günstigsten Tankstellen an deiner Route</span></div></li>
+      <li><span class="e">🔒</span><div><b>Ohne Konto, ohne Werbung</b><span>Deine Daten bleiben auf deinem Gerät</span></div></li>
+    </ul>
+    <div class="step"><b>1. Standort</b><p>Damit Tankradar die Tankstellen um dich herum findet. Du kannst auch einfach oben nach einem Ort suchen.</p><button type="button" class="btn pri" id="obLoc">${S.pos?.gps ? '✓ Standort ist freigegeben' : 'Standort verwenden'}</button></div>
+    <div class="step"><b>2. Live-Preise (kostenlos)</b><p>Echte Preise kommen von Tankerkönig. Dafür brauchst du einen kostenlosen API-Key – Registrierung dauert eine Minute, der Key kommt per E-Mail. Bis dahin siehst du Beispielpreise.</p>
+      <div class="two"><a class="btn" href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">Key holen</a><button type="button" class="btn" id="obKey">${S.key ? '✓ Key eingetragen' : 'Key eintragen'}</button></div></div>
+    ${standalone() ? '' : `<div class="step"><b>3. Als App installieren</b><p>${isIOS ? 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.' : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar im Vollbild wie eine eigene App.</p></div>`}
+    <button type="button" class="btn pri wbtn2" id="obGo">Los geht's</button>
+    <p class="note" style="text-align:center">Mit der Nutzung stimmst du zu, dass dein Gerät die Preis- und Kartendienste direkt abfragt. <a href="#" id="obPriv">Datenschutz</a></p>`, 'Willkommen');
+  $('obLoc').addEventListener('click', () => { locate(); $('obLoc').textContent = 'Standort wird gesucht …'; });
+  $('obKey').addEventListener('click', () => { S.onb = 1; save(); showSettings(); setTimeout(() => $('sKey')?.focus(), 350); });
+  $('obGo').addEventListener('click', () => { S.onb = 1; save(); closeSheet(); if (!S.pos) locate(); });
+  $('obPriv').addEventListener('click', e => { e.preventDefault(); showPrivacy(); });
+}
+function showPrivacy() {
+  sheet.dataset.mode = 'info';
+  openSheet(`<h2>Datenschutz</h2><div class="prose">
+    <p><b>Kurz gesagt:</b> Tankradar hat kein Konto, keine Werbung und kein Tracking. Es gibt keinen eigenen Server, der Daten über dich sammelt.</p>
+    <p><b>Was auf deinem Gerät gespeichert wird:</b> deine Einstellungen (auch der API-Key), Favoriten, gemerkte Orte, der Preisverlauf, Öffnungszeiten und das Tankbuch. Das liegt im Speicher deines Browsers und verlässt dein Gerät nur, wenn du selbst ein Backup teilst.</p>
+    <p><b>Dein Standort</b> wird nur verwendet, wenn du ihn freigibst, und nur, solange die App offen ist. Gespeichert wird nur der zuletzt genutzte Ort, auf deinem Gerät.</p>
+    <p><b>Welche Dienste dein Gerät direkt abfragt</b> (dabei sehen die Anbieter, wie bei jeder Website, deine IP-Adresse und die abgefragten Koordinaten oder Suchbegriffe):</p>
+    <ul>
+      <li>Tankerkönig – Preise und Öffnungszeiten in Deutschland, mit deinem eigenen API-Key</li>
+      <li>E-Control – Preise in Österreich (nur in Grenznähe, abschaltbar)</li>
+      <li>OpenStreetMap Nominatim – Ortssuche und Ortsname zu deinem Standort</li>
+      <li>OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit (abschaltbar)</li>
+      <li>OpenStreetMap-Kartenkacheln – nur im Bereich Karte</li>
+      <li>Google – Marken-Logos (abschaltbar unter Darstellung)</li>
+      <li>GitHub Pages – stellt die App bereit; tschechische Höchstpreise und Tankstellen kommen als Datei von dort</li>
+    </ul>
+    <p><b>Alles löschen:</b> Einstellungen › Deine Daten › Alles löschen, oder die Website-Daten in den Einstellungen deines Browsers entfernen.</p>
+    <p class="note">Alle Preise und Öffnungszeiten ohne Gewähr.</p></div>
+    <button type="button" class="btn wbtn2" id="infoBack">Zurück</button>`, 'Datenschutz');
+  $('infoBack').addEventListener('click', () => (S.onb ? showSettings() : showWelcome()));
+}
+function showSources() {
+  sheet.dataset.mode = 'info';
+  openSheet(`<h2>Quellen & Lizenzen</h2><div class="prose"><ul>
+    <li>Preise Deutschland: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a>, Lizenz CC BY 4.0, Quelle Markttransparenzstelle für Kraftstoffe (MTS-K)</li>
+    <li>Preise Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a> Spritpreisrechner</li>
+    <li>Tschechien: Höchstpreise vom <a href="https://mf.gov.cz" target="_blank" rel="noopener">Finanzministerium ČR</a>, Wechselkurs der Europäischen Zentralbank, Tankstellen aus OpenStreetMap</li>
+    <li>Karten, Orte und Routen: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Routing mit OSRM</li>
+    <li>Karte: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Lizenz)</li>
+    <li>Marken-Logos: Website-Symbole der Anbieter über Google; die Marken gehören ihren Inhabern</li>
+  </ul><p>Tankradar ist ein privates, nicht kommerzielles Projekt und steht in keiner Verbindung zu den genannten Anbietern oder Tankstellenmarken. Alle Angaben ohne Gewähr.</p></div>
+    <button type="button" class="btn wbtn2" id="infoBack">Zurück</button>`, 'Quellen');
+  $('infoBack').addEventListener('click', showSettings);
+}
 
 /* ---------- Öffnungszeiten & Teilen ---------- */
-const HOURS = {};
-async function loadHours(r) {
-  if (r.cz) return '';
-  if (r.at) {
-    const h = r.hours || st.favPrices[r.id]?.hours || [];
-    if (!h.length) return '';
-    const same = h.every(x => x.from === h[0].from && x.to === h[0].to);
-    return same ? `<div><span>Täglich</span><span>${esc(h[0].from)}–${esc(h[0].to)} Uhr</span></div>` : h.map(x => `<div><span>${esc(x.label)}</span><span>${esc(x.from)}–${esc(x.to)} Uhr</span></div>`).join('');
-  }
-  if (st.demo || !S.key || String(r.id).startsWith('demo-')) return '';
-  if (HOURS[r.id] != null) return HOURS[r.id];
-  try {
-    const s = (await api('detail.php', {id: r.id})).station || {};
-    const hm = x => String(x || '').slice(0, 5);
-    let h = s.wholeDay ? '<div><span>Öffnungszeiten</span><span>24 Stunden geöffnet</span></div>'
-      : (s.openingTimes || []).map(o => `<div><span>${esc(o.text)}</span><span>${esc(hm(o.start))}–${esc(hm(o.end))} Uhr</span></div>`).join('');
-    if (s.overrideOpeningTimes?.length) h += '<div><span>Hinweis</span><span>abweichende Zeiten möglich</span></div>';
-    return HOURS[r.id] = h;
-  } catch { return ''; }
-}
 async function share(r) {
-  const url = `https://maps.apple.com/?daddr=${r.lat},${r.lng}`;
+  const url = navUrl(r);
   const text = `${title(r)}, ${addr(r)}: ${FUEL[S.fuel]} ${f3.format(r.p)} € (Stand ${time(st.at || Date.now())} Uhr)`;
   try {
     if (navigator.share) await navigator.share({title: title(r), text, url});
@@ -1812,7 +2142,7 @@ function renderFavPage() {
     const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm">${esc(title(r))}<span class="star" aria-hidden="true">★</span></div><div class="ad">${esc(addr(r))}</div>
-      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>· ${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : r.isOpen === false ? '<span class="closed">· geschlossen</span>' : ''}${inR || r.missing ? '' : '<span class="tr far">· außerhalb Umkreis</span>'}${r.missing ? '' : trend(r)}</div></div>
+      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>· ${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : ohSpan(r)}${inR || r.missing ? '' : '<span class="tr far">· außerhalb Umkreis</span>'}${r.missing ? '' : trend(r)}</div></div>
       <div class="rt"><div class="pr">${r.missing ? '–' : price(r.p)}</div>${sv}</div></button></li>`;
   }).join('')}</ul>`;
 }
@@ -1845,8 +2175,8 @@ function setTab(v, scroll = true) {
 let map = null, mapLayer = null, mapKey = '';
 let leaflet = null;
 const loadLeaflet = () => leaflet || (leaflet = new Promise((res, rej) => {
-  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-  const sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = res; sc.onerror = () => { leaflet = null; rej(); }; document.head.appendChild(sc);
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(c);
+  const sc = document.createElement('script'); sc.src = 'vendor/leaflet/leaflet.js'; sc.onload = res; sc.onerror = () => { leaflet = null; rej(); }; document.head.appendChild(sc);
 }));
 async function renderMap() {
   try { await loadLeaflet(); } catch { $('map').innerHTML = '<p class="chempty" style="margin:16px">Die Karte konnte nicht geladen werden. Bist du online?</p>'; return; }
@@ -1871,7 +2201,7 @@ async function renderMap() {
   for (const r of [...st.rows].sort((a, b) => b.p - a.p)) {
     const cls = r.p === st.cheap ? 'cheap' : st.best && r.id === st.best.id ? 'best' : r.isOpen ? '' : 'shut';
     const html = `<div class="pin ${cls}">${logo(title(r), 'xs')}<span>${price(r.p)}</span></div>`;
-    L.marker([r.lat, r.lng], {icon: L.divIcon({className: 'pinw', html, iconSize: [0, 0]}), zIndexOffset: cls === 'cheap' || cls === 'best' ? 1000 : 0, title: `${title(r)} ${f3.format(r.p)} €`})
+    L.marker([r.lat, r.lng], {icon: L.divIcon({className: 'pinw', html, iconSize: [0, 0]}), zIndexOffset: cls === 'cheap' || cls === 'best' ? 1000 : 0, title: `${title(r)} ${f3.format(r.p)} €${(o => (o ? ' · ' + o.txt : ''))(openInfo(r))}`})
       .on('click', () => showDetail(r.id)).addTo(mapLayer);
   }
 }
@@ -2138,6 +2468,8 @@ document.addEventListener('visibilitychange', () => {
   if (S.pos?.gps || away > 30 * 60e3) locate(true);
   else if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true);
 });
+addEventListener('offline', () => { toast('Offline – du siehst die zuletzt geladenen Preise'); render(); });
+addEventListener('online', () => { render(); if (S.pos && (st.err || !st.at || Date.now() - st.at > 60e3)) { st.lastTry = 0; loadStations(true); } });
 setInterval(() => { if (document.visibilityState === 'visible' && S.key && st.at && Date.now() - st.at > 10 * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
 setInterval(() => { if (document.visibilityState === 'visible') { renderTip(); moved(); } }, 60 * 1000);
 
@@ -2172,11 +2504,15 @@ setTimeout(checkUpdate, 4000);
     st.stations = last.stations; st.at = new Date(last.at); compute();
   }
 }
-setTab(S.tab, false);
+{
+  const qt = new URLSearchParams(location.search).get('tab');
+  setTab(TABS.includes(qt) ? qt : S.startTab && S.startTab !== 'last' ? S.startTab : S.tab, false);
+}
 if (S.pos) { if (st.stations.length) render(); setTimeout(() => { if (st.locating && S.pos) loadStations(); }, 6000); }
 if (S.pos && !navigator.geolocation) loadStations();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
-locate();
+// Erster Start: erst kurz erklären, dann nach dem Standort fragen
+if (!S.onb) { render(); showWelcome(); } else locate();
 }
 </script>
 </body>
