@@ -1,15 +1,71 @@
 {
-  "name": "Tankradar",
+  "id": "./",
+  "name": "Tankradar – günstig tanken",
   "short_name": "Tankradar",
-  "description": "Günstig tanken in deiner Nähe – mit Umweg-Rechner.",
+  "description": "Findet die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich der Umweg lohnt – mit Österreich und Tschechien in Grenznähe.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#eef2f9",
   "theme_color": "#eef2f9",
   "lang": "de",
+  "dir": "ltr",
+  "categories": [
+    "travel",
+    "navigation",
+    "utilities"
+  ],
   "icons": [
-    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Karte",
+      "url": "./?tab=map",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Favoriten",
+      "url": "./?tab=favs",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tankbuch",
+      "url": "./?tab=book",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
