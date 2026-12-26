@@ -58,6 +58,10 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:#eef2f9}
 @media (prefers-color-scheme:dark){html:not(.light) body{background:#05070f}}html.dark body{background:#05070f}
 body.lock{overflow:hidden}
+.wrap,.tabs{transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s}
+body.sheeton .wrap{transform:scale(var(--bs,.955));border-radius:28px}
+body.sheeton .tabs{transform:translateX(-50%) translateY(14px) scale(.96);opacity:.6}
+body.sheetdrag .wrap,body.sheetdrag .tabs{transition:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 
@@ -195,8 +199,21 @@ html.dark .seg .th.lift,html.dark .tabs .th.lift{background:rgba(255,255,255,.14
 .skey b{display:block;font-size:17px}
 .skey span{display:block;font-size:14px;opacity:.9;margin-top:2px}
 .sback{font-size:16px;font-weight:600;color:var(--accent);padding:4px 0 10px;margin-top:-4px}
-.spg.in{animation:spIn .28s cubic-bezier(.3,1,.4,1)}
-@keyframes spIn{from{opacity:0;transform:translateX(24px)}}
+.spg.in{animation:spIn .42s cubic-bezier(.32,.72,0,1)}
+@keyframes spIn{from{transform:translateX(100%)}}
+@keyframes spBack{from{opacity:.4;transform:translateX(-30%)}}
+.spg.back{animation:spBack .42s cubic-bezier(.32,.72,0,1)}
+#sheetBody{overflow-x:clip}
+.sheet.tall{height:calc(88vh - env(safe-area-inset-top))}
+.shead{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:14px;padding:14px;border-radius:20px;background:var(--fill);color:var(--ink)}
+.shead img{width:58px;height:58px;border-radius:14px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.shead div{flex:1;min-width:0}
+.shead b{display:block;font-size:19px}
+.shead span{display:block;font-size:13px;color:var(--ink2);margin-top:1px}
+.shead span.on{color:var(--good);font-weight:600}.shead span.off{color:var(--bad);font-weight:600}
+.shead::after{content:"›";font-size:24px;color:var(--ink3)}
+.scap{margin:20px 14px -8px;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.ver{text-align:center;font-size:12px;color:var(--ink3);margin:22px 0 4px}
 .spg h2+.set,.spg h2+.seg,.spg h2+.note,.spg h2+.sub-lbl,.spg h2+label{margin-top:14px}
 
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:4px 0 0;--p:20%}
@@ -259,12 +276,12 @@ footer{margin:26px 4px 0;font-size:12px;color:var(--ink3);text-align:center}
 footer a{color:inherit}
 
 /* Sheet */
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s;z-index:29}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.32,.72,0,1);z-index:29}
 #scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:30;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:544px;margin:0 auto;max-height:calc(88vh - env(safe-area-inset-top));
   overflow:auto;overscroll-behavior:contain;border-radius:36px;padding:6px 20px 22px;background:var(--glass2);
-  transform:translateY(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,1,.3,1);visibility:hidden}
-.sheet.on{transform:none;visibility:visible}
+  transform:translateY(calc(100% + 40px));transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s;visibility:hidden}
+.sheet.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.32,.72,0,1)}
 .grab{position:sticky;top:-6px;display:flex;justify-content:space-between;align-items:center;padding:8px 20px 6px;margin:-6px -20px 0;z-index:2;background:linear-gradient(var(--glass2) 75%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:36px 36px 0 0}
 .grab i{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--ink3)}
 .x{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;margin-left:auto;margin-top:6px}
@@ -577,6 +594,17 @@ footer a{color:inherit}
 .chs{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
 .chs b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .chs:empty{display:none}
+.lthd{margin:10px 2px 0;font-size:15px;color:var(--ink2)}
+.lthd b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.lthd .up{color:var(--bad);font-weight:600}.lthd .dn{color:var(--good);font-weight:600}
+.ltinfo{margin:2px 2px 4px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ltc{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
+.ltc .gl{stroke:var(--ink3);stroke-width:.5;opacity:.5}
+.ltc .yl,.ltc .xl{font-size:10px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.ltc .xl{text-anchor:middle}
+.ltc .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ltc .cx{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
+.ltc .dt{fill:var(--accent);stroke:var(--glass2);stroke-width:2}
 .chempty{margin:12px 0 0;padding:16px;border-radius:18px;background:var(--fill);font-size:14px;color:var(--ink2)}
 .sim{font-size:12px;color:var(--ink3);margin:8px 2px 0}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -627,8 +655,8 @@ footer a{color:inherit}
 .pin.mini:not(.cheap):not(.best){background:#8e8e93}
 .mapq{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;height:40px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
 .mapq[hidden]{display:none}
-.mapcard{position:fixed;z-index:19;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));bottom:calc(84px + env(safe-area-inset-bottom));border-radius:24px;padding:14px;animation:mcIn .3s cubic-bezier(.3,1.3,.5,1)}
-@keyframes mcIn{from{opacity:0;transform:translate(-50%,16px)}}
+.mapcard{position:fixed;z-index:19;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));bottom:calc(84px + env(safe-area-inset-bottom));border-radius:24px;padding:14px;animation:mcIn .5s cubic-bezier(.32,.72,0,1)}
+@keyframes mcIn{from{opacity:0;transform:translate(-50%,40px) scale(.96)}}
 .mapcard[hidden]{display:none}
 .mapcard{padding:14px 16px 16px;border-radius:28px;touch-action:pan-y;box-shadow:0 10px 36px rgba(0,0,0,.22)}
 /* Karte im Vollbild */
@@ -715,6 +743,27 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 .favpage .empty{margin-top:12px;text-align:left}
 .favpage .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
 .tr.far{color:var(--ink2)}
+/* ---------- Kleine Animationen ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+@keyframes tabIn{from{opacity:0;transform:translateX(var(--dx,30px))}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes cardUp{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.tabin{animation:tabIn .45s cubic-bezier(.32,.72,0,1)}
+#list.enter>li{animation:fadeUp .42s cubic-bezier(.32,.72,0,1) both}
+#list.enter>li:nth-child(2){animation-delay:.03s}#list.enter>li:nth-child(3){animation-delay:.06s}#list.enter>li:nth-child(4){animation-delay:.09s}#list.enter>li:nth-child(5){animation-delay:.12s}#list.enter>li:nth-child(6){animation-delay:.15s}#list.enter>li:nth-child(7){animation-delay:.18s}#list.enter>li:nth-child(n+8){animation-delay:.21s}
+.sheet.on .spg:not([hidden]):not(.in):not(.back)>*{animation:fadeUp .4s cubic-bezier(.32,.72,0,1) both}
+.sheet.on .spg:not([hidden])>:nth-child(2){animation-delay:.03s}.sheet.on .spg:not([hidden])>:nth-child(3){animation-delay:.06s}.sheet.on .spg:not([hidden])>:nth-child(4){animation-delay:.09s}.sheet.on .spg:not([hidden])>:nth-child(n+5){animation-delay:.12s}
+.sheet.opening #setMain>*{animation:fadeUp .45s cubic-bezier(.32,.72,0,1) both}
+.sheet.opening #setMain>:nth-child(2){animation-delay:.03s}.sheet.opening #setMain>:nth-child(3){animation-delay:.06s}.sheet.opening #setMain>:nth-child(4){animation-delay:.09s}.sheet.opening #setMain>:nth-child(5){animation-delay:.12s}.sheet.opening #setMain>:nth-child(n+6){animation-delay:.15s}
+.sheet.on #sheetBody>.dvh,.sheet.on #sheetBody>.pills,.sheet.on #sheetBody>.dvp,.sheet.on #sheetBody>.dva,.sheet.on #sheetBody>.dvc{animation:fadeUp .4s cubic-bezier(.32,.72,0,1) both}
+.sheet.on #sheetBody>.dvp{animation-delay:.04s}.sheet.on #sheetBody>.dva{animation-delay:.08s}.sheet.on #sheetBody>.dvc{animation-delay:.12s}
+.pop{animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+.btn,.chip,.srow,.shead,.pillbtn,.linkrow,.mradb,.xpv,.st,.fav,.ib,.xgo,.xdet,.dgo{transition:transform .45s cubic-bezier(.32,.72,0,1),background-color .2s}
+.btn:active,.chip:active,.srow:active,.shead:active,.pillbtn:active,.linkrow:active,.mradb:active,.xpv:active,.st:active,.fav:active,.ib:active,.xgo:active,.xdet:active,.dgo:active{transition-duration:.1s}
+.btn:active,.chip:active,.shead:active,.pillbtn:active,.linkrow:active,.mradb:active,.xpv:active{transform:scale(.96)}
+.srow:active{transform:scale(.985)}
+.toast{transition:opacity .3s,transform .4s cubic-bezier(.3,1.3,.5,1)}
+.toast:not(.on){transform:translateX(-50%) translateY(18px) scale(.96)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -807,7 +856,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 
   <div id="tMore">
-  <div class="sec"><b>Auswertung</b><span>aus deinen gespeicherten Preisen</span></div>
+  <div class="sec"><b>Auswertung</b><span>Preise im Verlauf</span></div>
   <section class="card g" id="flow">
     <div class="ctop"><b id="flowT">Preisverlauf</b>
       <div class="seg sm" id="spanSeg" style="--n:3;--i:2">
@@ -821,6 +870,18 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
   </section>
 
   <section class="card g" id="bestT" aria-label="Wann tanken" hidden></section>
+
+  <section class="card g" id="longT" aria-label="Preisentwicklung über Jahre" hidden>
+    <div class="ctop"><b id="ltT">Preisentwicklung</b>
+      <div class="seg sm" id="ltSeg" style="--n:3;--i:1">
+        <i class="th" aria-hidden="true"></i>
+        <button type="button" data-v="92">3 Mon</button>
+        <button type="button" data-v="365">1 Jahr</button>
+        <button type="button" data-v="1830">5 Jahre</button>
+      </div>
+    </div>
+    <div id="ltBody"></div>
+  </section>
   </div>
 
   <div id="tFav" class="favpage" hidden></div>
@@ -847,7 +908,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-26.16';
+const APP_VERSION = '2026-12-26.18';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -888,7 +949,7 @@ let HIST = {st: {}, seen: {}, area: [], ...load('tankradar-hist', {})};
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
 
 // Ziehen der Auswahl-Blase: solange der Finger drauf ist, wird nichts neu gezeichnet
-let segDrag = null, segNoClick = 0, renderLater = false;
+let segDrag = null, segNoClick = 0, renderLater = false, lastListKey = '';
 const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 12, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
@@ -1695,6 +1756,63 @@ function fillFlow(box, pts, days, opt) {
   const s = chart(w, pts, days, opt);
   if (s) box.querySelector('.chs').innerHTML = `<span>Tief <b>${price(s.lo)}</b></span><span>Hoch <b>${price(s.hi)}</b></span><span>Jetzt <b>${price(s.cur)}</b></span>`;
 }
+/* ---------- Preisentwicklung über Jahre (EU Weekly Oil Bulletin) ---------- */
+let EU = null, euLoading = false, ltPts = [];
+const LAND = {de: 'Deutschland', at: 'Österreich', cz: 'Tschechien'};
+const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const ltLand = () => (st.ref?.at ? 'at' : st.ref?.cz ? 'cz' : 'de');
+function renderLong() {
+  const el = $('longT');
+  if (S.cards.long === false) { el.hidden = true; return; }
+  if (!EU) { if (!euLoading) { euLoading = true; fetch('data/eu.json').then(r => r.json()).then(j => { EU = j; render(); }).catch(() => { euLoading = false; }); } el.hidden = true; return; }
+  const span = S.lspan || 365, land = ltLand(), f = S.fuel === 'diesel' ? 'diesel' : 'e5', ci = EU.cols.indexOf(`${land}_${f}`);
+  setSeg($('ltSeg'), String(span));
+  const last = EU.w[EU.w.length - 1][0], from = new Date(Date.parse(last) - span * DAY).toISOString().slice(0, 10);
+  ltPts = EU.w.filter(r => r[0] >= from && r[ci]).map(r => ({d: r[0], v: r[ci]}));
+  el.hidden = ltPts.length < 4; if (el.hidden) return;
+  const a = ltPts[0], z = ltPts[ltPts.length - 1], diff = Math.round((z.v - a.v) * 100);
+  const lo = ltPts.reduce((x, y) => (y.v < x.v ? y : x)), hi = ltPts.reduce((x, y) => (y.v > x.v ? y : x));
+  const ago = {92: 'vor 3 Monaten', 365: 'vor einem Jahr', 1830: 'vor 5 Jahren'}[span] || 'am Anfang';
+  $('ltT').textContent = `${f === 'diesel' ? 'Diesel' : 'Super 95'} in ${LAND[land]}`;
+  const W = 340, H = 150, L = 4, R = 44, T = 12, B = 22;
+  let y0 = Math.floor(lo.v * 10) / 10, y1 = Math.ceil(hi.v * 10) / 10; if (y1 - y0 < .2) { y0 -= .1; y1 += .1; }
+  const t0 = Date.parse(a.d), t1 = Date.parse(z.d), X = d => L + (Date.parse(d) - t0) / Math.max(1, t1 - t0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const line = ltPts.map((p, i) => `${i ? 'L' : 'M'}${X(p.d).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const step = (y1 - y0) > .6 ? .2 : .1, yt = []; for (let v = y0; v <= y1 + 1e-9; v += step) yt.push(Math.round(v * 100) / 100);
+  const xt = []; const d0 = new Date(t0);
+  for (let d = new Date(d0.getFullYear(), d0.getMonth() + 1, 1); d.getTime() <= t1; d.setMonth(d.getMonth() + 1)) {
+    const m = d.getMonth();
+    if (span > 1000 ? m === 0 : span > 200 ? m % 3 === 0 : true) xt.push({t: d.getTime(), l: span > 1000 ? String(d.getFullYear()) : m === 0 && span > 200 ? String(d.getFullYear()) : MON[m]});
+  }
+  const XT = t => L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R);
+  $('ltBody').innerHTML = `<p class="lthd"><b>${f2.format(z.v)} €</b> im Wochenschnitt – <span class="${diff > 0 ? 'up' : diff < 0 ? 'dn' : ''}">${diff === 0 ? 'genauso viel wie' : `${Math.abs(diff)} ct ${diff > 0 ? 'mehr' : 'weniger'} als`} ${ago}</span></p>
+    <p class="ltinfo" id="ltInfo">Woche ab ${new Date(z.d).toLocaleDateString('de-DE')}: ${f3.format(z.v)} €</p>
+    <svg class="ltc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Preisentwicklung ${LAND[land]}">
+      <defs><linearGradient id="ltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      ${yt.map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="yl" x="${W - R + 6}" y="${(Y(v) + 4).toFixed(1)}">${f2.format(v)}</text>`).join('')}
+      ${xt.map(x => `<text class="xl" x="${XT(x.t).toFixed(1)}" y="${H - 6}">${x.l}</text>`).join('')}
+      <path d="${line}L${X(z.d).toFixed(1)},${H - B}L${L},${H - B}Z" fill="url(#ltg)"/>
+      <path class="ln" d="${line}"/>
+      <line class="cx" id="ltX" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
+      <circle class="dt" id="ltD" r="4.5" cx="${X(z.d).toFixed(1)}" cy="${Y(z.v).toFixed(1)}"/>
+    </svg>
+    <div class="chs"><span>Tief<br><b>${f2.format(lo.v)} €</b> · ${new Date(lo.d).toLocaleDateString('de-DE', {month: 'short', year: '2-digit'})}</span><span style="text-align:right">Hoch<br><b>${f2.format(hi.v)} €</b> · ${new Date(hi.d).toLocaleDateString('de-DE', {month: 'short', year: '2-digit'})}</span></div>
+    <p class="note" style="margin:8px 2px 0">Landesweiter Durchschnitt pro Woche, inkl. Steuern${f === 'e5' && S.fuel === 'e10' ? ' (für E10 gibt es keine eigene Reihe)' : ''} · Quelle: EU-Kommission, Weekly Oil Bulletin</p>`;
+  $('ltBody')._xy = {X, Y, W, L, R};
+}
+function ltHover(e) {
+  const svg = $('ltBody').querySelector('svg'), g = $('ltBody')._xy; if (!svg || !g || !ltPts.length) return;
+  let p = ltPts[ltPts.length - 1];
+  if (e) {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * g.W;
+    if (x < g.L - 10 || x > g.W - g.R + 10) return;
+    p = ltPts.reduce((a, b) => (Math.abs(g.X(b.d) - x) < Math.abs(g.X(a.d) - x) ? b : a));
+  }
+  const cx = $('ltX'), dt = $('ltD');
+  cx.style.display = e ? '' : 'none'; cx.setAttribute('x1', g.X(p.d)); cx.setAttribute('x2', g.X(p.d));
+  dt.setAttribute('cx', g.X(p.d)); dt.setAttribute('cy', g.Y(p.v));
+  $('ltInfo').textContent = `Woche ab ${new Date(p.d).toLocaleDateString('de-DE')}: ${f3.format(p.v)} €`;
+}
 function renderFlow() {
   setSeg($('spanSeg'), String(S.span));
   $('flowT').textContent = `Günstigster im Umkreis · ${FUEL[S.fuel]}`;
@@ -2061,7 +2179,7 @@ function render() {
       <p class="msg">${msg}</p>
       <p class="hsum">Im Umkreis: günstigster ${price(st.cheap)} · Ø ${price(avg)} · Spanne ${f0.format((Math.max(...rows.map(r => r.p)) - st.cheap) * 100)} ct</p>`;
   }
-  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderFlow]) { try { f(); } catch (e) { console.warn(e); } }
+  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderFlow, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
   $('tip').hidden = S.cards.tip === false; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = S.cards.flow === false;
   if (S.cards.best === false) $('bestT').hidden = true;
   if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); }
@@ -2082,6 +2200,8 @@ function render() {
       <div class="meta"><span>${distTxt(r)}</span>${ohSpan(r).replace('· ', '')}</div>${tags ? `<div class="tags">${tags}</div>` : ''}</div>
       <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
+  const lk = rows.slice(0, 8).map(r => r.id).join() + S.fuel + S.sort;
+  if (lk !== lastListKey && rows.length) { lastListKey = lk; list.classList.remove('enter'); void list.offsetWidth; list.classList.add('enter'); clearTimeout(list._t); list._t = setTimeout(() => list.classList.remove('enter'), 900); }
   $('more').hidden = rows.length <= st.shown;
   $('more').textContent = `Weitere ${Math.min(20, rows.length - st.shown)} anzeigen`;
 }
@@ -2092,12 +2212,15 @@ let lastFocus = null;
 function openSheet(html, label) {
   if (!sheet.classList.contains('on')) lastFocus = document.activeElement;
   $('sheetBody').innerHTML = html; sheet.setAttribute('aria-label', label);
+  sheet.classList.toggle('tall', sheet.dataset.mode === 'settings');
   sheet.scrollTop = 0; sheet.style.transform = '';
-  sheet.classList.add('on'); $('scrim').classList.add('on'); document.body.classList.add('lock');
+  const fresh = !sheet.classList.contains('on');
+  if (fresh) { document.querySelector('.wrap').style.transformOrigin = `50% ${scrollY + innerHeight * .45}px`; sheet.classList.add('opening'); clearTimeout(sheet._op); sheet._op = setTimeout(() => sheet.classList.remove('opening'), 700); }
+  sheet.classList.add('on'); $('scrim').classList.add('on'); document.body.classList.add('lock', 'sheeton');
   setTimeout(() => $('sheetX').focus({preventScroll: true}), 60);
 }
 function closeSheet() {
-  sheet.classList.remove('on'); $('scrim').classList.remove('on'); document.body.classList.remove('lock');
+  sheet.classList.remove('on'); $('scrim').classList.remove('on'); document.body.classList.remove('lock', 'sheeton', 'sheetdrag'); document.body.style.removeProperty('--bs');
   sheet.style.transform = '';
   if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
   if (sheet.dataset.mode === 'welcome' && !S.onb) { S.onb = 1; save(); if (!S.pos) locate(); }
@@ -2113,7 +2236,7 @@ function toggleFav(r) {
   if (!st.demo && S.favs[r.id]) record([r]);
   render();
   const b = $('favBtn'), on = !!S.favs[r.id];
-  if (b && b.classList.contains('ic')) { b.classList.toggle('on', on); b.innerHTML = starSVG(on); b.setAttribute('aria-label', on ? 'Favorit entfernen' : 'Als Favorit speichern'); }
+  if (b && b.classList.contains('ic')) { b.classList.toggle('on', on); b.innerHTML = starSVG(on); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); b.setAttribute('aria-label', on ? 'Favorit entfernen' : 'Als Favorit speichern'); }
   else if (b) { b.classList.toggle('on', on); b.textContent = on ? '★ Favorit – entfernen' : '☆ Als Favorit speichern'; }
   toast(on ? 'Als Favorit gespeichert' : 'Favorit entfernt');
 }
@@ -2203,7 +2326,7 @@ function showDetail(id) {
 
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
 const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
-const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Wann tanken? (deine Daten)']];
+const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
 let installEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2230,12 +2353,15 @@ function setMainHTML() {
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
   const lands = [S.at !== false ? 'AT' : '', S.cz !== false ? 'CZ' : ''].filter(Boolean).join(', ') || 'nur DE';
   const row = (k, l, v, warn) => `<button type="button" class="srow" data-go="${k}"><i class="sico" style="background:${SICO[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICO[k][1]}</svg></i><span class="lb">${l}</span><span class="vl ${warn ? 'warn' : ''}">${v}</span></button>`;
-  return `${!apiKey() ? `<button type="button" class="skey g" data-go="key"><b>Live-Preise einschalten</b><span>Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›</span></button>` : ''}
+  return `<button type="button" class="shead" data-go="auto"><img src="icon-180.png" alt=""><div><b>Tankradar</b><span>${FUEL[S.fuel].replace("Super ", "")} · ${S.rad} km · ${f1.format(S.cons)} l/100 km</span><span class="${apiKey() ? 'on' : 'off'}">${apiKey() ? (st.demo ? '● Beispielpreise' : '● Live-Preise aktiv') : '● Nur Beispielpreise – Key fehlt'}</span></div></button>
+    ${!apiKey() ? `<button type="button" class="skey g" data-go="key"><b>Live-Preise einschalten</b><span>Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›</span></button>` : ''}
+    <p class="scap">Rechnen</p>
     <div class="sgrp">
       ${row('auto', 'Dein Auto', `${f1.format(S.cons)} l/100 km`)}
       ${row('umweg', 'Umweg-Rechnung', S.route !== false ? 'echte Strecke' : `× ${f1.format(S.factor)}`)}
       ${row('ziel', 'Zielpreis', tg.length ? tg.map(f => `${FUEL[f].replace('Super ', '')} ${f2.format(S.target[f])}`).join(', ') : 'Aus')}
     </div>
+    <p class="scap">App</p>
     <div class="sgrp">
       ${row('look', 'Darstellung & Navi', {auto: 'System', light: 'Hell', dark: 'Dunkel'}[S.theme] || 'System')}
       ${row('start', 'Startseite', `${nc} von ${CARDS.length} Karten`)}
@@ -2243,6 +2369,7 @@ function setMainHTML() {
       ${row('tipp', 'Tank-Tipp', {auto: 'Automatisch', r12: '12-Uhr-Regel', free: 'Ohne Regel'}[S.rule] || 'Automatisch')}
       ${row('land', 'Länder', lands)}
     </div>
+    <p class="scap">Daten</p>
     <div class="sgrp">
       ${row('key', 'Live-Preise', apiKey() ? 'Aktiv' : 'Kein Key', !apiKey())}
       ${row('daten', 'Daten & Backup', `${Object.keys(S.favs).length} Favoriten`)}
@@ -2281,7 +2408,7 @@ function showSettings(pg) {
     <p class="sub-lbl">Beim Öffnen zeigen</p>
     ${segH('startSeg', [['last', 'Zuletzt'], ['start', 'Preise'], ['map', 'Karte'], ['favs', 'Favoriten']], S.startTab || 'last')}
     <div class="set" style="margin-top:12px">
-      ${tgl('logos', 'Marken-Logos', 'Werden über Google geladen', S.logos !== false)}
+      ${tgl('logos', 'Marken-Logos', 'Echte Logos der Marken statt Zapfsäule', S.logos !== false)}
     </div>
     <p class="sub-lbl">Navigation</p>
     ${segH('navSeg', [['apple', 'Apple Karten'], ['google', 'Google Maps']], NAVS[S.nav] ? S.nav : 'apple')}
@@ -2341,10 +2468,10 @@ function showSettings(pg) {
   $('sheetBody').addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (!g) return;
     const pg = g.dataset.go;
-    $('sheetBody').querySelectorAll('.spg').forEach(x => { x.hidden = x.dataset.pg !== pg; });
+    $('sheetBody').querySelectorAll('.spg').forEach(x => { x.hidden = x.dataset.pg !== pg; x.classList.remove('in', 'back'); });
     if (pg === 'main') $('setMain').innerHTML = setMainHTML();
     sheet.scrollTop = 0; $('sheetBody').scrollTop = 0;
-    $('sheetBody').querySelector(`.spg[data-pg="${pg}"]`)?.classList.add('in');
+    void $('sheetBody').offsetWidth; $('sheetBody').querySelector(`.spg[data-pg="${pg}"]`)?.classList.add(pg === 'main' ? 'back' : 'in');
   });
   if (pg) $('sheetBody').querySelector(`[data-go="${pg}"]`)?.click();
   const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); setSeg($(id), b.dataset.v); save(); compute(); render(); });
@@ -2541,7 +2668,7 @@ function showMissingFav(id) {
 const TABS = ['start', 'map', 'favs'];
 function setTab(v, scroll = true) {
   if (!TABS.includes(v)) v = 'start';
-  S.tab = v; save();
+  const from = TABS.indexOf(S.tab); S.tab = v; save();
   $('tStart').hidden = $('tList').hidden = $('tMore').hidden = v !== 'start';
   $('tCtl').hidden = v === 'favs';
   $('tFav').hidden = v !== 'favs';
@@ -2549,6 +2676,7 @@ function setTab(v, scroll = true) {
   $('tMap').hidden = v !== 'map';
   document.body.classList.toggle('mapmode', v === 'map'); if (v === 'map') mapHide = false;
   $('tabs').style.setProperty('--i', TABS.indexOf(v));
+  if (from !== TABS.indexOf(v)) for (const id of ['tStart', 'tCtl', 'tList', 'tMore', 'tFav']) { const el = $(id); if (el.hidden) continue; el.style.setProperty('--dx', (TABS.indexOf(v) > from ? 30 : -30) + 'px'); el.classList.remove('tabin'); void el.offsetWidth; el.classList.add('tabin'); }
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
   if (v !== 'map' && mapSel) selPin(null);
   startWatch();
@@ -2707,6 +2835,10 @@ const segClick = (el, key, cast = v => v) => el.addEventListener('click', e => {
 segClick($('fuelSeg'), 'fuel');
 segClick($('sortSeg'), 'sort');
 segClick($('spanSeg'), 'span', Number);
+segClick($('ltSeg'), 'lspan', Number);
+$('ltBody').addEventListener('pointermove', e => ltHover(e));
+$('ltBody').addEventListener('pointerdown', e => ltHover(e));
+$('ltBody').addEventListener('pointerleave', () => ltHover(null));
 
 $('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 12; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
@@ -2884,14 +3016,37 @@ addEventListener('touchstart', e => { ptrY = scrollY <= 0 && !driveOn && !sheet.
 addEventListener('touchmove', e => { if (ptrY == null) return; ptrD = e.touches[0].clientY - ptrY; const d = Math.max(0, Math.min(ptrD, 140)); $('ptr').style.opacity = Math.min(1, d / 90); $('ptr').style.transform = `translateY(${d / 2}px) rotate(${d * 2.5}deg)`; }, {passive: true});
 addEventListener('touchend', () => { if (ptrY == null) return; if (ptrD > 90) { if (st.lastFetch && Date.now() - st.lastFetch.t < 30e3) toast('Preise sind gerade erst aktualisiert'); else { S.pos ? loadStations(true) : locate(); toast('Preise werden aktualisiert'); } } $('ptr').style.opacity = 0; $('ptr').style.transform = ''; ptrY = null; });
 
-/* Sheet nach unten wegwischen */
-let dragY = null;
-$('grab').addEventListener('touchstart', e => { dragY = e.touches[0].clientY; sheet.style.transition = 'none'; }, {passive: true});
-$('grab').addEventListener('touchmove', e => { if (dragY == null) return; const d = Math.max(0, e.touches[0].clientY - dragY); sheet.style.transform = `translateY(${d}px)`; }, {passive: true});
-$('grab').addEventListener('touchend', e => {
-  if (dragY == null) return; const d = e.changedTouches[0].clientY - dragY; dragY = null; sheet.style.transition = '';
-  if (d > 90) closeSheet(); else sheet.style.transform = '';
-});
+/* Sheet nach unten wegwischen (überall, wenn oben angekommen) und in den Einstellungen nach rechts zurückwischen */
+let sd = null;
+sheet.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  sd = e.touches.length > 1 || e.target.closest('.seg, input, textarea, select, .nodrag, .leaflet-container') ? null : {x: t.clientX, y: t.clientY, t: Date.now(), mode: null, grab: !!e.target.closest('#grab')};
+}, {passive: true});
+sheet.addEventListener('touchmove', e => {
+  if (!sd) return;
+  const t = e.touches[0], dx = t.clientX - sd.x, dy = t.clientY - sd.y;
+  if (!sd.mode) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    const pg = sheet.querySelector('.spg:not([hidden])');
+    sd.mode = Math.abs(dy) > Math.abs(dx) ? ((dy > 0 || sd.grab) && (sd.grab || sheet.scrollTop <= 0) ? 'v' : 'no') : (dx > 0 && pg && pg.dataset.pg !== 'main' ? 'h' : 'no');
+    sd.pg = pg; sheet.style.transition = 'none'; $('scrim').style.transition = 'none';
+  }
+  if (sd.mode === 'v') { e.preventDefault(); const d = dy > 0 ? dy : dy / 4, k = Math.min(1, Math.max(0, d) / 450); sheet.style.transform = `translateY(${d}px)`; $('scrim').style.opacity = String(1 - k * .9); document.body.classList.add('sheetdrag'); document.body.style.setProperty('--bs', String(.955 + .045 * k)); }
+  else if (sd.mode === 'h') { e.preventDefault(); const d = Math.max(0, dx); sd.pg.style.transform = `translateX(${d}px)`; sd.pg.style.opacity = String(1 - Math.min(.6, d / 400)); }
+}, {passive: false});
+const sheetEnd = e => {
+  if (!sd) return;
+  const t = e.changedTouches[0], dx = t.clientX - sd.x, dy = t.clientY - sd.y, v = dy / Math.max(1, Date.now() - sd.t);
+  sheet.style.transition = ''; $('scrim').style.transition = ''; $('scrim').style.opacity = ''; document.body.classList.remove('sheetdrag'); document.body.style.removeProperty('--bs');
+  if (sd.mode === 'v') { if (dy > 130 || (dy > 40 && v > .45)) closeSheet(); else sheet.style.transform = ''; }
+  else if (sd.mode === 'h') {
+    const pg = sd.pg; pg.style.transition = 'transform .4s cubic-bezier(.32,.72,0,1), opacity .4s';
+    if (dx > 90 || dx > 40 && dx / Math.max(1, Date.now() - sd.t) > .45) pg.querySelector('.sback')?.click();
+    pg.style.transform = ''; pg.style.opacity = ''; setTimeout(() => { pg.style.transition = ''; }, 420);
+  }
+  sd = null;
+};
+sheet.addEventListener('touchend', sheetEnd); sheet.addEventListener('touchcancel', sheetEnd);
 
 /* Beim Zurückkehren und alle 10 Minuten neu laden; Tipp jede Minute aktualisieren */
 let hiddenAt = 0;
