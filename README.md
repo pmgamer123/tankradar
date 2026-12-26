@@ -16,13 +16,12 @@ Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.
 - Lohnt sich der Umweg? Mit eigenem Verbrauch, eigener Tankmenge und echter Fahrstrecke (OpenStreetMap-Routing)
 - Öffnungszeiten überall: „geöffnet bis 22:00“, „schließt bald“, „öffnet morgen 6:00“ und Wochenübersicht (Deutschland über Tankerkönig, Österreich über E-Control, Tschechien aus OpenStreetMap)
 - Live-Standort: Ort und Entfernungen wandern unterwegs mit, Preise werden ab 2 km neu geladen
-- Ländervergleich Deutschland / Österreich / Tschechien mit Ersparnis inklusive Anfahrt
 - Tschechien: Tankstellen mit dem amtlichen Höchstpreis (täglich per GitHub Action aktualisiert), eigener Preis in Kč eintragbar
 - Tanken auf der Strecke: günstigste Tankstellen an der Route, mit Umweg, Fahrtkosten und Google-Maps-Zwischenstopp
 - Tankstand und Reichweite, mit einstellbarer Warnung
 - Fahrmodus: große Anzeige der besten Tankstellen in Fahrtrichtung, Bildschirm bleibt an
 - Tank-Tipp: jetzt tanken oder warten (12-Uhr-Regel bis Ende 2026, danach eigener Verlauf)
-- Preisverlauf, Zielpreis und „Deine beste Tankzeit“ aus den eigenen gespeicherten Preisen
+- Preisverlauf, Zielpreis und „Wann tanken?“: günstigste Tageszeit aus den eigenen gespeicherten Preisen
 - Favoriten mit Preistrend, Marken-Filter, Autobahn-Tankstellen ausblendbar
 - Tankbuch mit Monats- und Jahresbilanz, echtem Verbrauch, Kosten pro 100 km und CSV-Export
 - Karte mit Preisen, Navigation mit Apple Karten, Google Maps oder Waze
