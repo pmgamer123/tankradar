@@ -594,6 +594,8 @@ footer a{color:inherit}
 .chs{display:flex;justify-content:space-between;gap:8px;margin:8px 2px 0;font-size:13px;color:var(--ink2)}
 .chs b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
 .chs:empty{display:none}
+.lead{margin:6px 2px 14px;font-size:15px;line-height:1.4;color:var(--ink2)}
+.spg h2+.lead{margin-top:6px}
 .lastp{opacity:.45}
 .cl{color:#d97706!important;font-weight:600}
 .lthd{margin:10px 2px 0;font-size:15px;color:var(--ink2)}
@@ -910,7 +912,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-27.1';
+const APP_VERSION = '2026-12-27.2';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1638,9 +1640,9 @@ function advice() {
   const win = k === 0 ? `bis ${eH} Uhr` : `${tomorrow ? 'morgen' : 'heute'} ${sH}–${eH} Uhr`;
   const lv = L[hr] ?? .5;
   let state = cheap(hr) ? 'go' : lv >= .6 ? 'wait' : 'mid';
-  let head = {go: 'Jetzt tanken', wait: 'Besser warten', mid: 'Okay – aber es geht günstiger'}[state];
+  let head = {go: 'Jetzt tanken', wait: 'Besser warten', mid: 'Geht – aber später wird’s günstiger'}[state];
   let text;
-  if (own) text = {go: `Laut deinen gespeicherten Preisen ist jetzt die günstigste Tageszeit (${win}).`, wait: `Laut deinen gespeicherten Preisen ist es gerade eher teuer. Günstiger: <strong>${win}</strong>.`, mid: `Am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
+  if (own) text = {go: `Laut deinen gespeicherten Preisen ist jetzt die günstigste Tageszeit (${win}). Gute Gelegenheit!`, wait: `Laut deinen gespeicherten Preisen ist es gerade eher teuer. Günstiger: <strong>${win}</strong>.`, mid: `Am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
   else if (reg === 'r12') {
     const noon = new Date(now); noon.setHours(12, 0, 0, 0);
     if (state === 'go') text = `Kurz vor 12 Uhr ist Sprit meist am günstigsten. Um 12 Uhr dürfen die Preise wieder steigen – noch <strong>${dur(noon - now)}</strong>.`;
@@ -1693,7 +1695,7 @@ function renderTip() {
     <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
     ${a.goal ? `<p class="xnote good">${esc(a.goal)}</p>` : ''}
     <details ${$('tip').querySelector('details[open]') ? 'open' : ''}><summary>Mehr dazu</summary>
-      <p>Balken: grün = meist günstig, orange = meist teuer, weißer Strich = jetzt.</p>
+      <p>So liest du die Balken: grün = meist günstig, orange = meist teuer, der Strich zeigt die aktuelle Uhrzeit.</p>
       ${a.week ? `<p>${esc(a.week)}</p>` : ''}
       ${a.extra ? `<p class="xnote">${esc(a.extra)}</p>` : ''}
       <p class="src">${esc(a.src)}</p>
@@ -2394,27 +2396,27 @@ function showSettings(pg) {
   sheet.dataset.mode = 'settings'; sheet.dataset.key = apiKey(); sheet.dataset.reload = '';
   const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
-    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2>
+    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Damit rechnet Tankradar aus, ob sich ein Umweg lohnt und wie weit du noch kommst.</p>
     <div class="set">
-      <div><label for="sCons">Verbrauch<small>Durchschnitt laut Bordcomputer</small></label><span class="num"><input id="sCons" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${S.cons}"><span>l/100</span></span></div>
-      <div><label for="sTank">Tankgröße<small>Für die Reichweite</small></label><span class="num"><input id="sTank" type="number" inputmode="numeric" step="1" min="10" max="200" value="${S.tank}"><span>Liter</span></span></div>
-      <div><label for="sLit">Tankmenge<small>So viel tankst du meistens</small></label><span class="num"><input id="sLit" type="number" inputmode="numeric" step="1" min="5" max="150" value="${S.liters}"><span>Liter</span></span></div>
+      <div><label for="sCons">Verbrauch<small>Dein Schnitt laut Bordcomputer</small></label><span class="num"><input id="sCons" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${S.cons}"><span>l/100</span></span></div>
+      <div><label for="sTank">Tankgröße<small>So viel passt in den Tank</small></label><span class="num"><input id="sTank" type="number" inputmode="numeric" step="1" min="10" max="200" value="${S.tank}"><span>Liter</span></span></div>
+      <div><label for="sLit">Tankmenge<small>So viel tankst du normalerweise</small></label><span class="num"><input id="sLit" type="number" inputmode="numeric" step="1" min="5" max="150" value="${S.liters}"><span>Liter</span></span></div>
     </div>
     </div>
-    <div class="spg" data-pg="umweg" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Umweg-Rechnung</h2>
+    <div class="spg" data-pg="umweg" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Umweg-Rechnung</h2><p class="lead">Lohnt sich die Fahrt zur günstigeren Tankstelle? Hier legst du fest, wie gerechnet wird.</p>
     <div class="set">
-      <div><label for="sRound">Hin- und Rückfahrt<small>Aus = nur die Strecke zur Tankstelle</small></label><input id="sRound" type="checkbox" class="sw" ${S.round ? 'checked' : ''}></div>
-      <div><label for="sRoute">Echte Fahrstrecke<small>Weg und Fahrzeit über OpenStreetMap-Routing</small></label><input id="sRoute" type="checkbox" class="sw" ${S.route !== false ? 'checked' : ''}></div>
+      <div><label for="sRound">Hin- und Rückfahrt<small>Zählt den Rückweg mit – aus = nur der Hinweg</small></label><input id="sRound" type="checkbox" class="sw" ${S.round ? 'checked' : ''}></div>
+      <div><label for="sRoute">Echte Fahrstrecke<small>Rechnet mit dem echten Weg und der Fahrzeit</small></label><input id="sRoute" type="checkbox" class="sw" ${S.route !== false ? 'checked' : ''}></div>
       <div class="rng"><div class="row"><label for="sFactor">Straße statt Luftlinie</label><output id="sFactorOut">× ${f1.format(S.factor)}</output></div>
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
-        <small>Gilt, wenn keine echte Strecke verfügbar ist. Echte Wege sind meist 20–40 % länger als die Luftlinie.</small></div>
+        <small>Nur als Ersatz, falls die echte Strecke nicht geladen werden kann. Straßen sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
     </div>
-    <div class="spg" data-pg="ziel" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Zielpreis</h2>
+    <div class="spg" data-pg="ziel" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Zielpreis</h2><p class="lead">Dein Wunschpreis pro Liter.</p>
     <div class="set">${['e5', 'e10', 'diesel'].map(f => `<div><label for="tg_${f}">${FUEL[f]}</label><span class="num"><input id="tg_${f}" type="number" inputmode="decimal" step="0.01" min="1" max="3" placeholder="–" value="${S.target[f] ?? ''}"><span>€/l</span></span></div>`).join('')}</div>
-    <p class="note">Ist eine Tankstelle im Umkreis so günstig oder günstiger, zeigt der Tank-Tipp das sofort an. Leer lassen = kein Zielpreis.</p>
+    <p class="note">Erreicht eine Tankstelle in deiner Nähe deinen Zielpreis oder liegt darunter, sagt dir der Tank-Tipp sofort Bescheid. Feld leer lassen = kein Zielpreis.</p>
     </div>
-    <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2>
+    <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <p class="sub-lbl" style="margin-top:4px">Design</p>
     ${segH('themeSeg', [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']], S.theme)}
     <p class="sub-lbl">Preise anzeigen als</p>
@@ -2422,42 +2424,42 @@ function showSettings(pg) {
     <p class="sub-lbl">Beim Öffnen zeigen</p>
     ${segH('startSeg', [['last', 'Zuletzt'], ['start', 'Preise'], ['map', 'Karte'], ['favs', 'Favoriten']], S.startTab || 'last')}
     <div class="set" style="margin-top:12px">
-      ${tgl('logos', 'Marken-Logos', 'Echte Logos der Marken statt Zapfsäule', S.logos !== false)}
+      ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
     </div>
     <p class="sub-lbl">Navigation</p>
     ${segH('navSeg', [['apple', 'Apple Karten'], ['google', 'Google Maps']], NAVS[S.nav] ? S.nav : 'apple')}
-    <p class="note">Öffnet sich beim Tippen auf „Route“, im Fahrmodus und beim Teilen.</p>
+    <p class="note">Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.</p>
     </div>
-    <div class="spg" data-pg="start" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Startseite</h2><p class="note" style="margin-top:0">Diese Karten erscheinen auf der Startseite.</p>
+    <div class="spg" data-pg="start" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Startseite</h2><p class="lead">Wähle, was du auf der Startseite sehen willst.</p>
     <div class="set">${CARDS.map(([k, l]) => tgl(k, l, '', S.cards[k] !== false, 'data-card')).join('')}</div>
     </div>
-    <div class="spg" data-pg="unterw" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Unterwegs & Fahrmodus</h2>
+    <div class="spg" data-pg="unterw" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Unterwegs & Fahrmodus</h2><p class="lead">Für unterwegs: große Anzeige, Warnung bei wenig Sprit.</p>
     <div class="set">
       <div class="rng"><div class="row"><label for="sWarn">Reichweiten-Warnung ab</label><output id="sWarnOut">${S.warnKm} km</output></div>
         <input id="sWarn" type="range" min="20" max="200" step="10" value="${S.warnKm}" style="--p:${(S.warnKm - 20) / 180 * 100}%"></div>
-      ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Tankstellen hinter dir ausblenden', S.driveDir !== false)}
-      ${tgl('wake', 'Bildschirm anlassen', '', S.wake !== false)}
+      ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
+      ${tgl('wake', 'Bildschirm anlassen', 'Das Display bleibt im Fahrmodus an', S.wake !== false)}
     </div>
     </div>
-    <div class="spg" data-pg="tipp" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Tank-Tipp</h2>
+    <div class="spg" data-pg="tipp" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Tank-Tipp</h2><p class="lead">Der Tipp sagt dir, ob du jetzt tanken oder lieber warten solltest.</p>
     ${segH('ruleSeg', [['auto', 'Automatisch'], ['r12', '12-Uhr-Regel'], ['free', 'Ohne Regel']], S.rule)}
-    <p class="note">Automatisch: bis 31.12.2026 gilt die 12-Uhr-Regel, danach nicht mehr (Beschluss des Bundestags vom 11.12.2026). Falls sich daran etwas ändert, kannst du es hier umstellen. Sobald genug eigene Preise gespeichert sind, nutzt der Tipp deine echten Daten.</p>
+    <p class="note"><b>Automatisch:</b> Bis zum 31.12.2026 gilt die 12-Uhr-Regel, danach nicht mehr (Beschluss des Bundestags vom 11.12.2026). Ändert sich daran etwas, stellst du es hier um. Sobald genug eigene Preise gesammelt sind, richtet sich der Tipp nach deinen echten Daten.</p>
     </div>
-    <div class="spg" data-pg="land" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Länder & Öffnungszeiten</h2>
+    <div class="spg" data-pg="land" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Länder & Öffnungszeiten</h2><p class="lead">In Grenznähe zeigt Tankradar auch Tankstellen aus den Nachbarländern.</p>
     <div class="set">
-      ${tgl('at', 'Österreich', 'Amtliche Preise (E-Control) in Grenznähe', S.at !== false)}
-      ${tgl('cz', 'Tschechien', 'Tankstellen mit amtlichem Höchstpreis', S.cz !== false)}
-      ${tgl('hrsAuto', 'Öffnungszeiten laden', 'Für die angezeigten Tankstellen in Deutschland, 3 Wochen gemerkt', S.hrsAuto !== false)}
+      ${tgl('at', 'Österreich', 'Amtliche Preise von E-Control', S.at !== false)}
+      ${tgl('cz', 'Tschechien', 'Amtlicher Höchstpreis – vor Ort kann es günstiger sein', S.cz !== false)}
+      ${tgl('hrsAuto', 'Öffnungszeiten laden', 'Für Tankstellen in Deutschland, wird 3 Wochen gemerkt', S.hrsAuto !== false)}
     </div>
     </div>
-    <div class="spg" data-pg="key" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Live-Preise</h2>
+    <div class="spg" data-pg="key" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Live-Preise</h2><p class="lead">Die aktuellen Preise kommen von der Markttransparenzstelle für Kraftstoffe – über den Dienst Tankerkönig.</p>
     <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
     <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" value="${esc(S.key)}">
     <div class="keyrow"><button type="button" class="btn" id="keyTest">Key prüfen</button><span class="note" id="keyRes" style="margin:0"></span></div>
-    <p class="note">Kostenlos: auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> registrieren, den Key aus der E-Mail hier einfügen. Ohne Key siehst du Beispielpreise. Der Key bleibt nur auf deinem Gerät.</p>
+    <p class="note">${KEY0 ? 'Tankradar bringt schon einen Key mit – du musst nichts eintragen. Hast du einen eigenen, kannst du ihn hier einfügen.' : 'Ohne Key siehst du nur Beispielpreise.'} Einen eigenen Key bekommst du kostenlos auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a>: registrieren, Key aus der E-Mail hier einfügen. Er bleibt nur auf deinem Gerät.</p>
     </div>
-    <div class="spg" data-pg="daten" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Deine Daten</h2>
-    <p class="note" style="margin-top:0">${Object.keys(HIST.st).length} Tankstellen und ${HIST.area.length} Messungen im Verlauf und ${Object.keys(S.favs).length} Favoriten. Alles bleibt nur auf diesem Gerät – sichere es ab und zu, vor allem vor einem Handywechsel.</p>
+    <div class="spg" data-pg="daten" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Deine Daten</h2><p class="lead">Gespeichert: ${Object.keys(HIST.st).length} Tankstellen mit ${HIST.area.length} Preisen im Verlauf und ${Object.keys(S.favs).length} Favoriten.</p>
+    <p class="note" style="margin-top:0">Alles liegt nur auf diesem Gerät. Sichere es ab und zu – vor allem, bevor du das Handy wechselst.</p>
     <div class="setbtns">
       <button type="button" class="btn" id="bkSave">Backup sichern</button>
       <button type="button" class="btn" id="bkLoad">Backup laden</button>
@@ -2466,7 +2468,7 @@ function showSettings(pg) {
     </div>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     </div>
-    <div class="spg" data-pg="about" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Über Tankradar</h2><p class="sub-lbl" style="margin-top:4px">Als App installieren</p>
+    <div class="spg" data-pg="about" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Über Tankradar</h2><p class="lead">Günstig tanken in Deutschland, Österreich und Tschechien – ohne Werbung und ohne Konto.</p><p class="sub-lbl" style="margin-top:4px">Als App installieren</p>
     ${installHTML()}
     <p class="sub-lbl">Mehr</p>
     <div class="setbtns">
@@ -2582,21 +2584,21 @@ async function shareApp() {
 function showWelcome() {
   sheet.dataset.mode = 'welcome';
   openSheet(`<h2>Willkommen bei Tankradar</h2>
-    <p class="note" style="font-size:15px;margin:8px 2px 0">Zeigt dir die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich ein Umweg wirklich lohnt.</p>
+    <p class="note" style="font-size:15px;margin:8px 2px 0">Tankradar findet die günstigste Tankstelle in deiner Nähe – und rechnet aus, ob sich der Umweg wirklich lohnt.</p>
     <ul class="ob">
-      <li><span class="e">⛽️</span><div><b>Live-Preise bis 30 km</b><span>Deutschland, dazu Österreich und Tschechien in Grenznähe</span></div></li>
-      <li><span class="e">🧮</span><div><b>Lohnt sich der Umweg?</b><span>Mit deinem Verbrauch und der echten Fahrstrecke</span></div></li>
-      <li><span class="e">🛣️</span><div><b>Tanken auf der Strecke</b><span>Die günstigsten Tankstellen an deiner Route</span></div></li>
-      <li><span class="e">🔒</span><div><b>Ohne Konto, ohne Werbung</b><span>Deine Daten bleiben auf deinem Gerät</span></div></li>
+      <li><span class="e">⛽️</span><div><b>Live-Preise im Umkreis bis 30 km</b><span>Ganz Deutschland – in Grenznähe auch Österreich und Tschechien</span></div></li>
+      <li><span class="e">🧮</span><div><b>Lohnt sich der Umweg?</b><span>Gerechnet mit deinem Verbrauch und dem echten Weg</span></div></li>
+      <li><span class="e">🛣️</span><div><b>Tanken auf der Strecke</b><span>Die günstigsten Stopps entlang deiner Route</span></div></li>
+      <li><span class="e">🔒</span><div><b>Ohne Konto, ohne Werbung</b><span>Alles bleibt auf deinem Gerät</span></div></li>
     </ul>
-    <div class="step"><b>1. Standort</b><p>Damit Tankradar die Tankstellen um dich herum findet. Du kannst auch einfach oben nach einem Ort suchen.</p><button type="button" class="btn pri" id="obLoc">${S.pos?.gps ? '✓ Standort ist freigegeben' : 'Standort verwenden'}</button></div>
-    <div class="step"><b>2. Live-Preise (kostenlos)</b><p>Echte Preise kommen von Tankerkönig. Dafür brauchst du einen kostenlosen API-Key – Registrierung dauert eine Minute, der Key kommt per E-Mail. Bis dahin siehst du Beispielpreise.</p>
-      <div class="two"><a class="btn" href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">Key holen</a><button type="button" class="btn" id="obKey">${apiKey() ? '✓ Key eingetragen' : 'Key eintragen'}</button></div></div>
-    ${standalone() ? '' : `<div class="step"><b>3. Als App installieren</b><p>${isIOS ? 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.' : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar im Vollbild wie eine eigene App.</p></div>`}
+    <div class="step"><b>1. Standort</b><p>Damit Tankradar die Tankstellen um dich herum findet. Alternativ suchst du oben einfach nach einem Ort.</p><button type="button" class="btn pri" id="obLoc">${S.pos?.gps ? '✓ Standort ist freigegeben' : 'Standort verwenden'}</button></div>
+    ${KEY0 ? '' : `<div class="step"><b>2. Live-Preise (kostenlos)</b><p>Die echten Preise kommen von Tankerkönig. Dafür brauchst du einen kostenlosen Key – die Anmeldung dauert eine Minute, der Key kommt per E-Mail. Bis dahin siehst du Beispielpreise.</p>
+      <div class="two"><a class="btn" href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">Key holen</a><button type="button" class="btn" id="obKey">${apiKey() ? '✓ Key eingetragen' : 'Key eintragen'}</button></div></div>`}
+    ${standalone() ? '' : `<div class="step"><b>${KEY0 ? 2 : 3}. Als App installieren</b><p>${isIOS ? 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.' : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar im Vollbild – wie eine richtige App.</p></div>`}
     <button type="button" class="btn pri wbtn2" id="obGo">Los geht's</button>
     <p class="note" style="text-align:center">Mit der Nutzung stimmst du zu, dass dein Gerät die Preis- und Kartendienste direkt abfragt. <a href="#" id="obPriv">Datenschutz</a></p>`, 'Willkommen');
   $('obLoc').addEventListener('click', () => { locate(); $('obLoc').textContent = 'Standort wird gesucht …'; });
-  $('obKey').addEventListener('click', () => { S.onb = 1; save(); showSettings('key'); setTimeout(() => $('sKey')?.focus(), 350); });
+  $('obKey')?.addEventListener('click', () => { S.onb = 1; save(); showSettings('key'); setTimeout(() => $('sKey')?.focus(), 350); });
   $('obGo').addEventListener('click', () => { S.onb = 1; save(); closeSheet(); if (!S.pos) locate(); });
   $('obPriv').addEventListener('click', e => { e.preventDefault(); showPrivacy(); });
 }
@@ -2818,7 +2820,7 @@ function startWatch(userAsked) {
     st.geoOk = true;
     if (follow === 'once') { follow = false; map?.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 15)); }
     drawMe(); moved(); if (driveOn) renderDrive();
-  }, e => { if (e.code === 1 && !geoDenied) { geoDenied = true; toast('Kein Zugriff auf deinen Standort'); } }, {enableHighAccuracy: hi, maximumAge: hi ? 5000 : 30000, timeout: 30000});
+  }, e => { if (e.code === 1 && !geoDenied) { geoDenied = true; toast('Kein Zugriff auf deinen Standort – bitte in den iPhone-Einstellungen erlauben'); } }, {enableHighAccuracy: hi, maximumAge: hi ? 5000 : 30000, timeout: 30000});
   renderLoc();
 }
 function stopWatch() { if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } renderLoc(); }
