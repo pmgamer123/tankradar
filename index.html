@@ -662,7 +662,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.4';
+const APP_VERSION = '2026-12-26.5';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1647,7 +1647,7 @@ function showRoute(pre) {
   const quick = [...['home', 'work'].filter(k => P[k]).map(k => ({...P[k], tag: PL[k]})), ...(S.recent || []).slice(0, 3).map(x => ({...x, tag: '🕘 ' + x.label})), ...(S.lastRoute && !(S.recent || []).some(x => x.label === S.lastRoute.label) ? [{...S.lastRoute, tag: '🛣️ ' + S.lastRoute.label}] : [])];
   openSheet(`<h2>Tanken auf der Strecke</h2>
     <p class="note">Gib dein Ziel ein. Die App sucht die günstigsten Tankstellen direkt an deiner Route, mit Umweg eingerechnet${levelNow() != null ? ', und prüft, wie weit dein Tank reicht' : ''}.</p>
-    <form id="rtForm" class="czf"><input id="rtQ" type="text" placeholder="Ziel, z. B. Dippoldiswalde" enterkeyhint="go" autocomplete="off" value="${esc(pre?.label || '')}" aria-label="Ziel"><button class="btn pri" type="submit">Los</button></form>
+    <form id="rtForm" class="czf"><input id="rtQ" type="text" placeholder="Ziel, z. B. München" enterkeyhint="go" autocomplete="off" value="${esc(pre?.label || '')}" aria-label="Ziel"><button class="btn pri" type="submit">Los</button></form>
     ${quick.length ? `<div class="chips" id="rtQuick">${quick.map((x, i) => `<button type="button" class="chip" data-i="${i}">${esc(x.tag)}</button>`).join('')}</div>` : ''}
     <div id="rtOut"></div>`, 'Tanken auf der Strecke');
   $('rtForm').addEventListener('submit', e => { e.preventDefault(); const q = $('rtQ').value.trim(); if (q) { $('rtQ').blur(); planRoute({label: q}); } });
