@@ -143,6 +143,12 @@ sup{font-size:.55em;vertical-align:top;position:relative;top:.08em;margin-left:1
   border-radius:999px;background:var(--glass2);box-shadow:0 3px 10px rgba(0,0,0,.12),inset 0 1px 0 var(--hi),inset 0 0 0 .5px var(--stroke);
   transition:transform .42s cubic-bezier(.3,1.35,.5,1)}
 .seg.sm button{height:34px;font-size:14px}
+.seg,.tabs{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.seg .th.lift,.tabs .th.lift{background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(3px) saturate(1.8);backdrop-filter:blur(3px) saturate(1.8);
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.8)}
+.seg button.hov,.tabs button.hov{color:var(--ink)}
+html.dark .seg .th.lift,html.dark .tabs .th.lift{background:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.35)}
+@media (prefers-color-scheme:dark){html:not(.light) .seg .th.lift,html:not(.light) .tabs .th.lift{background:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.35)}}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .row label,.row>span{font-size:15px;font-weight:600}
 .row output{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
@@ -662,7 +668,7 @@ footer a{color:inherit}
 
 <script>
 {
-const APP_VERSION = '2026-12-26.5';
+const APP_VERSION = '2026-12-26.6';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -2395,6 +2401,55 @@ $('bestT').addEventListener('click', e => {
     : `${lbl}: ${Math.abs(x.d) < .0015 ? 'etwa wie üblich' : `${ctTxt(x.d)} ${x.d < 0 ? 'günstiger' : 'teurer'} als üblich`} · ${x.n} Messungen an ${x.days} Tagen`;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && driveOn) closeDrive(); });
+
+/* ---------- Auswahl-Blase gedrückt halten und ziehen (wie Liquid Glass) ---------- */
+let segDrag = null, segNoClick = 0;
+document.addEventListener('pointerdown', e => {
+  if (e.button > 0 || segDrag) return;
+  const seg = e.target.closest('.seg, .tabs'); if (!seg) return;
+  const th = seg.querySelector(':scope > .th'), btns = [...seg.querySelectorAll(':scope > button')];
+  if (!th || btns.length < 2) return;
+  const cur = btns.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+  const hit = btns.findIndex(b => { const q = b.getBoundingClientRect(); return e.clientX >= q.left && e.clientX < q.right; });
+  if (cur < 0 || hit !== cur) return;
+  const w = th.getBoundingClientRect().width;
+  segDrag = {seg, th, btns, x0: e.clientX, y0: e.clientY, i0: cur, px: cur * w, w, moved: false, id: e.pointerId};
+  try { seg.setPointerCapture(e.pointerId); } catch {}
+  th.classList.add('lift');
+  th.style.transition = 'transform .25s cubic-bezier(.3,1.4,.5,1), background .2s, box-shadow .2s';
+  th.style.transform = `translateX(${cur * w}px) scale(1.1, 1.16)`;
+});
+document.addEventListener('pointermove', e => {
+  const d = segDrag; if (!d || e.pointerId !== d.id) return;
+  const dx = e.clientX - d.x0;
+  if (!d.moved && Math.abs(dx) < 4) return;
+  d.moved = true;
+  const max = (d.btns.length - 1) * d.w;
+  let px = d.i0 * d.w + dx;
+  // am Rand leicht gummiartig nachgeben
+  if (px < 0) px = -Math.sqrt(-px) * 2; else if (px > max) px = max + Math.sqrt(px - max) * 2;
+  d.px = px;
+  const stretch = Math.min(.12, Math.abs(e.movementX || 0) / 120);
+  d.th.style.transition = 'transform .08s linear, background .2s, box-shadow .2s';
+  d.th.style.transform = `translateX(${px}px) scale(${1.1 + stretch}, ${1.16 - stretch / 2})`;
+  const near = Math.max(0, Math.min(d.btns.length - 1, Math.round(px / d.w)));
+  d.btns.forEach((b, i) => b.classList.toggle('hov', i === near));
+});
+const segEnd = e => {
+  const d = segDrag; if (!d || (e.pointerId != null && e.pointerId !== d.id)) return;
+  segDrag = null;
+  d.btns.forEach(b => b.classList.remove('hov'));
+  d.th.classList.remove('lift');
+  d.th.style.transition = ''; d.th.style.transform = '';
+  if (!d.moved || e.type === 'pointercancel') return;
+  const i = Math.max(0, Math.min(d.btns.length - 1, Math.round(d.px / d.w)));
+  if (i !== d.i0) d.btns[i].click();
+  segNoClick = Date.now();
+};
+document.addEventListener('pointerup', segEnd);
+document.addEventListener('pointercancel', segEnd);
+// Nach dem Ziehen keinen zusätzlichen Tipp auslösen
+document.addEventListener('click', e => { if (Date.now() - segNoClick < 350 && e.isTrusted && e.target.closest('.seg, .tabs')) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('q').addEventListener('focus', () => showSugg(true));
 $('q').addEventListener('blur', () => setTimeout(() => showSugg(false), 200));
 $('sugg').addEventListener('mousedown', e => e.preventDefault());
