@@ -854,7 +854,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-26.12';
+const APP_VERSION = '2026-12-26.13';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -896,7 +896,7 @@ const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, lo
 /* ---------- Helfer ---------- */
 const price = p => { const s = (+p).toFixed(3); return S.sup === false ? `${s.slice(0, -4)},${s.slice(-3)}` : `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
-const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.de', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
+const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.com', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
 const hue = n => { const k = bkey(n); if (k in HUES) return HUES[k]; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const initials = n => { const w = String(n || '?').replace(/[^\p{L}\p{N}\s]/gu, '').trim().split(/\s+/); return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)) || '?').toUpperCase(); };
@@ -912,6 +912,23 @@ document.addEventListener('error', e => { if (e.target.matches?.('.logo img')) d
 document.addEventListener('load', e => { if (e.target.matches?.('.logo img') && e.target.naturalWidth < 32) dropLogo(e.target); }, true);
 
 const title = s => (s.brand && s.brand.trim()) || s.name || 'Tankstelle';
+// Ortsname hübsch machen: „ASCHAU I.CHIEMGAU (AT)“ → „Aschau i.Chiemgau“
+const placeOf = s => { let p = String(s.place || '').replace(/\s*\((AT|CZ)\)\s*$/, '').replace(/^\d{4,5}\s+/, '').trim(); if (p === 'Tschechien' || p === 'Beispielort') p = ''; if (p && p === p.toUpperCase()) p = p.toLowerCase().replace(/(^|[\s\-\/(.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(I|A|B|D|Am|An|Im|Bei)\.(?=\S)/g, m => m.toLowerCase()); return p; };
+// Gibt es dieselbe Marke mehrmals (Liste + Favoriten), kommt der Ort dazu: „Shell – Frasdorf“
+let dupKey = null, dupMap = null;
+function tname(s) {
+  const t = title(s), favs = Object.values(S.favs || {}), k = (st.stations || []).length + '|' + favs.length + '|' + ((st.stations || [])[0]?.id || '');
+  if (k !== dupKey || st.stations !== dupMap?._src) {
+    dupKey = k; dupMap = new Map(); dupMap._src = st.stations;
+    const seen = new Set();
+    for (const x of [...(st.stations || []), ...favs]) { if (seen.has(x.id)) continue; seen.add(x.id); const b = title(x).toLowerCase(), p = placeOf(x).toLowerCase(); const e = dupMap.get(b) || {n: 0, pl: new Map()}; e.n++; e.pl.set(p, (e.pl.get(p) || 0) + 1); dupMap.set(b, e); }
+  }
+  const e = dupMap.get(t.toLowerCase()); if (!e || e.n < 2) return t;
+  const p = placeOf(s), street = String(s.street || '').trim();
+  if (!p) return street ? `${t} – ${street}` : t;
+  // mehrere derselben Marke im selben Ort: Straße statt Ort
+  return e.pl.get(p.toLowerCase()) > 1 && street ? `${t} – ${street.replace(/\b\w/, c => c.toUpperCase())}` : `${t} – ${p}`;
+}
 const NAVS = {apple: 'Apple Karten', google: 'Google Maps', waze: 'Waze'};
 const navUrl = (r, app = S.nav) => app === 'google' ? `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=driving`
   : app === 'waze' ? `https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes` : `https://maps.apple.com/?daddr=${r.lat},${r.lng}&dirflg=d`;
@@ -1701,7 +1718,7 @@ function renderFavs() {
   if (!list.length) return;
   $('favInfo').textContent = `${list.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
-    ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
+    ${logo(title(r))}<div class="nm">${esc(tname(r))}</div><div class="ad">${esc(r.street || r.place || '')} · ${km(r.dist)}</div>
     <div class="pr">${r.missing ? '–' : price(r.p)}</div>${r.missing ? `<span class="ad">${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
@@ -1725,7 +1742,7 @@ function renderLevel() {
     side = `<span class="lvl-r"><b>≈ ${f0.format(R)} km</b> Reichweite</span>`;
     const inR = st.rows.filter(r => r.one <= R - 5);
     const cheapR = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null;
-    if (R < (S.warnKm || 80)) warn = `<p class="xnote" style="margin-top:10px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(title(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>`;
+    if (R < (S.warnKm || 80)) warn = `<p class="xnote" style="margin-top:10px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(tname(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>`;
   }
   el.innerHTML = `<div class="ctop lvl-t"><b>Tankstand</b>${side}</div>${seg}${warn}<button type="button" class="linkrow lvl-l" id="btnRoute"><span>🛣️ Tanken auf der Strecke planen</span><span>›</span></button>`;
 }
@@ -1851,7 +1868,7 @@ function renderDrive() {
   else {
     const o = openInfo(r);
     const sv = !reach(r) ? '<span class="sv2 far">außer Reichweite</span>' : r.isRef ? '<span class="sv2 ref">nächste Tankstelle</span>' : r.save > .005 ? `<span class="sv2">spart ${eur(r.save)}</span>` : `<span class="sv2 bad">${eur(-r.save)} teurer</span>`;
-    card = head + `<div class="dmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(title(r))}</b><span>${dirHTML(r, hd)}${distTxt(r)}${r.at ? ' · AT' : r.cz ? ' · CZ' : ''}</span>${o ? `<span class="dh2 ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>
+    card = head + `<div class="dmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(tname(r))}</b><span>${dirHTML(r, hd)}${distTxt(r)}${r.at ? ' · AT' : r.cz ? ' · CZ' : ''}</span>${o ? `<span class="dh2 ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>
       <div class="dbot"><div><div class="pr">${priceTag(r)}</div>${sv}</div><a class="dgo" href="${navUrl(r)}" target="_blank" rel="noopener">Los<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg></a></div>
       ${n > 1 ? `<div class="dpg"><button type="button" class="dpv" data-d="-1" aria-label="Vorherige" ${i === 0 ? 'disabled' : ''}>‹</button><span class="dots">${top.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="dpv" data-d="1" aria-label="Nächste" ${i === n - 1 ? 'disabled' : ''}>›</button></div>` : ''}
       <p class="dfoot">${dirOn ? 'Nur Tankstellen in Fahrtrichtung' : 'Alle Richtungen'} · ${NAVS[S.nav] || 'Apple Karten'} · Karte © OpenStreetMap</p>`;
@@ -1889,7 +1906,7 @@ const GOSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5
 const xSave = r => (r.save == null ? '' : r.isRef ? '<span class="xsv ref">nächste Tankstelle</span>' : r.save > .005 ? `<span class="xsv">spart ${eur(r.save)}</span>` : `<span class="xsv bad">${eur(-r.save)} teurer</span>`);
 function xMain(r) {
   const o = openInfo(r);
-  return `<div class="xmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(title(r))}${S.favs[r.id] ? ' <span class="star">★</span>' : ''}</b><span>${dirHTML(r, headingNow())}${distTxt(r)}${r.at ? ' · Österreich' : r.cz ? ' · Tschechien' : ''}</span>${o ? `<span class="xoh ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>`;
+  return `<div class="xmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(tname(r))}${S.favs[r.id] ? ' <span class="star">★</span>' : ''}</b><span>${dirHTML(r, headingNow())}${distTxt(r)}${r.at ? ' · Österreich' : r.cz ? ' · Tschechien' : ''}</span>${o ? `<span class="xoh ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>`;
 }
 const xBot = (r, sv, extra = '') => `<div class="xbot"><div class="xl"><div class="xpr">${priceTag(r)}</div>${sv}</div><div class="xbtns">${extra}<a class="xgo" href="${navUrl(r)}" target="_blank" rel="noopener">Los${GOSVG}</a></div></div>`;
 const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
@@ -1986,7 +2003,7 @@ async function planRoute(dest) {
       : `<p class="xnote good" style="margin-top:12px">Dein Tankstand reicht bis ans Ziel (≈ ${f0.format(R)} km Reichweite). Tanken lohnt sich, wo es am günstigsten ist.</p>`;
     const tl = total * lpk;
     o2.innerHTML = `<div class="rsum"><b>${esc(dest.label)}</b>${km(total)} · ${dur(RT.duration * 1000)} · ${cand.length} Tankstellen an der Strecke, Ø ${f3.format(avg)} € (${FUEL[f]})<br>Sprit für die Fahrt: ≈ ${f1.format(tl)} l ≈ <b style="display:inline;font-size:inherit">${eur(tl * avg)}</b> (hin und zurück ${eur(2 * tl * avg)})</div>${reachTxt}
-      ${best.map((c, i) => `<div class="rti ${i === 0 ? 'top1' : ''}"><div class="tp">${logo(title(c))}<div class="who"><b>${esc(title(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b>
+      ${best.map((c, i) => `<div class="rti ${i === 0 ? 'top1' : ''}"><div class="tp">${logo(title(c))}<div class="who"><b>${esc(tname(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b>
         <span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}${R != null && !reach(c) ? ' · <span style="color:var(--bad)">nicht mehr in Reichweite</span>' : bestReach && c === bestReach ? ' · <span style="color:var(--good)">günstigste in Reichweite</span>' : ''}</span>
         <span>${esc(addr(c))} ${ohSpan(c)}</span></div>
         <div class="rt"><div class="pr">${priceTag({...c, cap: c.cap})}</div>${c.save > .005 ? `<span class="sv good">spart ${eur(c.save)}</span>` : `<span class="sv bad">${eur(c.save).replace('-', '−')}</span>`}</div></div>
@@ -2017,7 +2034,7 @@ function render() {
     const b = st.best || ref;
     const avg = rows.reduce((s, r) => s + r.p, 0) / rows.length;
     const msg = st.best
-      ? `Gegenüber der nächsten Tankstelle (${esc(title(ref))}, ${distTxt(ref)}) bei ${f0.format(S.liters)} l – Anfahrt eingerechnet.`
+      ? `Gegenüber der nächsten Tankstelle (${esc(tname(ref))}, ${distTxt(ref)}) bei ${f0.format(S.liters)} l – Anfahrt eingerechnet.`
       : `Weiter fahren lohnt sich bei ${f0.format(S.liters)} l hier nicht.`;
     hero.dataset.id = b.id;
     hero.innerHTML = `<div class="xhead"><span class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</span>${st.at ? `<span class="xlive"><i></i>${st.demo ? 'Beispiel' : 'Live'} · ${time(st.at)}</span>` : ''}</div>
@@ -2042,7 +2059,7 @@ function render() {
     const sv = r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') + (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
-      <div class="mid"><div class="nm">${esc(title(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
+      <div class="mid"><div class="nm">${esc(tname(r))}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div><div class="ad">${esc(addr(r))}</div>
       <div class="meta"><span>${distTxt(r)}</span>${ohSpan(r)}${r.at ? '<span class="tag">Österreich</span>' : ''}${r.cz ? '<span class="tag">Tschechien</span>' : ''}${tags}</div></div>
       <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
@@ -2099,8 +2116,8 @@ function showDetail(id) {
   if (ref) {
     const ic = k => `<i class="vi">${k === 'good' ? '✓' : k === 'bad' ? '✕' : '•'}</i>`;
     if (r.isRef) verdict = `<div class="verdict ref">${ic('ref')}<div><b>Nächste Tankstelle</b><span>Mit ihr werden alle anderen verglichen.</span></div></div>`;
-    else if (r.save > .005) verdict = `<div class="verdict good">${ic('good')}<div><b>Lohnt sich – ${eur(r.save)} gespart</b><span>gegenüber ${esc(title(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
-    else verdict = `<div class="verdict bad">${ic('bad')}<div><b>Lohnt sich nicht – ${eur(-r.save)} teurer</b><span>als ${esc(title(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
+    else if (r.save > .005) verdict = `<div class="verdict good">${ic('good')}<div><b>Lohnt sich – ${eur(r.save)} gespart</b><span>gegenüber ${esc(tname(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
+    else verdict = `<div class="verdict bad">${ic('bad')}<div><b>Lohnt sich nicht – ${eur(-r.save)} teurer</b><span>als ${esc(tname(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
     if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
       const minL = Math.ceil((r.p * r.tripL - ref.p * ref.tripL) / (ref.p - r.p));
       hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
@@ -2110,7 +2127,7 @@ function showDetail(id) {
       <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.trip)}</span></div>
       <div class="tot"><span>Gesamtkosten</span><span>${eur(r.total)}</span></div>
       <div><span>Effektiver Literpreis</span><span>${f3.format(r.total / S.liters)} €</span></div>
-      ${r.isRef ? '' : `<div><span>Nächste: ${esc(title(ref))} (${f3.format(ref.p)} €)</span><span>${eur(ref.total)}</span></div>`}
+      ${r.isRef ? '' : `<div><span>Nächste: ${esc(tname(ref))} (${f3.format(ref.p)} €)</span><span>${eur(ref.total)}</span></div>`}
       ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
     </div>`;
   }
@@ -2124,7 +2141,7 @@ function showDetail(id) {
   const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
   const k = NAVS[S.nav] ? S.nav : 'apple';
   const html = `
-    <div class="dvh">${logo(title(r), 'lg')}<div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
+    <div class="dvh">${logo(title(r), 'lg')}<div class="t"><h2>${esc(tname(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills">${open}<span class="pill">${way2}</span>${r.at ? '<span class="pill">Österreich</span>' : r.cz ? '<span class="pill">Tschechien</span>' : ''}</div>
     <div class="dvp">
       <div class="main"><span>${FUEL[S.fuel]}</span><b>${r[S.fuel] ? capP(S.fuel) : '–'}</b><small>${tr ? `${tr} zuletzt` : st.at ? `Stand ${time(st.at)}` : ''}</small></div>
@@ -2597,14 +2614,14 @@ function renderFavPage() {
   const ok = list.filter(r => !r.missing), b = ok.length ? ok.reduce((a, c) => (c.p < a.p || (c.p === a.p && c.dist < a.dist) ? c : a)) : null;
   const worst = ok.reduce((a, c) => (c.p > a.p ? c : a), b || {});
   const hero = b && !edit ? `<section class="card g hero fhero" data-id="${esc(b.id)}"><div class="xhead"><span class="lbl">Jetzt am günstigsten · ${FUEL[S.fuel]}</span></div>
-    ${xMain(b)}${xBot(b, ok.length > 1 ? (worst.p - b.p >= .001 ? `<span class="xsv">${f0.format((worst.p - b.p) * 100)} ct unter ${esc(title(worst))}</span>` : '<span class="xsv ref">alle gleich teuer</span>') : xSave(b))}</section>` : '';
+    ${xMain(b)}${xBot(b, ok.length > 1 ? (worst.p - b.p >= .001 ? `<span class="xsv">${f0.format((worst.p - b.p) * 100)} ct unter ${esc(tname(worst))}</span>` : '<span class="xsv ref">alle gleich teuer</span>') : xSave(b))}</section>` : '';
   const ctl = edit ? '<p class="note" style="margin:12px 4px 0">Tippe auf ⊖, um einen Favoriten zu entfernen.</p>'
     : `<div class="fctl">${segH('favFuel', [['e5', 'Super E5'], ['e10', 'E10'], ['diesel', 'Diesel']], S.fuel)}${segH('favSort', [['price', 'Preis'], ['dist', 'Nähe']], S.favSort || 'price')}</div>`;
   $('tFav').innerHTML = top + hero + ctl + `<ul>${list.map(r => {
     const inR = !r.missing && st.rows.some(x => x.id === r.id);
     const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">${eur(r.save).replace('-', '−')}</span>`;
-    return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(title(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
-      <div class="mid"><div class="nm">${esc(title(r))}</div>
+    return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
+      <div class="mid"><div class="nm">${esc(tname(r))}</div>
       <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span>· ${st.demo ? 'nicht im Beispiel' : 'kein Preis'}</span>` : ohSpan(r)}${inR || r.missing ? '' : '<span class="tr far">· außerhalb Umkreis</span>'}</div>
       ${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
       <div class="rt"><div class="pr">${r.missing ? '–' : priceTag(r)}</div>${sv}</div></button></li>`;
@@ -2613,7 +2630,7 @@ function renderFavPage() {
 function showMissingFav(id) {
   const f = S.favs[id]; if (!f) return;
   sheet.dataset.mode = 'detail'; sheet.dataset.id = id;
-  openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(title(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f));
+  openSheet(`<div class="dh">${logo(title(f), 'lg')}<div><h2>${esc(tname(f))}</h2><p>${esc(addr(f))}</p></div></div><p class="hint">Für diese Tankstelle gibt es gerade keinen Preis für ${FUEL[S.fuel]}${st.demo ? ' (im Beispielmodus werden nur Beispiel-Tankstellen geladen)' : ''}.</p><div class="nav"><button type="button" class="btn favbtn on" id="favBtn">★ Favorit – entfernen</button></div>`, title(f));
   $('favBtn').addEventListener('click', () => { delete S.favs[f.id]; save(); render(); closeSheet(); toast('Favorit entfernt'); });
 }
 
