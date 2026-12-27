@@ -12,7 +12,7 @@ Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.
 
 ## Funktionen
 
-- Günstigste Tankstelle im Umkreis von 1–30 km, für Super E5, E10 und Diesel
+- Günstigste Tankstelle im Umkreis von 1–50 km, für Super E5, E10 und Diesel
 - Lohnt sich der Umweg? Mit eigenem Verbrauch, eigener Tankmenge und echter Fahrstrecke (OpenStreetMap-Routing)
 - Öffnungszeiten überall: „geöffnet bis 22:00“, „schließt bald“, „öffnet morgen 6:00“ und Wochenübersicht (Deutschland über Tankerkönig, Österreich über E-Control, Tschechien aus OpenStreetMap)
 - Live-Standort: Ort und Entfernungen wandern unterwegs mit, Preise werden ab 2 km neu geladen
