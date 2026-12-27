@@ -197,6 +197,47 @@ html.dark .seg .th.lift,html.dark .tabs .th.lift{background:rgba(255,255,255,.14
 .srow.red .lb{color:var(--bad)}
 .srow.sure{background:var(--badbg)}
 .srow .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.lgrid{display:grid;gap:10px;margin-top:4px}
+.lcard{background:var(--fill);border-radius:20px;padding:14px;transition:opacity .25s}
+.lcard.off>p,.lcard.off .lcap,.lcard.off .lsm{opacity:.45}
+.lhd{display:flex;align-items:center;gap:12px}
+.lfl{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:28px;background:var(--glass2);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ltx{flex:1;min-width:0}
+.ltx b{display:block;font-size:17px}
+.ltx span{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.lcard>p{margin:10px 2px 0;font-size:14px;line-height:1.4;color:var(--ink2)}
+.lcard>p b{color:var(--ink)}
+.lcap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lcap div{background:var(--glass2);border-radius:14px;padding:10px 12px}
+.lcap span{display:block;font-size:12px;color:var(--ink2)}
+.lcap b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+.lcap small{display:block;font-size:12.5px;color:var(--ink2)}
+.lcap small sup{font-size:.7em}
+.lsm{margin:8px 2px 0;font-size:12px;color:var(--ink2)}
+.lft{margin-top:10px}
+.lst{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--glass2);color:var(--ink2)}
+.lst.ok{background:var(--goodbg);color:var(--good)}
+.lst.off{color:var(--ink3)}
+.ahero{text-align:center;padding:6px 0 0}
+.ahero img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:block;margin:0 auto 10px}
+.ahero b{display:block;font-size:24px;letter-spacing:-.02em}
+.ahero>span{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.apills{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.apills i{font-style:normal;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:12px;background:var(--fill)}
+.aline{margin:14px 6px 0;font-size:15px;line-height:1.4;color:var(--ink2);text-align:center}
+.ainst{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--fill);border-radius:18px;padding:14px}
+.ainst>div{flex:1;min-width:0}
+.ainst b{display:block;font-size:16px}
+.ainst span{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.ainst .btn{flex:none;height:38px;padding:0 16px}
+.ainst.done{background:var(--goodbg)}
+.aok{flex:none;width:30px;height:30px;border-radius:50%;background:var(--good);color:#fff;display:grid!important;place-items:center;font-weight:700;margin:0!important}
+.asteps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.asteps li{display:flex;align-items:center;gap:10px;font-size:14.5px;padding:10px 14px;border-radius:14px;background:var(--fill)}
+.asteps li>span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.ish{width:17px;height:17px;vertical-align:-3px;color:var(--accent)}
+a.srow{text-decoration:none}
+.afoot{margin:18px 0 4px;text-align:center;font-size:12.5px;line-height:1.5;color:var(--ink3)}
 .sgrp{border-radius:18px;background:var(--fill);overflow:hidden;margin-top:14px}
 .srow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;text-align:left;color:var(--ink);position:relative}
 .srow+.srow::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--ink3)}
@@ -940,7 +981,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-27.4';
+const APP_VERSION = '2026-12-27.5';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -2420,6 +2461,47 @@ function datenHTML() {
     </div>
     `;
 }
+// Länder-Seite: eine Karte pro Land
+function landHTML() {
+  const near = p => st.stations.filter(x => String(x.id).startsWith(p + '-') && x.dist <= S.rad).length;
+  const nAt = near('at'), nCz = near('cz');
+  const cap = czCap(), kc = v => new Intl.NumberFormat('de-DE', {minimumFractionDigits: 2}).format(v);
+  const czD = CZ?.valid?.to ? new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}) : '';
+  const stat = (n, on, nearIt) => !on ? '<span class="lst off">Ausgeschaltet</span>' : n ? `<span class="lst ok">${n} in deinem Umkreis</span>` : `<span class="lst">${nearIt ? 'Keine in deinem Umkreis' : 'Erscheint in Grenznähe'}</span>`;
+  const card = (fl, name, src, txt, k, on, extra = '') => `<div class="lcard${on ? '' : ' off'}">
+      <div class="lhd"><span class="lfl" aria-hidden="true">${fl}</span><div class="ltx"><b>${name}</b><span>${src}</span></div>${k ? `<input id="t_${k}" type="checkbox" class="sw" data-k="${k}" aria-label="${name} anzeigen" ${on ? 'checked' : ''}>` : '<span class="lst ok">Immer an</span>'}</div>
+      <p>${txt}</p>${extra}</div>`;
+  return `<div class="lgrid">
+    ${card('🇩🇪', 'Deutschland', 'Markttransparenzstelle · Tankerkönig', 'Echte Preise von jeder Tankstelle, fast in Echtzeit.', '', true, '')}
+    ${card('🇦🇹', 'Österreich', 'E-Control', 'Echte Preise – in Österreich müssen alle Tankstellen ihre Preise melden.', 'at', S.at !== false, `<div class="lft">${stat(nAt, S.at !== false, nearAT(S.pos))}</div>`)}
+    ${card('🇨🇿', 'Tschechien', 'Finanzministerium ČR · OpenStreetMap', 'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.', 'cz', S.cz !== false,
+      `${cap ? `<div class="lcap"><div><span>Benzin max.</span><b>${kc(cap.benzin)} Kč</b><small>≈ ${price(cap.benzin / CZ.rate)} €</small></div><div><span>Diesel max.</span><b>${kc(cap.nafta)} Kč</b><small>≈ ${price(cap.nafta / CZ.rate)} €</small></div></div><p class="lsm">${czD ? `Gilt bis ${czD} · ` : ''}1 € = ${kc(CZ.rate)} Kč (EZB)</p>` : ''}<div class="lft">${stat(nCz, S.cz !== false, nearCZ(S.pos))}</div>`)}
+  </div>
+  <p class="scap">Öffnungszeiten</p>
+  <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland – wird 3 Wochen gemerkt', S.hrsAuto !== false)}</div>`;
+}
+// Über Tankradar
+function aboutHTML() {
+  const ic = (c, p) => `<i class="sico" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
+  const SH = '<svg class="ish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  const inst = standalone() ? `<div class="ainst done"><span class="aok">✓</span><div><b>Als App installiert</b><span>Tankradar startet im Vollbild – wie eine richtige App.</span></div></div>`
+    : installEv ? `<div class="ainst"><div><b>Als App installieren</b><span>Startet dann im Vollbild – ohne Browserleiste.</span></div><button type="button" class="btn pri" id="instBtn">Installieren</button></div>`
+    : `<div class="ainst"><div><b>Als App installieren</b><span>So startet Tankradar im Vollbild – ohne Browserleiste.</span></div></div>
+       <ol class="asteps"><li><span>1</span>${isIOS ? `In Safari auf ${SH} <b>Teilen</b> tippen` : 'Das Browser-Menü öffnen'}</li><li><span>2</span>${isIOS ? '<b>Zum Home-Bildschirm</b> wählen' : '<b>App installieren</b> wählen'}</li><li><span>3</span>Tankradar auf dem Home-Bildschirm öffnen</li></ol>`;
+  return `<div class="ahero"><img src="icon-180.png" alt=""><b>Tankradar</b><span>Version ${APP_VERSION}</span>
+      <div class="apills"><i>Kostenlos</i><i>Ohne Werbung</i><i>Ohne Konto</i></div></div>
+    <p class="aline">Findet die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich der Umweg lohnt – in Deutschland, Österreich und Tschechien.</p>
+    ${inst}
+    <p class="scap">Mehr</p>
+    <div class="sgrp">
+      <button type="button" class="srow" id="shareApp">${ic('#34c759', '<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>')}<span class="lb">App teilen</span></button>
+      <button type="button" class="srow" id="welBtn">${ic('#ff9500', '<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16.1 7.1 19l1.2-5.8L4 9.3l5.6-.7z"/>')}<span class="lb">Einführung ansehen</span></button>
+      <button type="button" class="srow" id="privBtn">${ic('#007aff', '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/>')}<span class="lb">Datenschutz</span></button>
+      <button type="button" class="srow" id="srcBtn">${ic('#8e8e93', '<path d="M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6"/>')}<span class="lb">Quellen & Lizenzen</span></button>
+      <a class="srow" href="https://github.com/pmgamer123/tankradar/issues" target="_blank" rel="noopener">${ic('#ff2d55', '<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/>')}<span class="lb">Fehler melden oder Idee vorschlagen</span></a>
+    </div>
+    <p class="afoot">Alle Preise ohne Gewähr.<br>Mit ♥ gemacht für alle, die gern günstig tanken.</p>`;
+}
 function setMainHTML() {
   const tg = ['e5', 'e10', 'diesel'].filter(f => S.target[f]);
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
@@ -2439,7 +2521,7 @@ function setMainHTML() {
       ${row('start', 'Startseite', `${nc} von ${CARDS.length} Karten`)}
       ${row('unterw', 'Fahrmodus', `Warnung ab ${S.warnKm} km`)}
       ${row('tipp', 'Tank-Tipp', {auto: 'Automatisch', r12: '12-Uhr-Regel', free: 'Ohne Regel'}[S.rule] || 'Automatisch')}
-      ${row('land', 'Länder', lands)}
+      ${row('land', 'Länder', [['DE', 1], ['AT', S.at !== false], ['CZ', S.cz !== false]].filter(x => x[1]).map(x => ({DE: '🇩🇪', AT: '🇦🇹', CZ: '🇨🇿'})[x[0]]).join(' '))}
     </div>
     <p class="scap">Daten</p>
     <div class="sgrp">
@@ -2501,12 +2583,8 @@ function showSettings(pg) {
     ${segH('ruleSeg', [['auto', 'Automatisch'], ['r12', '12-Uhr-Regel'], ['free', 'Ohne Regel']], S.rule)}
     <p class="note"><b>Automatisch:</b> Bis zum 31.12.2026 gilt die 12-Uhr-Regel, danach nicht mehr (Beschluss des Bundestags vom 11.12.2026). Ändert sich daran etwas, stellst du es hier um. Sobald genug eigene Preise gesammelt sind, richtet sich der Tipp nach deinen echten Daten.</p>
     </div>
-    <div class="spg" data-pg="land" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Länder & Öffnungszeiten</h2><p class="lead">In Grenznähe zeigt Tankradar auch Tankstellen aus den Nachbarländern.</p>
-    <div class="set">
-      ${tgl('at', 'Österreich', 'Amtliche Preise von E-Control', S.at !== false)}
-      ${tgl('cz', 'Tschechien', 'Amtlicher Höchstpreis – vor Ort kann es günstiger sein', S.cz !== false)}
-      ${tgl('hrsAuto', 'Öffnungszeiten laden', 'Für Tankstellen in Deutschland, wird 3 Wochen gemerkt', S.hrsAuto !== false)}
-    </div>
+    <div class="spg" data-pg="land" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Länder</h2><p class="lead">Nah an der Grenze? Dann zeigt Tankradar auch die Tankstellen von nebenan – oft lohnt sich das richtig.</p>
+    ${landHTML()}
     </div>
     <div class="spg" data-pg="key" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Live-Preise</h2><p class="lead">Die aktuellen Preise kommen von der Markttransparenzstelle für Kraftstoffe – über den Dienst Tankerkönig.</p>
     <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
@@ -2518,16 +2596,8 @@ function showSettings(pg) {
     ${datenHTML()}
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     </div>
-    <div class="spg" data-pg="about" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Über Tankradar</h2><p class="lead">Günstig tanken in Deutschland, Österreich und Tschechien – ohne Werbung und ohne Konto.</p><p class="sub-lbl" style="margin-top:4px">Als App installieren</p>
-    ${installHTML()}
-    <p class="sub-lbl">Mehr</p>
-    <div class="setbtns">
-      <button type="button" class="btn" id="shareApp">App teilen</button>
-      <button type="button" class="btn" id="privBtn">Datenschutz</button>
-      <button type="button" class="btn" id="srcBtn">Quellen & Lizenzen</button>
-      <button type="button" class="btn" id="welBtn">Einführung</button>
-      <a class="btn wide" href="https://github.com/pmgamer123/tankradar/issues" target="_blank" rel="noopener">Fehler melden / Idee vorschlagen</a>
-    </div>
+    <div class="spg" data-pg="about" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button>
+    ${aboutHTML()}
     </div>
 `;
   openSheet(html, 'Einstellungen');
@@ -2548,7 +2618,7 @@ function showSettings(pg) {
   seg('startSeg', v => { S.startTab = v; });
   $('sheetBody').addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
+    if (t.dataset.k) { S[t.dataset.k] = t.checked; t.closest('.lcard')?.classList.toggle('off', !t.checked); if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
     else if (t.dataset.card) S.cards = {...S.cards, [t.dataset.card]: t.checked};
     else return;
     save(); compute(); render();
