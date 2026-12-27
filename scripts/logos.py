@@ -19,14 +19,14 @@ BOT = {'User-Agent': 'tankradar-logo-bot/1.0 (https://github.com/pmgamer123/tank
 NSI = 'https://raw.githubusercontent.com/osmlab/name-suggestion-index/main/data/brands/amenity/fuel.json'
 LANDS = {'de', 'at', 'cz', '001', '150'}
 # Nur ein Standard-Symbol (z. B. WordPress) statt Logo
-SKIP = {'f1', 'freie', 'tam', 'neste', 'texaco', 'lpg', 'cng', 'petrol', 'as', 'tankstelle', 'cerpaci', 'benzina plus'}
+SKIP = {'fill', 'km', 'icom', 'coop', 'caroil', 'lagerhaus', 'unicorn', 'w8', 'vs', 'raiffeisen', 'f1', 'freie', 'tam', 'neste', 'texaco', 'lpg', 'cng', 'petrol', 'as', 'tankstelle', 'cerpaci', 'benzina plus'}
 # Feste Websites für Marken, die sonst nichts finden (vor allem Tschechien)
 SITES = {'mol': ['molcesko.cz', 'molgroup.info', 'mol.hu'], 'fill': ['fill.cz'], 'ok petrol': ['okpetrol.cz'], 'robin oil': ['robinoil.cz'],
          'hunsgas': ['hunsgas.cz'], 'makro': ['makro.cz'], 'pasoil': ['pasoil.cz'], 'flaga': ['flaga.cz'], 'primagas': ['primagas.cz'],
          'one1': ['one1.cz'], 'unicorn': ['unicorn.cz'], 'martin oil': ['martinoil.cz'], 'vendys petrol': ['vendyspetrol.cz'],
          'koloc oil': ['kolocoil.cz'], 'baltic oil': ['balticoil.cz'], 'free1 gas': ['free1gas.cz'], 'zaris': ['zaris.cz'],
          'chemis': ['chemis.cz'], 'herst': ['herst.cz'], 'vs petrol': ['vspetrol.cz'], 'g a s petroleum': ['gaspetroleum.cz'],
-         'w8': ['w8.cz'], 'nikey': ['nikey.cz'], 'kontakt': ['kontakt-cs.cz'], 'hdb': ['hdb.cz'], 'raiffeisen': ['raiffeisen-tankstellen.de', 'raiffeisen.de']}
+         'w8': ['w8.cz'], 'nikey': ['nikey.cz'], 'kontakt': ['kontakt-cs.cz'], 'hdb': ['hdb.cz'], }
 # Zusätzliche Namen für vorhandene Logos
 ALIAS = {'ono': 'tank ono', 'tank ono': 'tank ono', 'mol cesko': 'mol', 'mol slovnaft': 'mol'}
 BAD_URL = re.compile(r'wp-includes|w-logo|wordpress|default[-_]?(icon|favicon)|placeholder|blank\.', re.I)
