@@ -19,7 +19,18 @@ BOT = {'User-Agent': 'tankradar-logo-bot/1.0 (https://github.com/pmgamer123/tank
 NSI = 'https://raw.githubusercontent.com/osmlab/name-suggestion-index/main/data/brands/amenity/fuel.json'
 LANDS = {'de', 'at', 'cz', '001', '150'}
 # Nur ein Standard-Symbol (z. B. WordPress) statt Logo
-SKIP = {'fill', 'genol', 'f1', 'freie', 'tam', 'neste', 'texaco'}
+SKIP = {'f1', 'freie', 'tam', 'neste', 'texaco', 'lpg', 'cng', 'petrol', 'as', 'tankstelle', 'cerpaci', 'benzina plus'}
+# Feste Websites für Marken, die sonst nichts finden (vor allem Tschechien)
+SITES = {'mol': ['molcesko.cz', 'molgroup.info', 'mol.hu'], 'fill': ['fill.cz'], 'ok petrol': ['okpetrol.cz'], 'robin oil': ['robinoil.cz'],
+         'hunsgas': ['hunsgas.cz'], 'makro': ['makro.cz'], 'pasoil': ['pasoil.cz'], 'flaga': ['flaga.cz'], 'primagas': ['primagas.cz'],
+         'one1': ['one1.cz'], 'unicorn': ['unicorn.cz'], 'martin oil': ['martinoil.cz'], 'vendys petrol': ['vendyspetrol.cz'],
+         'koloc oil': ['kolocoil.cz'], 'baltic oil': ['balticoil.cz'], 'free1 gas': ['free1gas.cz'], 'zaris': ['zaris.cz'],
+         'chemis': ['chemis.cz'], 'herst': ['herst.cz'], 'vs petrol': ['vspetrol.cz'], 'g a s petroleum': ['gaspetroleum.cz'],
+         'w8': ['w8.cz'], 'nikey': ['nikey.cz'], 'kontakt': ['kontakt-cs.cz'], 'hdb': ['hdb.cz'], 'raiffeisen': ['raiffeisen-tankstellen.de', 'raiffeisen.de']}
+# Zusätzliche Namen für vorhandene Logos
+ALIAS = {'ono': 'tank ono', 'tank ono': 'tank ono', 'mol cesko': 'mol', 'mol slovnaft': 'mol'}
+BAD_URL = re.compile(r'wp-includes|w-logo|wordpress|default[-_]?(icon|favicon)|placeholder|blank\.', re.I)
+FUELPAGE = re.compile(r'čerpací|cerpaci|tankstelle|tanken|fuel|benzin|nafta|diesel|lpg|cng|phm|petrol', re.I)
 # Andere Adresse, wenn die eigene Seite nichts liefert
 OVERRIDE = {'total': 'totalenergies.com', 'totalenergies': 'totalenergies.com', 'orlen': 'orlen.pl', 'mol': 'molgroup.info', 'tamoil': 'tamoil.it', 'kaufland': 'kaufland.com', 'socar': 'socarenergy.ch'}
 FUELWORDS = re.compile(r'fuel|petrol|gas station|filling|tankst|čerpac|cerpac|benzin|mineral|oil|energ|tankování|petrochem', re.I)
@@ -34,7 +45,7 @@ def slug(s):
     return norm(s).replace(' ', '-')[:40] or 'x'
 
 
-def get(url, timeout=20, bot=False):
+def get(url, timeout=15, bot=False):
     req = urllib.request.Request(url, headers=BOT if bot else BROWSER)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(), r.geturl(), r.headers.get('Content-Type', '')
@@ -70,15 +81,58 @@ def site_icons(url):
     return [u for _, u in sorted(out, key=lambda x: -x[0])]
 
 
+def plain(im):
+    """Fast einfarbig oder durchsichtig – kein echtes Logo."""
+    sm = im.convert('RGBA').resize((32, 32))
+    px = [p for p in sm.getdata() if p[3] > 40]
+    if len(px) < 30:
+        return True
+    cols = Counter((r // 32, g // 32, b // 32) for r, g, b, a in px)
+    return len(cols) < 2 or cols.most_common(1)[0][1] > len(px) * .985
+
+
+def page_logos(url, name=None):
+    """Logo-Bilder direkt von der Seite: Firmendaten (JSON-LD), dann Bilder mit „logo“ im Kopfbereich.
+    Mit name: nur, wenn die Seite wirklich zu dieser Tankstellen-Marke gehört."""
+    try:
+        html, final, _ = get(url)
+    except Exception as e:
+        print('   ', url, e, file=sys.stderr)
+        return []
+    html = html.decode('utf-8', 'ignore')
+    if name:
+        head = norm(' '.join(x + ' ' + y for x, y in re.findall(r'<title[^>]*>(.*?)</title>|content=["\']([^"\']{0,200})', html[:20000], re.I | re.S)))
+        if norm(name) not in head or not FUELPAGE.search(html):
+            print('   ', url, 'gehört nicht zur Marke', file=sys.stderr)
+            return []
+    out = [urllib.parse.urljoin(final, u.replace('\\/', '/')) for u in re.findall(r'"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+)"', html)]
+    top = html[:max(len(html) // 2, 60000)]
+    imgs = []
+    for tag in re.findall(r'<img\b[^>]*>', top, re.I):
+        attrs = ' '.join(re.findall(r'(?:src|alt|class|id|title)=["\']([^"\']*)', tag, re.I)).lower()
+        src = re.search(r'\s(?:data-src|src)=["\']([^"\']+)', tag, re.I)
+        if src and 'logo' in attrs and not re.search(r'partner|sponsor|payment|karta|card|footer|social', attrs):
+            u = urllib.parse.urljoin(final, src.group(1).replace('&amp;', '&'))
+            imgs.append((0 if '.svg' in u.lower() else 1, u))
+    out += [u for _, u in sorted(imgs)[:4]]
+    return [u for u in out if not u.startswith('data:')]
+
+
 def fetch_best(urls, need=120):
     best = None
     for url in urls:
+        if BAD_URL.search(url):
+            continue
         try:
             data, final, ct = get(url, bot='wikimedia' in url)
+            if BAD_URL.search(final):
+                continue
             im = to_img(data, ct, final)
         except Exception:
             continue
-        if min(im.size) >= 64 and (best is None or min(im.size) > min(best[0].size)):
+        if plain(im):
+            continue
+        if min(im.size) >= min(64, need) and (best is None or min(im.size) > min(best[0].size)):
             best = (im, url)
         if best and min(best[0].size) >= need:
             break
@@ -158,10 +212,13 @@ def brands():
     try:   # Marken aus den tschechischen Daten, die mindestens zweimal vorkommen
         cz = json.load(open(os.path.join(ROOT, 'data', 'cz-stations.json')))['s']
         for name, n in Counter((r[3] or r[4]).strip() for r in cz if (r[3] or r[4]).strip()).items():
-            if n >= 2 and not any(norm(name) in b['names'] for b in out.values()):
+            if n >= 2 and not re.search(r'\b(s\.?\s?r\.?\s?o|a\.?\s?s\.?|spol)\b|&|\d', name, re.I) and not any(norm(name) in b['names'] for b in out.values()):
                 add(name)
     except Exception as e:
         print('CZ:', e, file=sys.stderr)
+    for n in SITES:
+        if not any(n in b['names'] for b in out.values()):
+            add(n.title())
     return out
 
 
@@ -182,16 +239,32 @@ def main():
         names = b['names']
         file = next((idx['n'][n] for n in names if n in idx['n']), None)   # schon vorhanden
         if not file and not any(n.split(' ')[0] in SKIP for n in names):
-            q = b['q'] or (wd_search(b['label']) if not b['web'] else None)
+            sites = [b['web']] if b['web'] else []
+            sites += ['https://www.' + d + '/' for n in names for d in SITES.get(n, [])]
+            sites = list(dict.fromkeys(sites))
+            q = b['q'] or wd_search(b['label'])
             wd = wikidata(q) if q else {}
-            urls = site_icons(b['web']) if b['web'] else []
-            if not urls and wd.get('web'):
-                urls = site_icons(wd['web'][0])
-            best = fetch_best(urls)
-            if not best and wd:
+            if wd.get('web'):
+                sites.append(wd['web'][0])
+            best = None
+            for w in sites:   # 1. großes App-Icon der Website
+                best = best or fetch_best(site_icons(w))
+            if not best and wd:   # 2. Wikidata / Commons
                 best = fetch_best([commons(f) for f in wd.get('icon', []) + wd.get('small', []) + wd.get('logo', [])], need=64)
-            if not best and b['web']:
-                best = fetch_best(['https://www.google.com/s2/favicons?domain=' + urllib.parse.urlparse(b['web']).hostname + '&sz=256'])
+            for w in sites:   # 3. Logo-Bild direkt auf der Seite
+                best = best or fetch_best(page_logos(w), need=64)
+            if not best and not sites:   # 4. Website erraten – nur wenn dort wirklich die Marke steht
+                base = norm(b['label']).replace(' ', '')
+                for tld in ('cz', 'de', 'at', 'com'):
+                    if len(base) < 3 or best:
+                        break
+                    w = f'https://www.{base}.{tld}/'
+                    pl = page_logos(w, b['label'])
+                    if pl:
+                        best = fetch_best(site_icons(w)) or fetch_best(pl, need=64)
+            for w in sites:   # 5. Favicon-Dienste
+                h = urllib.parse.urlparse(w).hostname
+                best = best or fetch_best([f'https://www.google.com/s2/favicons?domain={h}&sz=256', f'https://icons.duckduckgo.com/ip3/{h}.ico'], need=48)
             if not best:
                 print(b['label'], '— nichts gefunden'); continue
             file = slug(b['label'])
@@ -201,6 +274,9 @@ def main():
             continue
         for n in names:
             idx['n'].setdefault(n, file)
+    for a, t in ALIAS.items():   # feste Zusatznamen
+        if t in idx['n']:
+            idx['n'].setdefault(a, idx['n'][t])
     json.dump(idx, open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'), sort_keys=True, ensure_ascii=False)
     print(len(idx['f']), 'Logos,', len(idx['n']), 'Namen,', len(set(idx['f']) - have), 'neu')
 
