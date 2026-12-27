@@ -464,6 +464,22 @@ footer a{color:inherit}
 .kst.off{color:var(--ink3)}
 .kbox{background:var(--fill);border-radius:18px;padding:12px;margin-top:8px}
 .kbox .keyin{margin-top:0}
+.srow[hidden],.sgrp[hidden],.scap[hidden],.skey[hidden]{display:none!important}
+.sq{display:flex;align-items:center;gap:8px;height:40px;margin-top:10px;padding:0 12px;border-radius:12px;background:var(--fill);color:var(--ink2)}
+.sq svg{width:17px;height:17px;flex:none}
+.sq input{flex:1;min-width:0;border:0;background:none;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none}
+.sqnone{margin:24px 0;text-align:center;color:var(--ink2)}
+.orow{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:60px;position:relative}
+.orow.sm{min-height:46px}
+.orow+.orow::before,.orow+.srow::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--ink3)}
+.orow .lb{flex:1;min-width:0}
+.orow .lb b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .lb small{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oic{width:30px;text-align:center;font-size:17px}
+.obtn{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--glass2);color:var(--ink);font-size:14px;font-weight:600}
+.obtn.x{width:32px;padding:0;display:grid;place-items:center;color:var(--ink2)}.obtn.x svg{width:14px;height:14px}
+.obtn.pri{background:var(--accent);color:#fff}
+.obtn:disabled{opacity:.4}
 .klbl{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .bt-big{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
 .bt-big>div{min-width:0}
@@ -941,7 +957,7 @@ html.compact #list{gap:6px}
       <h1>Tankradar</h1>
       <p class="loc" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locLbl">Standort wird gesucht…</span><b class="lv" id="locLive" hidden>LIVE</b></p>
     </div>
-    <div class="hdb"><button class="ib g" id="btnDrive" aria-label="Fahrmodus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-3.5L6.2 7h11.6L20 12.5V16"/><path d="M3 16h18v2.5H3zM4.5 12.5h15"/><circle cx="7.5" cy="14.3" r=".6" fill="currentColor"/><circle cx="16.5" cy="14.3" r=".6" fill="currentColor"/></svg></button>
+    <div class="hdb"><button class="ib g" id="btnDrive" aria-label="Fahrmodus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.9 4.5h6.2c1 0 1.8.6 2.1 1.5l1.5 4.1c1.2.4 2 1.5 2 2.8v3.6c0 .7-.5 1.2-1.2 1.2H4.5c-.7 0-1.2-.5-1.2-1.2v-3.6c0-1.3.8-2.4 2-2.8L6.8 6c.3-.9 1.1-1.5 2.1-1.5Zm-.6 2.1L7.1 9.9h9.8l-1.2-3.3c-.1-.3-.4-.5-.7-.5H9c-.3 0-.6.2-.7.5ZM5.9 13.5a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Zm9.6 0a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0ZM10 13.1c-.4 0-.7.3-.7.7s.3.7.7.7h4c.4 0 .7-.3.7-.7s-.3-.7-.7-.7h-4Z"/><rect x="4.6" y="17.2" width="3.6" height="2.6" rx="1.1"/><rect x="15.8" y="17.2" width="3.6" height="2.6" rx="1.1"/></svg></button>
     <button class="ib g" id="btnSet" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
     </button></div>
@@ -1074,7 +1090,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.11';
+const APP_VERSION = '2026-12-27.12';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1122,7 +1138,7 @@ let segDrag = null, segNoClick = 0, renderLater = false, lastListKey = '';
 const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 12, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
-const price = p => { const s = (+p).toFixed(3); return S.sup === false ? `${s.slice(0, -4)},${s.slice(-3)}` : `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
+const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
 const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.com', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
@@ -1687,7 +1703,7 @@ const distTxt = r => (r.min != null ? (S.distMode === 'km' ? km(r.road) : S.dist
 /* ---------- Schnellauswahl: Standort, Zuhause, Arbeit, letzte Orte ---------- */
 function goPlace(p, remember) {
   S.pos = {lat: p.lat, lng: p.lng, label: p.label};
-  if (remember) S.recent = [{lat: p.lat, lng: p.lng, label: p.label}, ...(S.recent || []).filter(x => hav(x.lat, x.lng, p.lat, p.lng) > .3)].slice(0, 5);
+  if (remember && !S.noRecent) S.recent = [{lat: p.lat, lng: p.lng, label: p.label}, ...(S.recent || []).filter(x => hav(x.lat, x.lng, p.lat, p.lng) > .3)].slice(0, 5);
   save();
   for (const x of [...st.stations, ...(st.atAll || [])]) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
   st.err = ''; renderLoc(); loadStations();
@@ -1759,9 +1775,10 @@ function compute() {
     name: (a, b) => title(a).localeCompare(title(b), 'de') || a.dist - b.dist
   };
   rows.sort(by[S.sort] || by.price);
+  if (S.favTop) rows.sort((a, b) => !!S.favs[b.id] - !!S.favs[a.id]);
   st.rows = rows; st.ref = ref && rows.find(r => r.isRef);
   st.cheap = rows.length ? Math.min(...rows.map(r => r.p)) : null;
-  st.best = rows.reduce((a, b) => (b.save > .005 && (!a || b.save > a.save) ? b : a), null);
+  st.best = rows.reduce((a, b) => (b.save > Math.max(.005, S.minSave || 0) && (!a || b.save > a.save) ? b : a), null);
   st.goal = S.target[S.fuel] || null;
   st.hits = st.goal ? rows.filter(r => r.p <= st.goal + 1e-9).sort((a, b) => a.p - b.p || a.dist - b.dist) : [];
 
@@ -2535,6 +2552,20 @@ const installHTML = () => standalone() ? '<p class="note" style="margin-top:0">T
   : installEv ? '<div class="setbtns"><button type="button" class="btn pri wide" id="instBtn">Als App installieren</button></div>'
   : isIOS ? '<p class="note" style="margin-top:0">In Safari unten auf <b>Teilen</b> tippen und <b>Zum Home-Bildschirm</b> wählen. Dann startet Tankradar wie eine eigene App im Vollbild.</p>'
   : '<p class="note" style="margin-top:0">Im Browser-Menü <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b> wählen.</p>';
+const SKW = {
+  auto: 'verbrauch tank tankgröße tankmenge liter auto',
+  umweg: 'umweg strecke rückfahrt luftlinie bester deal mindest ersparnis lohnt',
+  look: 'design dunkel hell farbe akzent logos navigation apple google karten navi öffnen start',
+  liste: 'liste kompakt animation bewegung geöffnet entfernung zeit km ersparnis tankfüllung sprit umkreis radius favoriten zuerst',
+  start: 'startseite karten tank-tipp tankstand preisentwicklung wann tanken',
+  unterw: 'fahrmodus reichweite warnung fahrtrichtung bildschirm display',
+  orte: 'zuhause arbeit adresse suche verlauf orte',
+  tipp: 'tank-tipp 12-uhr-regel tipp',
+  land: 'österreich tschechien länder grenze öffnungszeiten',
+  key: 'key api live preise aktualisieren automatisch tankerkönig',
+  daten: 'backup daten löschen zurücksetzen speicher export import',
+  about: 'über version teilen installieren datenschutz quellen hilfe'
+};
 const SICO = {
   liste: ['#ff2d55', '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>'],
   auto: ['#ff9500', '<path d="M5 16v-3.5L7 8h10l2 4.5V16M4 16h16v2.5H4zM5 12.5h14"/>'],
@@ -2542,7 +2573,8 @@ const SICO = {
   ziel: ['#ff3b30', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'],
   look: ['#5856d6', '<path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.5-1 1-2-.6-1.2.2-2.5 1.5-2.5H17a3 3 0 0 0 3-3C20 7.5 16.4 4 12 4z"/><circle cx="8.5" cy="11" r=".9" fill="currentColor"/><circle cx="12" cy="8" r=".9" fill="currentColor"/><circle cx="15.5" cy="10" r=".9" fill="currentColor"/>'],
   start: ['#007aff', '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
-  unterw: ['#30b0c7', '<path d="M12 3 19 20l-7-4-7 4z"/>'],
+  unterw: ['#30b0c7', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M4.5 10.5c4.5-1.5 10.5-1.5 15 0M10.3 13.6 7.5 19.5M13.7 13.6l2.8 5.9"/>'],
+  orte: ['#ff6b2c', '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>'],
   tipp: ['#ffcc00', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'],
   land: ['#0a84ff', '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>'],
   key: ['#8e8e93', '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/>'],
@@ -2572,6 +2604,7 @@ function datenHTML() {
     <p class="scap">Löschen</p>
     <div class="sgrp">
       <button type="button" class="srow act red" id="histDel">${ARI('#ff9500', '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5M12 8v4.5l3 2"/>')}<span class="lb">Preisverlauf löschen<small>Favoriten und Einstellungen bleiben</small></span></button>
+      <button type="button" class="srow act red" id="setDel">${ARI('#8e8e93', '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')}<span class="lb">Einstellungen zurücksetzen<small>Favoriten, Orte und Preisverlauf bleiben</small></span></button>
       <button type="button" class="srow act red" id="allDel">${ARI('#ff3b30', '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}<span class="lb">Alles zurücksetzen<small>Wie frisch installiert</small></span></button>
     </div>
     `;
@@ -2595,6 +2628,19 @@ function landHTML() {
   <p class="scap">Öffnungszeiten</p>
   <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland – wird 3 Wochen gemerkt', S.hrsAuto !== false)}</div>`;
 }
+// Orte: Zuhause, Arbeit, Suchverlauf
+function orteHTML() {
+  const P = S.places || {}, R = S.recent || [];
+  const pl = k => { const x = P[k], n = {home: 'Zuhause', work: 'Arbeit'}[k];
+    return `<div class="orow">${ARI(k === 'home' ? '#ff9500' : '#5856d6', k === 'home' ? '<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>' : '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M4 13h16"/>')}<div class="lb"><b>${n}</b><small>${x ? esc(x.label || 'Gespeicherter Ort') : 'Noch nicht festgelegt'}</small></div>
+      ${x ? `<button type="button" class="obtn x" data-odel="${k}" aria-label="${n} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}<button type="button" class="obtn pri" data-oset="${k}" ${S.pos ? '' : 'disabled'}>${x ? 'Ändern' : 'Hier'}</button></div>`; };
+  return `<div class="sgrp">${pl('home')}${pl('work')}</div>
+    <p class="snote">„Hier“ speichert den Ort, den Tankradar gerade zeigt${S.pos?.label ? ` – aktuell <b>${esc(S.pos.label)}</b>` : ''}. Such vorher einfach die Adresse oben in der Suche.</p>
+    <p class="scap">Letzte Suchen</p>
+    <div class="sgrp">${R.length ? R.map(x => `<div class="orow sm"><span class="oic" aria-hidden="true">🕘</span><div class="lb"><b>${esc(x.label)}</b></div></div>`).join('') : '<div class="orow sm"><div class="lb"><small>Noch keine Suchen</small></div></div>'}
+      ${R.length ? '<button type="button" class="srow act red" id="recDel"><span class="lb">Verlauf löschen</span></button>' : ''}</div>
+    <div class="set" style="margin-top:14px">${tgl('noRecent', 'Suchen nicht merken', 'Gesuchte Orte werden nicht gespeichert', !!S.noRecent)}</div>`;
+}
 // Live-Preise: Status, Quellen, eigener Key
 function keyHTML() {
   const live = apiKey() && !st.demo, own = !!String(S.key || '').trim();
@@ -2612,7 +2658,9 @@ function keyHTML() {
       ${src('🇦🇹', 'Österreich', 'E-Control · in Grenznähe', S.at !== false, nAt)}
       ${src('🇨🇿', 'Tschechien', `Höchstpreis vom Finanzministerium${czTo ? ` · bis ${czTo}` : ''}`, S.cz !== false, nCz)}
     </div>
-    <p class="snote">Deutsche Tankstellen müssen jede Preisänderung innerhalb von 5 Minuten melden. Tankradar holt die Preise beim Öffnen und beim Antippen von „Aktualisieren“.</p>
+    <p class="scap">Automatisch aktualisieren</p>
+    <div style="margin-top:12px">${segH('refSeg', [['0', 'Aus'], ['5', '5 Min'], ['10', '10 Min'], ['30', '30 Min']], String(S.refMin ?? 10))}</div>
+    <p class="snote">Deutsche Tankstellen melden jede Preisänderung innerhalb von 5 Minuten. Solange die App offen ist, holt Tankradar so oft neue Preise – und immer beim Öffnen.</p>
     <p class="scap">Eigener Key${KEY0 ? ' (freiwillig)' : ''}</p>
     <div class="kbox">
       <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${KEY0 ? 'Leer lassen = Key von Tankradar' : '00000000-0000-0000-0000-000000000000'}" value="${esc(S.key)}" aria-label="Tankerkönig-API-Key">
@@ -2643,29 +2691,34 @@ function aboutHTML() {
     <p class="afoot">Alle Preise ohne Gewähr.<br>Mit ♥ gemacht für alle, die gern günstig tanken.</p>`;
 }
 function setMainHTML() {
-  const tg = ['e5', 'e10', 'diesel'].filter(f => S.target[f]);
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
   const lands = [S.at !== false ? 'AT' : '', S.cz !== false ? 'CZ' : ''].filter(Boolean).join(', ') || 'nur DE';
-  const row = (k, l, v, warn) => `<button type="button" class="srow" data-go="${k}"><i class="sico" style="background:${SICO[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICO[k][1]}</svg></i><span class="lb">${l}</span><span class="vl ${warn ? 'warn' : ''}">${v}</span></button>`;
+  const row = (k, l, v, warn) => `<button type="button" class="srow" data-go="${k}" data-q="${esc((l + ' ' + (SKW[k] || '')).toLowerCase())}"><i class="sico" style="background:${SICO[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICO[k][1]}</svg></i><span class="lb">${l}</span><span class="vl ${warn ? 'warn' : ''}">${v}</span></button>`;
   return `<div class="shead"><img src="icon-180.png" alt=""><div><b>Tankradar</b><span>${FUEL[S.fuel].replace("Super ", "")} · ${S.rad} km · ${f1.format(S.cons)} l/100 km</span><span class="${apiKey() ? 'on' : 'off'}">${apiKey() ? (st.demo ? '● Beispielpreise' : '● Live-Preise aktiv') : '● Nur Beispielpreise – Key fehlt'}</span></div></div>
     ${!apiKey() ? `<button type="button" class="skey g" data-go="key"><b>Live-Preise einschalten</b><span>Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›</span></button>` : ''}
-    <p class="scap">Rechnen</p>
+    <label class="sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="setQ" type="search" placeholder="Einstellungen durchsuchen" autocomplete="off" enterkeyhint="search"></label>
+    <p class="sqnone" id="setQNone" hidden>Nichts gefunden.</p>
+    <p class="scap">Auto & Rechnen</p>
     <div class="sgrp">
       ${row('auto', 'Dein Auto', `${f1.format(S.cons)} l/100 km`)}
       ${row('umweg', 'Umweg-Rechnung', S.route !== false ? 'echte Strecke' : `× ${f1.format(S.factor)}`)}
     </div>
-    <p class="scap">App</p>
+    <p class="scap">Anzeige</p>
     <div class="sgrp">
       ${row('look', 'Darstellung & Navi', {auto: 'System', light: 'Hell', dark: 'Dunkel'}[S.theme] || 'System')}
       ${row('liste', 'Liste & Anzeige', {save: 'Ersparnis', full: 'Tankfüllung', diff: 'ggü. Ø'}[S.right || 'save'])}
       ${row('start', 'Startseite', `${nc} von ${CARDS.length} Karten`)}
+    </div>
+    <p class="scap">Unterwegs</p>
+    <div class="sgrp">
       ${row('unterw', 'Fahrmodus', `Warnung ab ${S.warnKm} km`)}
+      ${row('orte', 'Orte & Suche', ['home', 'work'].filter(k => S.places?.[k]).map(k => ({home: 'Zuhause', work: 'Arbeit'})[k]).join(', ') || 'Zuhause festlegen')}
       ${row('tipp', 'Tank-Tipp', {auto: 'Automatisch', r12: '12-Uhr-Regel', free: 'Ohne Regel'}[S.rule] || 'Automatisch')}
       ${row('land', 'Länder', [['DE', 1], ['AT', S.at !== false], ['CZ', S.cz !== false]].filter(x => x[1]).map(x => ({DE: '🇩🇪', AT: '🇦🇹', CZ: '🇨🇿'})[x[0]]).join(' '))}
     </div>
     <p class="scap">Daten</p>
     <div class="sgrp">
-      ${row('key', 'Live-Preise', apiKey() ? 'Aktiv' : 'Kein Key', !apiKey())}
+      ${row('key', 'Live-Preise', apiKey() ? (S.refMin === 0 ? 'Aktiv' : `alle ${S.refMin || 10} Min`) : 'Kein Key', !apiKey())}
       ${row('daten', 'Daten & Backup', !S.bkAt ? 'Kein Backup' : `${Object.keys(S.favs).length} Favoriten`)}
       ${row('about', 'Über Tankradar', standalone() ? '' : 'App installieren')}
     </div>`;
@@ -2689,14 +2742,15 @@ function showSettings(pg) {
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
         <small>Nur als Ersatz, falls die echte Strecke nicht geladen werden kann. Straßen sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
+    <p class="sub-lbl">„Bester Deal“ erst ab</p>
+    ${segH('minSeg', [['0', 'Immer'], ['0.5', '0,50 €'], ['1', '1 €'], ['2', '2 €']], String(S.minSave || 0))}
+    <p class="note">So viel musst du mindestens sparen, damit Tankradar eine weiter entfernte Tankstelle als „Bester Deal“ empfiehlt.</p>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <p class="sub-lbl" style="margin-top:4px">Design</p>
     ${segH('themeSeg', [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']], S.theme)}
     <p class="sub-lbl">Akzentfarbe</p>
     <div class="acc" id="accRow">${Object.entries(ACCENTS).map(([k, c]) => `<button type="button" data-v="${k}" style="--c:${c || '#007aff'}" aria-label="${{blue: 'Blau', green: 'Grün', orange: 'Orange', pink: 'Pink', purple: 'Lila', teal: 'Türkis'}[k]}" aria-pressed="${(S.accent || 'blue') === k}"></button>`).join('')}</div>
-    <p class="sub-lbl">Preise anzeigen als</p>
-    ${segH('supSeg', [['1', '1,79⁹'], ['0', '1,799']], S.sup === false ? '0' : '1')}
     <p class="sub-lbl">Beim Öffnen zeigen</p>
     ${segH('startSeg', [['last', 'Zuletzt'], ['start', 'Preise'], ['map', 'Karte'], ['favs', 'Favoriten']], S.startTab || 'last')}
     <div class="set" style="margin-top:12px">
@@ -2716,6 +2770,7 @@ function showSettings(pg) {
       ${tgl('compact', 'Kompakte Liste', 'Kleinere Zeilen – mehr Tankstellen auf einen Blick', !!S.compact)}
       ${tgl('calm', 'Weniger Bewegung', 'Schaltet Animationen ab', !!S.calm)}
       ${tgl('open', 'Nur geöffnete Tankstellen', 'Geschlossene werden ausgeblendet', S.open !== false)}
+      ${tgl('favTop', 'Favoriten zuerst', 'Deine Favoriten stehen oben in der Liste', !!S.favTop)}
     </div>
     <p class="sub-lbl">Beim Start</p>
     ${segH('fuelSet', [['e5', 'Super E5'], ['e10', 'E10'], ['diesel', 'Diesel']], S.fuel)}
@@ -2732,6 +2787,9 @@ function showSettings(pg) {
       ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
       ${tgl('wake', 'Bildschirm anlassen', 'Das Display bleibt im Fahrmodus an', S.wake !== false)}
     </div>
+    </div>
+    <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Orte & Suche</h2><p class="lead">Lege Zuhause und Arbeit fest – dann bist du mit einem Tipp dort und siehst die Preise.</p>
+    <div id="orteBody">${orteHTML()}</div>
     </div>
     <div class="spg" data-pg="tipp" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Tank-Tipp</h2><p class="lead">Der Tipp sagt dir, ob du jetzt tanken oder lieber warten solltest.</p>
     ${segH('ruleSeg', [['auto', 'Automatisch'], ['r12', '12-Uhr-Regel'], ['free', 'Ohne Regel']], S.rule)}
@@ -2769,16 +2827,17 @@ function showSettings(pg) {
   seg('ruleSeg', v => { S.rule = v; });
   seg('navSeg', v => { S.nav = v; });
   seg('themeSeg', v => { S.theme = v; applyTheme(); });
-  seg('supSeg', v => { S.sup = v === '1'; });
   seg('startSeg', v => { S.startTab = v; });
   seg('rightSeg', v => { S.right = v; const n = $('rightSeg').nextElementSibling; if (n) n.textContent = {save: 'Wie viel du dort gegenüber der nächsten Tankstelle sparst – Anfahrt schon abgezogen.', full: `Was ${f0.format(S.liters)} Liter dort kosten.`, diff: 'Wie viel Cent die Tankstelle unter oder über dem Durchschnitt liegt.'}[v]; });
   seg('distSeg', v => { S.distMode = v; });
+  seg('minSeg', v => { S.minSave = +v; });
+  seg('refSeg', v => { S.refMin = +v; });
   seg('fuelSet', v => { S.fuel = v; sheet.dataset.reload = '1'; });
   $('accRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.accent = b.dataset.v; save(); applyTheme(); $('accRow').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('sRad').addEventListener('input', e => { S.rad = +e.target.value; $('sRadOut').textContent = S.rad + ' km'; e.target.style.setProperty('--p', (S.rad - 1) / 29 * 100 + '%'); sheet.dataset.reload = '1'; save(); });
   $('sheetBody').addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'compact' || t.dataset.k === 'calm') applyTheme(); t.closest('.lcard')?.classList.toggle('off', !t.checked); if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
+    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'noRecent' && t.checked) S.recent = []; if (t.dataset.k === 'compact' || t.dataset.k === 'calm') applyTheme(); t.closest('.lcard')?.classList.toggle('off', !t.checked); if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
     else if (t.dataset.card) S.cards = {...S.cards, [t.dataset.card]: t.checked};
     else return;
     save(); compute(); render();
@@ -2799,6 +2858,24 @@ function showSettings(pg) {
   };
   ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor', 'sKey'].forEach(i => $(i).addEventListener('input', upd));
   $('sRound').addEventListener('change', upd); $('sRoute').addEventListener('change', upd);
+  // Suche in den Einstellungen
+  $('sheetBody').addEventListener('input', e => {
+    if (e.target.id !== 'setQ') return;
+    const q = e.target.value.trim().toLowerCase(), m = $('setMain'); let any = false;
+    m.querySelectorAll('.sgrp').forEach(g => {
+      let n = 0; g.querySelectorAll('.srow').forEach(r => { const ok = !q || q.split(/\s+/).every(w => r.dataset.q.includes(w) || r.textContent.toLowerCase().includes(w)); r.hidden = !ok; n += ok; });
+      g.hidden = !n; const c = g.previousElementSibling; if (c?.classList.contains('scap')) c.hidden = !n; any ||= n > 0;
+    });
+    m.querySelector('.skey')?.toggleAttribute('hidden', !!q); $('setQNone').hidden = any;
+  });
+  $('orteBody').addEventListener('click', e => {
+    const a = e.target.closest('[data-oset]'), d = e.target.closest('[data-odel]');
+    if (a && S.pos) { S.places = {...(S.places || {}), [a.dataset.oset]: {lat: S.pos.lat, lng: S.pos.lng, label: !S.pos.label || /^(Aktueller|Mein) Standort/.test(S.pos.label) ? `Standort vom ${new Date().toLocaleDateString('de-DE')}` : S.pos.label}}; toast(`${a.dataset.oset === 'home' ? 'Zuhause' : 'Arbeit'} gespeichert`); }
+    else if (d) { const P = {...(S.places || {})}; delete P[d.dataset.odel]; S.places = P; }
+    else if (e.target.closest('#recDel')) { S.recent = []; toast('Suchverlauf gelöscht'); }
+    else return;
+    save(); renderSugg?.(); $('orteBody').innerHTML = orteHTML();
+  });
   $('keyDel')?.addEventListener('click', () => { $('sKey').value = ''; $('sKey').dispatchEvent(new Event('change', {bubbles: true})); $('sKey').dispatchEvent(new Event('input', {bubbles: true})); $('keyRes').textContent = 'Entfernt – es gilt wieder der Key von Tankradar.'; $('keyDel').remove(); });
   $('keyTest').addEventListener('click', async () => {
     const k = $('sKey').value.trim(), out = $('keyRes');
@@ -2819,6 +2896,7 @@ function showSettings(pg) {
   $('bkLoad').addEventListener('click', () => $('bkFile').click());
   $('bkFile').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; });
   $('histDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich löschen?', () => { HIST = {st: {}, seen: {}, area: []}; store('tankradar-hist', HIST); toast('Preisverlauf gelöscht'); render(); }));
+  $('setDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich zurücksetzen?', () => { const keep = {favs: S.favs, places: S.places, recent: S.recent, onb: S.onb, key: S.key, bkAt: S.bkAt, pos: S.pos, level: S.level}; S = Object.assign(S, structuredClone(DEF), keep); for (const k of Object.keys(S)) if (!(k in DEF) && !(k in keep)) delete S[k]; save(); location.reload(); }));
   $('allDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich alles?', () => { for (const k of ['tankradar', 'tankradar-hist', 'tankradar-log', 'tankradar-last', 'tankradar-hours']) localStorage.removeItem(k); location.reload(); }));
   $('instBtn')?.addEventListener('click', async () => { try { installEv.prompt(); await installEv.userChoice; } catch {} installEv = null; showSettings('about'); });
   $('shareApp').addEventListener('click', shareApp);
@@ -3364,7 +3442,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('offline', () => { toast('Offline – du siehst die zuletzt geladenen Preise'); render(); });
 addEventListener('online', () => { render(); if (S.pos && (st.err || !st.at || Date.now() - st.at > 60e3)) { st.lastTry = 0; loadStations(true); } });
-setInterval(() => { if (document.visibilityState === 'visible' && apiKey() && st.at && Date.now() - st.at > 10 * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
+setInterval(() => { const m = S.refMin ?? 10; if (m && document.visibilityState === 'visible' && apiKey() && st.at && Date.now() - st.at > m * 60 * 1000 && !sheet.classList.contains('on')) loadStations(true); }, 60 * 1000);
 setInterval(() => { if (document.visibilityState === 'visible') { renderTip(); moved(); } }, 60 * 1000);
 
 /* ---------- Neue Version erkennen ---------- */
