@@ -264,7 +264,7 @@ a.srow{text-decoration:none}
 .shead b{display:block;font-size:19px}
 .shead span{display:block;font-size:13px;color:var(--ink2);margin-top:1px}
 .shead span.on{color:var(--good);font-weight:600}.shead span.off{color:var(--bad);font-weight:600}
-.shead::after{content:"›";font-size:24px;color:var(--ink3)}
+
 .spg .sub-lbl{margin:22px 14px 8px;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
 .spg .note{margin:8px 14px 0;line-height:1.4}
 .scap{margin:20px 14px -8px;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
@@ -443,6 +443,27 @@ footer a{color:inherit}
 .chip.like{background:var(--accent);color:#fff}
 .chip.off{text-decoration:line-through;opacity:.45}
 .tag.like{background:rgba(255,45,85,.14);color:#e0245e}
+.khero{display:flex;align-items:center;gap:14px;margin-top:6px;padding:16px;border-radius:20px;background:var(--fill)}
+.khero.ok{background:var(--goodbg)}
+.khero.bad{background:var(--badbg)}
+.khero b{display:block;font-size:18px}
+.khero span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px;line-height:1.35}
+.kdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--ink3);position:relative}
+.khero.ok .kdot{background:var(--good);box-shadow:0 0 0 5px color-mix(in srgb,var(--good) 25%,transparent);animation:kpulse 2s ease-in-out infinite}
+.khero.bad .kdot{background:var(--bad)}
+@keyframes kpulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--good) 0%,transparent)}}
+.ksrcrow{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:58px;position:relative}
+.ksrcrow+.ksrcrow::before{content:"";position:absolute;top:0;left:58px;right:0;border-top:.5px solid var(--ink3)}
+.ksrcrow>div{flex:1;min-width:0}
+.ksrcrow b{display:block;font-size:16px}
+.ksrcrow span{display:block;font-size:12.5px;color:var(--ink2)}
+.ksrcrow.off>div,.ksrcrow.off .lfl{opacity:.45}
+.lfl.sm{width:32px;height:32px;border-radius:9px;font-size:20px}
+.kst{flex:none;font-style:normal;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--glass2);color:var(--ink2)}
+.kst.ok{background:var(--goodbg);color:var(--good)}
+.kst.off{color:var(--ink3)}
+.kbox{background:var(--fill);border-radius:18px;padding:12px;margin-top:8px}
+.kbox .keyin{margin-top:0}
 .klbl{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
 .bt-big{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
 .bt-big>div{min-width:0}
@@ -1047,7 +1068,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.8';
+const APP_VERSION = '2026-12-27.10';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1073,7 +1094,7 @@ delete S.car;
 const KEY0 = 'e20ef3e9-95cf-41fc-9640-34cd7b2ae8e9';
 const apiKey = () => String(S.key || '').trim() || KEY0;
 if (!S.favs || typeof S.favs !== 'object') S.favs = {};
-if (!S.target || typeof S.target !== 'object') S.target = {};
+S.target = {};   // Zielpreis gibt es nicht mehr
 if (!S.cards || typeof S.cards !== 'object') S.cards = {};
 if (!FRESH && !S.onb) S.onb = 1;
 const save = () => store('tankradar', S);
@@ -2568,6 +2589,31 @@ function landHTML() {
   <p class="scap">Öffnungszeiten</p>
   <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland – wird 3 Wochen gemerkt', S.hrsAuto !== false)}</div>`;
 }
+// Live-Preise: Status, Quellen, eigener Key
+function keyHTML() {
+  const live = apiKey() && !st.demo, own = !!String(S.key || '').trim();
+  const nDe = st.stations.filter(x => !/^(at|cz|demo)-/.test(String(x.id))).length, nAt = st.stations.filter(x => String(x.id).startsWith('at-')).length, nCz = st.stations.filter(x => String(x.id).startsWith('cz-')).length;
+  const czTo = CZ?.valid?.to ? new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}) : '';
+  const src = (fl, name, by, on, n, extra) => `<div class="ksrcrow${on ? '' : ' off'}"><span class="lfl sm" aria-hidden="true">${fl}</span><div><b>${name}</b><span>${by}</span></div><em class="kst ${on ? (n ? 'ok' : '') : 'off'}">${!on ? 'Aus' : n ? `${n} Tankst.` : extra || 'bereit'}</em></div>`;
+  return `<div class="khero ${st.err ? 'bad' : live ? 'ok' : 'demo'}">
+      <span class="kdot" aria-hidden="true"></span>
+      <div><b>${st.err ? 'Gerade ein Problem' : live ? 'Live-Preise sind an' : apiKey() ? 'Wird geladen …' : 'Nur Beispielpreise'}</b>
+      <span>${st.err ? esc(st.err) : live ? `${own ? 'Mit deinem eigenen Key' : 'Über den Key von Tankradar – du musst nichts tun'}${st.at ? ` · zuletzt ${time(st.at)} Uhr` : ''}` : 'Trag unten einen Key ein, um echte Preise zu sehen.'}</span></div>
+    </div>
+    <p class="scap">Woher die Preise kommen</p>
+    <div class="sgrp ksrcs">
+      ${src('🇩🇪', 'Deutschland', 'Markttransparenzstelle · Tankerkönig', !!apiKey(), live ? nDe : 0, st.demo ? 'Beispiel' : '')}
+      ${src('🇦🇹', 'Österreich', 'E-Control · in Grenznähe', S.at !== false, nAt)}
+      ${src('🇨🇿', 'Tschechien', `Höchstpreis vom Finanzministerium${czTo ? ` · bis ${czTo}` : ''}`, S.cz !== false, nCz)}
+    </div>
+    <p class="snote">Deutsche Tankstellen müssen jede Preisänderung innerhalb von 5 Minuten melden. Tankradar holt die Preise beim Öffnen und beim Antippen von „Aktualisieren“.</p>
+    <p class="scap">Eigener Key${KEY0 ? ' (freiwillig)' : ''}</p>
+    <div class="kbox">
+      <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${KEY0 ? 'Leer lassen = Key von Tankradar' : '00000000-0000-0000-0000-000000000000'}" value="${esc(S.key)}" aria-label="Tankerkönig-API-Key">
+      <div class="keyrow"><button type="button" class="btn" id="keyTest">Prüfen</button>${own ? '<button type="button" class="btn" id="keyDel">Entfernen</button>' : ''}<span class="note" id="keyRes" style="margin:0"></span></div>
+    </div>
+    <p class="snote">${KEY0 ? 'Brauchst du nicht. Nur wer viel nutzt oder unabhängig sein will, holt sich einen eigenen kostenlosen Key' : 'Den kostenlosen Key bekommst du'} auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a> – er kommt per E-Mail und bleibt nur auf deinem Gerät.</p>`;
+}
 // Über Tankradar
 function aboutHTML() {
   const ic = (c, p) => `<i class="sico" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
@@ -2595,13 +2641,12 @@ function setMainHTML() {
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
   const lands = [S.at !== false ? 'AT' : '', S.cz !== false ? 'CZ' : ''].filter(Boolean).join(', ') || 'nur DE';
   const row = (k, l, v, warn) => `<button type="button" class="srow" data-go="${k}"><i class="sico" style="background:${SICO[k][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICO[k][1]}</svg></i><span class="lb">${l}</span><span class="vl ${warn ? 'warn' : ''}">${v}</span></button>`;
-  return `<button type="button" class="shead" data-go="auto"><img src="icon-180.png" alt=""><div><b>Tankradar</b><span>${FUEL[S.fuel].replace("Super ", "")} · ${S.rad} km · ${f1.format(S.cons)} l/100 km</span><span class="${apiKey() ? 'on' : 'off'}">${apiKey() ? (st.demo ? '● Beispielpreise' : '● Live-Preise aktiv') : '● Nur Beispielpreise – Key fehlt'}</span></div></button>
+  return `<div class="shead"><img src="icon-180.png" alt=""><div><b>Tankradar</b><span>${FUEL[S.fuel].replace("Super ", "")} · ${S.rad} km · ${f1.format(S.cons)} l/100 km</span><span class="${apiKey() ? 'on' : 'off'}">${apiKey() ? (st.demo ? '● Beispielpreise' : '● Live-Preise aktiv') : '● Nur Beispielpreise – Key fehlt'}</span></div></div>
     ${!apiKey() ? `<button type="button" class="skey g" data-go="key"><b>Live-Preise einschalten</b><span>Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›</span></button>` : ''}
     <p class="scap">Rechnen</p>
     <div class="sgrp">
       ${row('auto', 'Dein Auto', `${f1.format(S.cons)} l/100 km`)}
       ${row('umweg', 'Umweg-Rechnung', S.route !== false ? 'echte Strecke' : `× ${f1.format(S.factor)}`)}
-      ${row('ziel', 'Zielpreis', tg.length ? tg.map(f => `${FUEL[f].replace('Super ', '')} ${f2.format(S.target[f])}`).join(', ') : 'Aus')}
     </div>
     <p class="scap">App</p>
     <div class="sgrp">
@@ -2620,7 +2665,7 @@ function setMainHTML() {
     </div>`;
 }
 function showSettings(pg) {
-  sheet.dataset.mode = 'settings'; sheet.dataset.key = apiKey(); sheet.dataset.reload = '';
+  sheet.dataset.mode = 'settings'; sheet.dataset.key = apiKey(); sheet.dataset.reload = ''; sheet._mainY = 0;
   const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
     <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Damit rechnet Tankradar aus, ob sich ein Umweg lohnt und wie weit du noch kommst.</p>
@@ -2638,10 +2683,6 @@ function showSettings(pg) {
         <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
         <small>Nur als Ersatz, falls die echte Strecke nicht geladen werden kann. Straßen sind meist 20–40 % länger als die Luftlinie.</small></div>
     </div>
-    </div>
-    <div class="spg" data-pg="ziel" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Zielpreis</h2><p class="lead">Dein Wunschpreis pro Liter.</p>
-    <div class="set">${['e5', 'e10', 'diesel'].map(f => `<div><label for="tg_${f}">${FUEL[f]}</label><span class="num"><input id="tg_${f}" type="number" inputmode="decimal" step="0.01" min="1" max="3" placeholder="–" value="${S.target[f] ?? ''}"><span>€/l</span></span></div>`).join('')}</div>
-    <p class="note">Erreicht eine Tankstelle in deiner Nähe deinen Zielpreis oder liegt darunter, sagt dir der Tank-Tipp sofort Bescheid. Feld leer lassen = kein Zielpreis.</p>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <p class="sub-lbl" style="margin-top:4px">Design</p>
@@ -2693,11 +2734,8 @@ function showSettings(pg) {
     <div class="spg" data-pg="land" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Länder</h2><p class="lead">Nah an der Grenze? Dann zeigt Tankradar auch die Tankstellen von nebenan – oft lohnt sich das richtig.</p>
     ${landHTML()}
     </div>
-    <div class="spg" data-pg="key" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Live-Preise</h2><p class="lead">Die aktuellen Preise kommen von der Markttransparenzstelle für Kraftstoffe – über den Dienst Tankerkönig.</p>
-    <label for="sKey" class="note" style="display:block;margin:0 4px">Tankerkönig-API-Key</label>
-    <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" value="${esc(S.key)}">
-    <div class="keyrow"><button type="button" class="btn" id="keyTest">Key prüfen</button><span class="note" id="keyRes" style="margin:0"></span></div>
-    <p class="note">${KEY0 ? 'Tankradar bringt schon einen Key mit – du musst nichts eintragen. Hast du einen eigenen, kannst du ihn hier einfügen.' : 'Ohne Key siehst du nur Beispielpreise.'} Einen eigenen Key bekommst du kostenlos auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a>: registrieren, Key aus der E-Mail hier einfügen. Er bleibt nur auf deinem Gerät.</p>
+    <div class="spg" data-pg="key" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Live-Preise</h2>
+    ${keyHTML()}
     </div>
     <div class="spg" data-pg="daten" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Daten & Backup</h2>
     ${datenHTML()}
@@ -2711,9 +2749,12 @@ function showSettings(pg) {
   $('sheetBody').addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (!g) return;
     const pg = g.dataset.go;
+    // Position auf der Übersicht merken, damit „Zurück“ wieder an dieselbe Stelle führt
+    const fromMain = !$('sheetBody').querySelector('.spg[data-pg="main"]').hidden;
+    if (fromMain && pg !== 'main') sheet._mainY = sheet.scrollTop;
     $('sheetBody').querySelectorAll('.spg').forEach(x => { x.hidden = x.dataset.pg !== pg; x.classList.remove('in', 'back'); });
     if (pg === 'main') $('setMain').innerHTML = setMainHTML();
-    sheet.scrollTop = 0; $('sheetBody').scrollTop = 0;
+    sheet.scrollTop = pg === 'main' ? sheet._mainY || 0 : 0; $('sheetBody').scrollTop = 0;
     void $('sheetBody').offsetWidth; $('sheetBody').querySelector(`.spg[data-pg="${pg}"]`)?.classList.add(pg === 'main' ? 'back' : 'in');
     sheetNav();
   });
@@ -2748,15 +2789,15 @@ function showSettings(pg) {
     $('sFactor').style.setProperty('--p', (S.factor - 1) / .8 * 100 + '%');
     $('sFactorOut').textContent = '× ' + f1.format(S.factor);
     S.key = $('sKey').value.trim();
-    for (const f of ['e5', 'e10', 'diesel']) { const v = parseFloat(String($('tg_' + f).value).replace(',', '.')); S.target[f] = v > .5 && v < 5 ? v : null; }
     save(); compute(); render();
   };
-  ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor', 'sKey', 'tg_e5', 'tg_e10', 'tg_diesel'].forEach(i => $(i).addEventListener('input', upd));
+  ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor', 'sKey'].forEach(i => $(i).addEventListener('input', upd));
   $('sRound').addEventListener('change', upd); $('sRoute').addEventListener('change', upd);
+  $('keyDel')?.addEventListener('click', () => { $('sKey').value = ''; $('sKey').dispatchEvent(new Event('change', {bubbles: true})); $('sKey').dispatchEvent(new Event('input', {bubbles: true})); $('keyRes').textContent = 'Entfernt – es gilt wieder der Key von Tankradar.'; $('keyDel').remove(); });
   $('keyTest').addEventListener('click', async () => {
     const k = $('sKey').value.trim(), out = $('keyRes');
     out.className = 'note';
-    if (!k) { out.textContent = 'Bitte zuerst einen Key einfügen.'; return; }
+    if (!k) { out.textContent = KEY0 ? 'Kein eigener Key – der von Tankradar ist aktiv.' : 'Bitte zuerst einen Key einfügen.'; return; }
     out.textContent = 'Wird geprüft …';
     try {
       const p = S.pos || {lat: 52.52, lng: 13.405};
