@@ -1121,7 +1121,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.19';
+const APP_VERSION = '2026-12-27.20';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1692,7 +1692,7 @@ function locate(quiet) {
     const same = prev && hav(prev.lat, prev.lng, p.coords.latitude, p.coords.longitude) < .3;
     S.pos = {lat: p.coords.latitude, lng: p.coords.longitude, label: same ? prev.label : 'Aktueller Standort', gps: true}; save();
     me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}; drawMe();
-    st.geoOk = true; startWatch();
+    st.geoOk = true; S.gpsAt = Date.now(); save(); startWatch();
     for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
     renderLoc(); loadStations(); if (!same) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
   }, e => {
@@ -2092,7 +2092,7 @@ function renderFlow() {
 
 /* ---------- Darstellung ---------- */
 function renderLoc() {
-  $('locLbl').textContent = st.locating && !(S.pos && S.pos.gps && st.geoOk) ? 'Standort wird gesucht…' : S.pos ? S.pos.label : 'Kein Standort';
+  $('locLbl').textContent = st.locating && !(S.pos && S.pos.gps && st.geoOk) ? 'Standort wird gesucht…' : S.pos ? S.pos.label + (S.pos.gps && !st.geoOk && S.gpsAt && Date.now() - S.gpsAt > 5 * 60e3 ? ` · ${agoTxt(S.gpsAt)}` : '') : 'Kein Standort';
   const live = !!(S.pos && S.pos.gps && watchId != null);
   $('locLive').hidden = !live; $('loc').classList.toggle('live', live);
   $('btnLoc').classList.toggle('busy', st.locating);
@@ -2635,7 +2635,7 @@ const SKW = {
   liste: 'liste kompakt animation bewegung geöffnet entfernung zeit km ersparnis tankfüllung sprit umkreis radius favoriten zuerst',
   start: 'startseite karten tank-tipp tankstand preisentwicklung wann tanken',
   unterw: 'fahrmodus reichweite warnung fahrtrichtung bildschirm display',
-  orte: 'zuhause arbeit adresse suche verlauf orte',
+  orte: 'zuhause arbeit adresse suche verlauf orte standort gps fragen ortung',
   tipp: 'tank-tipp 12-uhr-regel tipp',
   land: 'österreich tschechien länder grenze öffnungszeiten',
   key: 'live preise aktualisieren automatisch tankerkönig quellen',
@@ -2783,7 +2783,7 @@ function setMainHTML() {
     <p class="scap">Unterwegs</p>
     <div class="sgrp">
       ${row('unterw', 'Fahrmodus', `Warnung ab ${S.warnKm} km`)}
-      ${row('orte', 'Orte & Suche', ['home', 'work'].filter(k => S.places?.[k]).map(k => ({home: 'Zuhause', work: 'Arbeit'})[k]).join(', ') || 'Zuhause festlegen')}
+      ${row('orte', 'Standort & Orte', ['home', 'work'].filter(k => S.places?.[k]).map(k => ({home: 'Zuhause', work: 'Arbeit'})[k]).join(', ') || 'Zuhause festlegen')}
       ${row('tipp', 'Tank-Tipp', {auto: 'Automatisch', r12: '12-Uhr-Regel', free: 'Ohne Regel'}[S.rule] || 'Automatisch')}
       ${row('land', 'Länder', [['DE', 1], ['AT', S.at !== false], ['CZ', S.cz !== false]].filter(x => x[1]).map(x => ({DE: '🇩🇪', AT: '🇦🇹', CZ: '🇨🇿'})[x[0]]).join(' '))}
     </div>
@@ -2856,7 +2856,10 @@ function showSettings(pg) {
       ${tgl('wake', 'Bildschirm anlassen', 'Das Display bleibt im Fahrmodus an', S.wake !== false)}
     </div>
     </div>
-    <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Orte & Suche</h2><p class="lead">Zuhause und Arbeit – mit einem Tipp dort.</p>
+    <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Standort & Orte</h2><p class="lead">Zuhause und Arbeit – mit einem Tipp dort.</p>
+    <p class="sub-lbl" style="margin-top:4px">Standort beim Öffnen</p>
+    ${segH('locSeg', [['auto', 'Automatisch'], ['tap', 'Nur auf Tippen']], S.locMode === 'tap' ? 'tap' : 'auto')}
+    <p class="note">${isIOS ? 'iOS fragt bei Web-Apps oft bei jedem Start nach. Mit „Nur auf Tippen“ nimmt Tankradar deinen letzten Ort – neu orten mit dem Pfeil in der Suche.' : 'Mit „Nur auf Tippen“ nimmt Tankradar deinen letzten Ort – neu orten mit dem Pfeil in der Suche.'}</p>
     <div id="orteBody">${orteHTML()}</div>
     </div>
     <div class="spg" data-pg="tipp" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Tank-Tipp</h2><p class="lead">Jetzt tanken oder lieber warten?</p>
@@ -2899,6 +2902,7 @@ function showSettings(pg) {
   seg('rightSeg', v => { S.right = v; const n = $('rightSeg').nextElementSibling; if (n) n.textContent = {save: 'Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.', full: `Was ${f0.format(S.liters)} Liter dort kosten.`, diff: 'Cent unter oder über dem Durchschnitt.'}[v]; });
   seg('distSeg', v => { S.distMode = v; });
   seg('minSeg', v => { S.minSave = +v; });
+  seg('locSeg', v => { S.locMode = v; });
   seg('refSeg', v => { S.refMin = +v; });
   seg('fuelSet', v => { S.fuel = v; sheet.dataset.reload = '1'; });
   $('accRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.accent = b.dataset.v; save(); applyTheme(); $('accRow').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -3032,10 +3036,14 @@ function showLocAsk() {
 }
 // Beim Start: Ist der Standort schon erlaubt, direkt loslegen – sonst erst unser eigener Hinweis
 async function startLoc() {
+  // Gerade erst geortet (unter 10 Min) oder „Nur auf Tippen“: letzten Standort nehmen, iOS gar nicht erst fragen
+  const fresh = S.pos?.gps && S.gpsAt && Date.now() - S.gpsAt < 10 * 60e3;
+  if (S.pos && (S.locMode === 'tap' || fresh)) { loadStations(); renderLoc(); return; }
   let state = '';
   try { state = (await navigator.permissions?.query({name: 'geolocation'}))?.state || ''; } catch {}
   if (state === 'granted' || !navigator.geolocation) return locate();
   if (state === 'denied') { if (S.pos) loadStations(); else { st.err = 'Kein Standortzugriff – such oben nach einem Ort.'; render(); } return; }
+  if (S.locAsked) return locate();   // unseren Hinweis nur einmal zeigen, danach direkt
   if (S.pos) loadStations();   // letzte Position schon mal zeigen
   showLocAsk();
 }
@@ -3255,7 +3263,7 @@ function startWatch(userAsked) {
     const pm = me;
     me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.min(p.coords.accuracy || 0, 2000), hd: p.coords.heading, spd: p.coords.speed};
     if (pm) { if (hav(pm.lat, pm.lng, me.lat, me.lng) > .04) { me.hd2 = bearing(pm.lat, pm.lng, me.lat, me.lng); me.hd2t = Date.now(); } else { me.hd2 = pm.hd2; me.hd2t = pm.hd2t; } }
-    st.geoOk = true;
+    st.geoOk = true; if (!S.gpsAt || Date.now() - S.gpsAt > 60e3) { S.gpsAt = Date.now(); save(); }
     if (follow === 'once') { follow = false; map?.flyTo([me.lat, me.lng], Math.max(map.getZoom(), 15)); }
     drawMe(); moved(); if (driveOn) renderDrive();
   }, e => { if (e.code === 1 && !geoDenied) { geoDenied = true; toast('Kein Standortzugriff – bitte in den iPhone-Einstellungen erlauben'); } }, {enableHighAccuracy: hi, maximumAge: hi ? 5000 : 30000, timeout: 30000});
@@ -3514,7 +3522,8 @@ document.addEventListener('visibilitychange', () => {
   if (driveOn) { keepAwake(); startWatch(true); }
   renderTip();
   const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
-  if (S.pos?.gps || away > 30 * 60e3) locate(true);
+  // Nur nachfragen, wenn iOS den Standort in dieser Sitzung schon freigegeben hat – sonst kein Extra-Fenster
+  if (st.geoOk && S.locMode !== 'tap' && (S.pos?.gps || away > 30 * 60e3)) locate(true);
   else if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true);
 });
 addEventListener('offline', () => { toast('Offline – du siehst die zuletzt geladenen Preise'); render(); });
