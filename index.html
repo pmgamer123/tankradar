@@ -265,6 +265,8 @@ a.srow{text-decoration:none}
 .shead span{display:block;font-size:13px;color:var(--ink2);margin-top:1px}
 .shead span.on{color:var(--good);font-weight:600}.shead span.off{color:var(--bad);font-weight:600}
 .shead::after{content:"›";font-size:24px;color:var(--ink3)}
+.spg .sub-lbl{margin:22px 14px 8px;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.spg .note{margin:8px 14px 0;line-height:1.4}
 .scap{margin:20px 14px -8px;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
 .ver{text-align:center;font-size:12px;color:var(--ink3);margin:22px 0 4px}
 .spg h2+.set,.spg h2+.seg,.spg h2+.note,.spg h2+.sub-lbl,.spg h2+label{margin-top:14px}
@@ -337,7 +339,21 @@ footer a{color:inherit}
 .sheet.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.32,.72,0,1)}
 .grab{position:sticky;top:-6px;display:flex;justify-content:space-between;align-items:center;padding:8px 20px 6px;margin:-6px -20px 0;z-index:2;background:linear-gradient(var(--glass2) 75%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:36px 36px 0 0}
 .grab i{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--ink3)}
-.x{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;margin-left:auto;margin-top:6px}
+.x{width:36px;height:36px;border-radius:50%;background:var(--glass2);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.08),inset 0 0 0 .5px var(--stroke);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);display:grid;place-items:center;margin-left:auto;margin-top:6px;color:var(--ink);transition:transform .2s cubic-bezier(.32,.72,0,1),opacity .25s}
+.x:active{transform:scale(.88)}
+.x svg{width:15px;height:15px;opacity:.75}
+.x.nb{width:auto;margin-left:0;padding:0 14px 0 9px;display:flex;align-items:center;gap:3px;border-radius:18px;font-size:15px;font-weight:600;color:var(--accent);animation:nbIn .35s cubic-bezier(.32,.72,0,1)}
+.x.nb svg{width:19px;height:19px;opacity:1}
+.x.nb[hidden]{display:none}
+.x.nb span{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;transition:max-width .3s cubic-bezier(.32,.72,0,1),opacity .2s}
+.grab.ttl .x.nb{padding:0 9px}
+.grab.ttl .x.nb span{max-width:0;opacity:0}
+.x:focus:not(:focus-visible){outline:none}
+@keyframes nbIn{from{opacity:0;transform:translateX(10px)}}
+.gt{position:absolute;left:50%;top:21px;transform:translateX(-50%) translateY(4px);max-width:46%;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.32,.72,0,1)}
+.grab.ttl .gt{opacity:1;transform:translateX(-50%)}
+.spg .sback{display:none}
+.spg h2{margin-top:6px}
 .x svg{width:14px;height:14px}
 .sheet h2{margin:0;font-size:24px;line-height:1.15}
 .sheet h3{margin:22px 0 10px;font-size:17px}
@@ -975,13 +991,13 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 <div class="toast g" id="toast" role="status"></div>
 <div id="scrim"></div>
 <section class="sheet g" id="sheet" role="dialog" aria-modal="true" aria-label="Details">
-  <div class="grab" id="grab"><i></i><button type="button" class="x" id="sheetX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="grab" id="grab"><i></i><button type="button" class="x nb" id="sheetBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg><span id="sheetBackT">Einstellungen</span></button><b class="gt" id="sheetTitle" aria-hidden="true"></b><button type="button" class="x" id="sheetX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="sheetBody"></div>
 </section>
 
 <script>
 {
-const APP_VERSION = '2026-12-27.5';
+const APP_VERSION = '2026-12-27.6';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -2295,6 +2311,14 @@ function render() {
 /* ---------- Sheet ---------- */
 const sheet = $('sheet');
 let lastFocus = null;
+// Kopfzeile im Sheet: Zurück-Taste und kleiner Titel beim Scrollen (wie in iOS)
+function sheetNav() {
+  const pg = sheet.dataset.mode === 'settings' ? $('sheetBody').querySelector('.spg:not([hidden])') : null;
+  const sub = pg && pg.dataset.pg !== 'main';
+  $('sheetBack').hidden = !sub;
+  $('sheetTitle').textContent = pg?.querySelector('h2')?.textContent || '';
+  $('grab').classList.toggle('ttl', !!pg && sheet.scrollTop > 46);
+}
 function openSheet(html, label) {
   if (!sheet.classList.contains('on')) lastFocus = document.activeElement;
   $('sheetBody').innerHTML = html; sheet.setAttribute('aria-label', label);
@@ -2303,6 +2327,7 @@ function openSheet(html, label) {
   const fresh = !sheet.classList.contains('on');
   if (fresh) { document.querySelector('.wrap').style.transformOrigin = `50% ${scrollY + innerHeight * .45}px`; sheet.classList.add('opening'); clearTimeout(sheet._op); sheet._op = setTimeout(() => sheet.classList.remove('opening'), 700); }
   sheet.classList.add('on'); $('scrim').classList.add('on'); document.body.classList.add('lock', 'sheeton');
+  sheetNav();
   setTimeout(() => $('sheetX').focus({preventScroll: true}), 60);
 }
 function closeSheet() {
@@ -2608,6 +2633,7 @@ function showSettings(pg) {
     if (pg === 'main') $('setMain').innerHTML = setMainHTML();
     sheet.scrollTop = 0; $('sheetBody').scrollTop = 0;
     void $('sheetBody').offsetWidth; $('sheetBody').querySelector(`.spg[data-pg="${pg}"]`)?.classList.add(pg === 'main' ? 'back' : 'in');
+    sheetNav();
   });
   if (pg) $('sheetBody').querySelector(`[data-go="${pg}"]`)?.click();
   const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); setSeg($(id), b.dataset.v); save(); compute(); render(); });
@@ -3102,6 +3128,8 @@ $('hero').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ===
 $('banner').addEventListener('click', e => { if (e.target.closest('[data-act=settings]')) showSettings('key'); });
 $('scrim').addEventListener('click', closeSheet);
 $('sheetX').addEventListener('click', closeSheet);
+$('sheetBack').addEventListener('click', () => $('sheetBody').querySelector('.spg:not([hidden]) .sback')?.click());
+sheet.addEventListener('scroll', () => { if (sheet.dataset.mode === 'settings') $('grab').classList.toggle('ttl', sheet.scrollTop > 46); }, {passive: true});
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
 $('tFav').addEventListener('click', e => {
