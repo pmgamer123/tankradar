@@ -642,6 +642,27 @@ footer a{color:inherit}
 .ob li b{display:block}
 .ob li span{color:var(--ink2);font-size:14px}
 .ob .e{font-size:22px;line-height:1.2;flex:none;width:28px;text-align:center}
+.lask{text-align:center;padding:8px 4px 4px}
+.laic{position:relative;width:96px;height:96px;margin:6px auto 16px}
+.laic img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.lapin{position:absolute;right:-10px;bottom:-10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,122,255,.4);animation:lapulse 2.2s ease-in-out infinite}
+.lapin svg{width:22px;height:22px}
+@keyframes lapulse{50%{transform:translateY(-3px)}}
+html.calm .lapin{animation:none}
+.lask h2{font-size:26px;line-height:1.15;margin:0 10px}
+.lask>p{margin:10px 8px 0;font-size:16px;color:var(--ink2);line-height:1.4}
+.lapt{list-style:none;padding:0;margin:18px auto 0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.lapt li{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:var(--fill);font-size:14px;font-weight:600}
+.lapt i{font-style:normal}
+.step p b{display:inline;font-size:inherit}
+.btn.lago{display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;margin-top:22px;font-size:17px}
+.btn.lago svg{display:inline-block;flex:none;width:20px;height:20px;margin:0}
+.lano{width:100%;height:48px;margin-top:8px;background:none;color:var(--accent)}
+.lahint{margin:14px 6px 4px;font-size:13px;color:var(--ink3);line-height:1.4}
+.whero{text-align:center;padding-top:4px}
+.whero img{width:76px;height:76px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.whero h2{margin:12px 0 0}
+.whero p{margin:6px 10px 0;font-size:15px;color:var(--ink2)}
 .step{border-radius:20px;background:var(--fill);padding:14px;margin-top:12px}
 .step b{display:block;font-size:16px}
 .step p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
@@ -1100,7 +1121,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.18';
+const APP_VERSION = '2026-12-27.19';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -2490,6 +2511,7 @@ function closeSheet() {
   sheet.style.transform = '';
   if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
   if (sheet.dataset.mode === 'welcome' && !S.onb) { S.onb = 1; save(); if (!S.pos) locate(); }
+  if (sheet.dataset.mode === 'locask' && !S.locAsked) { S.locAsked = Date.now(); save(); if (S.pos) loadStations(); else render(); }
   sheet.dataset.mode = '';
   lastFocus?.focus?.({preventScroll: true});
 }
@@ -2970,15 +2992,15 @@ async function shareApp() {
 /* ---------- Willkommen, Datenschutz, Quellen ---------- */
 function showWelcome() {
   sheet.dataset.mode = 'welcome';
-  openSheet(`<h2>Willkommen bei Tankradar</h2>
-    <p class="note" style="font-size:15px;margin:8px 2px 0">Die günstigste Tankstelle in deiner Nähe – und ob sich der Umweg lohnt.</p>
+  openSheet(`<div class="whero"><img src="icon-180.png" alt=""><h2>Willkommen bei Tankradar</h2>
+    <p>Die günstigste Tankstelle in deiner Nähe – und ob sich der Umweg lohnt.</p></div>
     <ul class="ob">
       <li><span class="e">⛽️</span><div><b>Live-Preise im Umkreis bis 50 km</b><span>Ganz Deutschland – in Grenznähe auch Österreich und Tschechien</span></div></li>
       <li><span class="e">🧮</span><div><b>Lohnt sich der Umweg?</b><span>Gerechnet mit deinem Verbrauch und dem echten Weg</span></div></li>
       <li><span class="e">🛣️</span><div><b>Tanken auf der Strecke</b><span>Die günstigsten Stopps entlang deiner Route</span></div></li>
       <li><span class="e">🔒</span><div><b>Ohne Konto, ohne Werbung</b><span>Alles bleibt auf deinem Gerät</span></div></li>
     </ul>
-    <div class="step"><b>1. Standort</b><p>Damit Tankradar die Tankstellen um dich findet. Oder such einfach nach einem Ort.</p><button type="button" class="btn pri" id="obLoc">${S.pos?.gps ? '✓ Standort ist freigegeben' : 'Standort verwenden'}</button></div>
+    <div class="step"><b>1. Standort</b><p>Damit Tankradar die Tankstellen um dich findet. Dein iPhone fragt gleich nach – tippe auf <b>„Erlauben“</b>.</p><button type="button" class="btn pri lago" id="obLoc">${S.pos?.gps ? '✓ Standort ist freigegeben' : PIN + 'Standort verwenden'}</button></div>
     ${KEY0 ? '' : `<div class="step"><b>2. Live-Preise (kostenlos)</b><p>Für echte Preise brauchst du einen kostenlosen Key von Tankerkönig – dauert eine Minute. Bis dahin: Beispielpreise.</p>
       <div class="two"><a class="btn" href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">Key holen</a><button type="button" class="btn" id="obKey">${apiKey() ? '✓ Key eingetragen' : 'Key eintragen'}</button></div></div>`}
     ${standalone() ? '' : `<div class="step"><b>${KEY0 ? 2 : 3}. Als App installieren</b><p>${isIOS ? 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.' : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar wie eine echte App.</p></div>`}
@@ -2988,6 +3010,34 @@ function showWelcome() {
   $('obKey')?.addEventListener('click', () => { S.onb = 1; save(); showSettings('key'); setTimeout(() => $('sKey')?.focus(), 350); });
   $('obGo').addEventListener('click', () => { S.onb = 1; save(); closeSheet(); if (!S.pos) locate(); });
   $('obPriv').addEventListener('click', e => { e.preventDefault(); showPrivacy(); });
+}
+// Vor der iOS-Abfrage: eigener, schöner Hinweis – iOS selbst zeigt leider immer die Web-Adresse
+const PIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 6.1 11.4 6.4 11.7.3.3.9.3 1.2 0 .3-.3 6.4-6.5 6.4-11.7a7 7 0 0 0-7-7Zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>';
+function showLocAsk() {
+  sheet.dataset.mode = 'locask';
+  openSheet(`<div class="lask">
+    <div class="laic"><img src="icon-180.png" alt=""><span class="lapin">${PIN}</span></div>
+    <h2>Tankradar braucht deinen Standort</h2>
+    <p>Damit du sofort die günstigsten Tankstellen um dich herum siehst – unterwegs immer aktuell.</p>
+    <ul class="lapt">
+      <li><i>🔒</i>Bleibt auf deinem Gerät</li>
+      <li><i>⏱️</i>Nur solange die App offen ist</li>
+    </ul>
+    <button type="button" class="btn pri lago" id="laGo">${PIN}Standort verwenden</button>
+    <button type="button" class="btn lano" id="laNo">Lieber einen Ort suchen</button>
+    <p class="lahint">Gleich fragt dein iPhone nach – tippe dort auf <b>„Erlauben“</b>. ${isIOS ? 'Damit es nicht jedes Mal fragt: Einstellungen › Apps › Safari › Standort › <b>Erlauben</b>.' : ''}</p>
+  </div>`, 'Standort');
+  $('laGo').addEventListener('click', () => { S.locAsked = Date.now(); save(); closeSheet(); locate(); });
+  $('laNo').addEventListener('click', () => { S.locAsked = Date.now(); save(); closeSheet(); setTimeout(() => $('q').focus(), 350); if (S.pos) loadStations(); else render(); });
+}
+// Beim Start: Ist der Standort schon erlaubt, direkt loslegen – sonst erst unser eigener Hinweis
+async function startLoc() {
+  let state = '';
+  try { state = (await navigator.permissions?.query({name: 'geolocation'}))?.state || ''; } catch {}
+  if (state === 'granted' || !navigator.geolocation) return locate();
+  if (state === 'denied') { if (S.pos) loadStations(); else { st.err = 'Kein Standortzugriff – such oben nach einem Ort.'; render(); } return; }
+  if (S.pos) loadStations();   // letzte Position schon mal zeigen
+  showLocAsk();
 }
 function showPrivacy() {
   sheet.dataset.mode = 'info';
@@ -3516,7 +3566,7 @@ if (S.pos) { if (st.stations.length) render(); setTimeout(() => { if (st.locatin
 if (S.pos && !navigator.geolocation) loadStations();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Erster Start: erst kurz erklären, dann nach dem Standort fragen
-if (!S.onb) { render(); showWelcome(); } else locate();
+if (!S.onb) { render(); showWelcome(); } else startLoc();
 }
 </script>
 </body>
