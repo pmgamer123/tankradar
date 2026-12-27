@@ -185,6 +185,18 @@ html.dark .seg .th.lift,html.dark .tabs .th.lift{background:rgba(255,255,255,.14
 .row label,.row>span{font-size:15px;font-weight:600}
 .row output{font-size:15px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 .sub-lbl{font-size:15px;font-weight:600;margin:18px 0 8px}
+.dstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.dstat div{background:var(--fill);border-radius:18px;padding:14px 8px 12px;text-align:center}
+.dstat b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dstat span{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.dsize{margin:10px 4px 0;font-size:13px;color:var(--ink2);text-align:center}
+.snote{margin:8px 14px 0;font-size:13px;line-height:1.35;color:var(--ink2)}
+.srow.act::after{content:none}
+.srow .lb small{display:block;font-size:13px;color:var(--ink2);margin-top:1px}
+.srow.act{min-height:60px}
+.srow.red .lb{color:var(--bad)}
+.srow.sure{background:var(--badbg)}
+.srow .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
 .sgrp{border-radius:18px;background:var(--fill);overflow:hidden;margin-top:14px}
 .srow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;text-align:left;color:var(--ink);position:relative}
 .srow+.srow::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--ink3)}
@@ -928,7 +940,7 @@ html.dark #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness
 
 <script>
 {
-const APP_VERSION = '2026-12-27.3';
+const APP_VERSION = '2026-12-27.4';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1275,7 +1287,7 @@ let CZ = null, czLoading = null;
 const loadCZ = () => czLoading || (czLoading = Promise.all([
   fetch('data/cz.json?d=' + new Date().toISOString().slice(0, 13), {cache: 'no-cache'}).then(r => r.json()),
   fetch('data/cz-stations.json', {cache: 'no-cache'}).then(r => r.json())
-]).then(([d, l]) => (CZ = {...d, list: (l.s || []).map(a => ({id: 'cz-' + a[0], lat: a[1], lng: a[2], brand: a[3], name: a[4], city: a[5], street: a[6], oh: a[7]}))})).catch(() => { czLoading = null; return null; }));
+]).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => Promise.all([fetch('data/cz.json?r=' + Date.now()).then(r => r.json()), fetch('data/cz-stations.json?r=' + Date.now()).then(r => r.json())]))).then(([d, l]) => (CZ = {...d, list: (l.s || []).map(a => ({id: 'cz-' + a[0], lat: a[1], lng: a[2], brand: a[3], name: a[4], city: a[5], street: a[6], oh: a[7]}))})).catch(() => { czLoading = null; return null; }));
 const czDay = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Prague'}).format(new Date());
 const czCap = () => (CZ && CZ.max && CZ.rate && (!CZ.valid?.to || czDay() <= CZ.valid.to) && (!CZ.valid?.from || czDay() >= CZ.valid.from) ? CZ.max : null);
 const OWN_DAYS = 3;
@@ -2381,6 +2393,33 @@ const SICO = {
   daten: ['#636366', '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'],
   about: ['#8e8e93', '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-width="2.4"/>'],
 };
+// Daten-Seite: Übersicht, Backup, Löschen
+const ARI = (c, p) => `<i class="sico" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>`;
+function datenHTML() {
+  const nSt = Object.keys(HIST.st).length, nPr = Object.values(HIST.st).reduce((a, x) => a + x.length, 0) + HIST.area.length, nFav = Object.keys(S.favs).length;
+  const kb = ['tankradar', 'tankradar-hist', 'tankradar-hours', 'tankradar-last', 'tankradar-log'].reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0) / 1024;
+  const n0 = new Intl.NumberFormat('de-DE');
+  const bk = S.bkAt ? `Zuletzt ${new Date(S.bkAt).toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}` : 'Noch nie gesichert';
+  const old = !S.bkAt || Date.now() - S.bkAt > 30 * DAY;
+  return `<div class="dstat">
+      <div><b>${n0.format(nFav)}</b><span>Favoriten</span></div>
+      <div><b>${n0.format(nSt)}</b><span>Tankstellen</span></div>
+      <div><b>${n0.format(nPr)}</b><span>Preise</span></div>
+    </div>
+    <p class="dsize">Belegt ${kb < 1000 ? f0.format(Math.max(1, kb)) + ' KB' : f1.format(kb / 1024) + ' MB'} · nur auf diesem Gerät</p>
+    <p class="scap">Backup</p>
+    <div class="sgrp">
+      <button type="button" class="srow act" id="bkSave">${ARI('#34c759', '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/>')}<span class="lb">Backup sichern<small>${bk}</small></span>${old ? '<span class="dot" aria-label="Empfohlen"></span>' : ''}</button>
+      <button type="button" class="srow act" id="bkLoad">${ARI('#007aff', '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/>')}<span class="lb">Backup laden<small>Aus einer gesicherten Datei</small></span></button>
+    </div>
+    <p class="snote">Sichere am besten in iCloud Drive oder „Dateien“ – so ist nichts weg, wenn du das Handy wechselst.</p>
+    <p class="scap">Löschen</p>
+    <div class="sgrp">
+      <button type="button" class="srow act red" id="histDel">${ARI('#ff9500', '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5M12 8v4.5l3 2"/>')}<span class="lb">Preisverlauf löschen<small>Favoriten und Einstellungen bleiben</small></span></button>
+      <button type="button" class="srow act red" id="allDel">${ARI('#ff3b30', '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/>')}<span class="lb">Alles zurücksetzen<small>Wie frisch installiert</small></span></button>
+    </div>
+    `;
+}
 function setMainHTML() {
   const tg = ['e5', 'e10', 'diesel'].filter(f => S.target[f]);
   const nc = CARDS.filter(([k]) => S.cards[k] !== false).length;
@@ -2405,7 +2444,7 @@ function setMainHTML() {
     <p class="scap">Daten</p>
     <div class="sgrp">
       ${row('key', 'Live-Preise', apiKey() ? 'Aktiv' : 'Kein Key', !apiKey())}
-      ${row('daten', 'Daten & Backup', `${Object.keys(S.favs).length} Favoriten`)}
+      ${row('daten', 'Daten & Backup', !S.bkAt ? 'Kein Backup' : `${Object.keys(S.favs).length} Favoriten`)}
       ${row('about', 'Über Tankradar', standalone() ? '' : 'App installieren')}
     </div>`;
 }
@@ -2475,14 +2514,8 @@ function showSettings(pg) {
     <div class="keyrow"><button type="button" class="btn" id="keyTest">Key prüfen</button><span class="note" id="keyRes" style="margin:0"></span></div>
     <p class="note">${KEY0 ? 'Tankradar bringt schon einen Key mit – du musst nichts eintragen. Hast du einen eigenen, kannst du ihn hier einfügen.' : 'Ohne Key siehst du nur Beispielpreise.'} Einen eigenen Key bekommst du kostenlos auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a>: registrieren, Key aus der E-Mail hier einfügen. Er bleibt nur auf deinem Gerät.</p>
     </div>
-    <div class="spg" data-pg="daten" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Deine Daten</h2><p class="lead">Gespeichert: ${Object.keys(HIST.st).length} Tankstellen mit ${HIST.area.length} Preisen im Verlauf und ${Object.keys(S.favs).length} Favoriten.</p>
-    <p class="note" style="margin-top:0">Alles liegt nur auf diesem Gerät. Sichere es ab und zu – vor allem, bevor du das Handy wechselst.</p>
-    <div class="setbtns">
-      <button type="button" class="btn" id="bkSave">Backup sichern</button>
-      <button type="button" class="btn" id="bkLoad">Backup laden</button>
-      <button type="button" class="btn" id="histDel">Verlauf löschen</button>
-      <button type="button" class="btn danger" id="allDel">Alles löschen</button>
-    </div>
+    <div class="spg" data-pg="daten" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Daten & Backup</h2>
+    ${datenHTML()}
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     </div>
     <div class="spg" data-pg="about" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Über Tankradar</h2><p class="lead">Günstig tanken in Deutschland, Österreich und Tschechien – ohne Werbung und ohne Konto.</p><p class="sub-lbl" style="margin-top:4px">Als App installieren</p>
@@ -2551,7 +2584,7 @@ function showSettings(pg) {
       out.className = 'note ' + (j.ok ? 'okc' : 'errc');
     } catch { out.textContent = 'Keine Internetverbindung.'; out.className = 'note errc'; }
   });
-  const sure = (b, txt, fn) => { if (!b.dataset.sure) { b.dataset.sure = 1; b.dataset.old = b.textContent; b.textContent = txt; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = b.dataset.old; } }, 4000); return; } fn(); };
+  const sure = (b, txt, fn) => { const t = b.querySelector('.lb') || b; if (!b.dataset.sure) { b.dataset.sure = 1; b.dataset.old = t.innerHTML; t.innerHTML = `${txt}<small>Zum Bestätigen noch mal tippen</small>`; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; t.innerHTML = b.dataset.old; b.classList.remove('sure'); } }, 4000); return; } fn(); };
   $('bkSave').addEventListener('click', backup);
   $('bkLoad').addEventListener('click', () => $('bkFile').click());
   $('bkFile').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; });
@@ -2571,12 +2604,14 @@ function backup() {
   const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
   try {
     const file = new File([blob], name, {type: 'application/json'});
-    if (navigator.canShare?.({files: [file]})) { navigator.share({files: [file], title: 'Tankradar-Backup'}).catch(() => {}); return; }
+    if (navigator.canShare?.({files: [file]})) { navigator.share({files: [file], title: 'Tankradar-Backup'}).then(bkDone).catch(() => {}); return; }
   } catch {}
+  bkDone();
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   toast('Backup gespeichert');
 }
+function bkDone() { S.bkAt = Date.now(); save(); }
 async function restore(file) {
   try {
     const d = JSON.parse(await file.text());
