@@ -1,5 +1,5 @@
 // Tankradar: App offline verfügbar machen, Marken-Logos zwischenspeichern
-const C = 'tankradar-v39';
+const C = 'tankradar-v41';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -10,6 +10,18 @@ self.addEventListener('fetch', e => {
   // Mitgelieferte Logos: aus dem Speicher, sonst laden
   if (u.origin === location.origin && u.pathname.includes('/logos/') && u.pathname.endsWith('.png')) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok) { const c = res.clone(); caches.open(C).then(x => x.put(e.request, c)); } return res; })));
+    return;
+  }
+  // Seitenaufruf (App öffnen / neu laden): frisch aus dem Netz, sonst aus dem Speicher – nie eine leere Seite.
+  // Safari zeigt eine weiße Seite, wenn eine Antwort des Service Workers umgeleitet wurde – deshalb sauber kopieren.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(r => {
+      if (!r.ok) throw 0;
+      const clean = r.redirected ? new Response(r.body, {status: r.status, statusText: r.statusText, headers: r.headers}) : r;
+      const c = clean.clone(); caches.open(C).then(x => x.put('index.html', c));
+      return clean;
+    }).catch(() => caches.match('index.html', {ignoreSearch: true}).then(r => r || caches.match('./', {ignoreSearch: true}))
+      .then(r => r || new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:17px -apple-system,sans-serif;text-align:center;padding:30vh 24px;color:#333"><b>Tankradar ist gerade offline</b><p>Prüf deine Verbindung und öffne die App noch einmal.</p><button onclick="location.reload()" style="font:inherit;padding:10px 20px;border-radius:12px;border:0;background:#007aff;color:#fff">Neu laden</button>', {headers: {'Content-Type': 'text/html; charset=utf-8'}}))));
     return;
   }
   if (u.origin === location.origin) {

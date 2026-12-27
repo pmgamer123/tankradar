@@ -1100,7 +1100,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.16';
+const APP_VERSION = '2026-12-27.18';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1713,17 +1713,22 @@ async function search(q) {
 const ROUTE = {};
 let routeAt = 0, routeFail = 0, routeBusy = false, routeTimer = 0;
 const okey = () => (S.pos ? `${S.pos.lat.toFixed(2)},${S.pos.lng.toFixed(2)}` : '');
-const routeOf = s => { const e = ROUTE[s.id]; return S.route !== false && e && !e.bad && e.o === okey() ? e : null; };
+S.route = true; S.factor = 1.3;   // immer echte Strecke; 1,3 nur als stille Schätzung, bis sie geladen ist
+const routeOf = s => { const e = ROUTE[s.id]; return e && !e.bad && e.o === okey() ? e : null; };
 async function loadRoutes() {
-  if (!S.pos || S.route === false || routeBusy || st.loading) return;
+  if (!S.pos || routeBusy || st.loading) return;
   if (Date.now() - routeFail < 5 * 60e3) return;
   if (Date.now() - routeAt < 15e3) { if (!routeTimer) routeTimer = setTimeout(() => { routeTimer = 0; loadRoutes(); }, 15e3 - (Date.now() - routeAt) + 50); return; }
   const ok = okey();
   const pool = [...st.stations.filter(x => x.dist <= S.rad + .05), ...(st.atAll || []).filter(x => x.dist > S.rad && x.dist <= 45)];
-  const cand = pool.filter(x => !(ROUTE[x.id] && ROUTE[x.id].o === ok)).sort((a, b) => a.dist - b.dist).slice(0, 80);
-  if (!cand.length) return;
+  const all = pool.filter(x => !(ROUTE[x.id] && ROUTE[x.id].o === ok)).sort((a, b) => a.dist - b.dist).slice(0, 270);
+  if (!all.length) return;
   routeBusy = true; routeAt = Date.now();
   try {
+   for (let b = 0; b < all.length; b += 90) {
+    if (b) await new Promise(r => setTimeout(r, 1100));
+    if (okey() !== ok) break;
+    const cand = all.slice(b, b + 90);
     const o = {lat: S.pos.lat, lng: S.pos.lng};
     const coords = [o, ...cand].map(p => `${(+p.lng).toFixed(5)},${(+p.lat).toFixed(5)}`).join(';');
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
@@ -1737,10 +1742,12 @@ async function loadRoutes() {
       ROUTE[x.id] = sane ? {km: d / 1000, min: t / 60, o: ok} : {o: ok, bad: true};
     });
     if (okey() === ok) { compute(); render(); }
+   }
   } catch { routeFail = Date.now(); }
   routeBusy = false;
 }
-const distTxt = r => (r.min != null ? (S.distMode === 'km' ? km(r.road) : S.distMode === 'min' ? `${Math.max(1, Math.round(r.min))} Min` : `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}`) : km(r.dist));
+const wkm = s => km(routeOf(s)?.km ?? s.dist * S.factor);   // Weg-km (geschätzt, bis die Strecke geladen ist)
+const distTxt = r => (r.min != null ? (S.distMode === 'km' ? km(r.road) : S.distMode === 'min' ? `${Math.max(1, Math.round(r.min))} Min` : `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}`) : wkm(r));
 
 /* ---------- Schnellauswahl: Standort, Zuhause, Arbeit, letzte Orte ---------- */
 function goPlace(p, remember) {
@@ -2096,7 +2103,7 @@ function renderFavs() {
   if (!list.length) return;
   $('favInfo').textContent = `${list.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
-    ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(placeOf(r) || r.street || '')} · ${km(r.dist)}</div>
+    ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(placeOf(r) || r.street || '')} · ${wkm(r)}</div>
     <div class="pr">${r.missing ? missPrice(r) : price(r.p)}</div>${r.missing ? `<span class="ad ms ${r.closed ? 'cl' : ''}">${missTxt(r)}${r.last ? `<br><span style="font-weight:500;opacity:.8">${lastTxt(r)}</span>` : ''}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
 }
 
@@ -2218,7 +2225,7 @@ async function initDriveMap() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(dmap);
     dLayer = L.layerGroup().addTo(dmap);
     dmap.on('dragstart', () => { dFollow = false; $('dRe').hidden = false; });
-    const p = me || S.pos; dmap.setView(p ? [p.lat, p.lng] : [51.16, 10.45], p ? 14 : 6);
+    const p = me || S.pos; dmap.setView(p ? [p.lat, p.lng] : [51.16, 10.45], p ? 13 : 6);
   }
   dmap.invalidateSize();
   dPins = ''; dFit = ''; renderDrive();
@@ -2280,8 +2287,9 @@ function driveMap(top, sel, hd) {
   const fk = `${sel?.id || ''}|${p.lat.toFixed(3)},${p.lng.toFixed(3)}`;
   if (fk === dFit) return; dFit = fk;
   const topH = 90 + (document.querySelector('.dwarn') ? 50 : 0), cardH = ($('dCard').offsetHeight || 260) + 30;
-  if (sel) dmap.fitBounds(L.latLngBounds([ll, [sel.lat, sel.lng]]), {paddingTopLeft: [50, topH], paddingBottomRight: [50, cardH], maxZoom: 16, animate: true});
-  else dmap.setView(ll, 14, {animate: true});
+  // etwas weiter raus, damit man die Umgebung sieht
+  if (sel) { dmap.fitBounds(L.latLngBounds([ll, [sel.lat, sel.lng]]), {paddingTopLeft: [70, topH + 30], paddingBottomRight: [70, cardH + 30], maxZoom: 14, animate: true}); }
+  else dmap.setView(ll, 13, {animate: true});
 }
 // Große Tankstellen-Karte wie im Fahrmodus (Startseite, Favoriten, Karte)
 const GOSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg>';
@@ -2421,7 +2429,7 @@ function render() {
   } else {
     const b = st.best || ref;
     const avg = rows.reduce((s, r) => s + r.p, 0) / rows.length;
-    const msg = st.best ? `ggü. ${esc(tname(ref))} (${km(ref.dist)}) bei ${f0.format(S.liters)} l – Anfahrt schon abgezogen` : '';
+    const msg = st.best ? `ggü. ${esc(tname(ref))} (${wkm(ref)}) bei ${f0.format(S.liters)} l – Anfahrt schon abgezogen` : '';
     hero.dataset.id = b.id;
     hero.innerHTML = `<div class="xhead"><span class="lbl">${st.best ? 'Bester Deal' : 'Am besten'} · ${FUEL[S.fuel]}</span>${st.at ? `<span class="xlive"><i></i>${st.demo ? 'Beispiel' : 'Live'} · ${ago(st.at)}</span>` : ''}</div>
       ${xMain(b)}${xBot(b, st.best ? xSave(b) : '<span class="xsv ref">Weiter fahren lohnt nicht</span>')}
@@ -2535,7 +2543,7 @@ function showDetail(id) {
   const pts = stationSeries(r);
   const o = openInfo(r), hrs = hrsOf(r);
   const open = `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`;
-  const way2 = r.road != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : `${km(r.dist)} Luftlinie`;
+  const way2 = r.road != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : wkm(r);
   const capP = f => (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]);
   const tr = trend(r).replace(/<[^>]+>/g, '');
   const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
@@ -2556,7 +2564,7 @@ function showDetail(id) {
     ${r.cz ? czInfo(r) : ''}
     ${ref ? `<section class="dvc"><h3>Lohnt sich die Fahrt?</h3>${verdict}
       <details class="dvd"><summary>Rechnung ansehen</summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
-      <p class="hint">Mit ${f0.format(S.liters)} l, ${f1.format(S.cons)} l/100 km und ${r.road != null ? 'echter Strecke' : `Luftlinie × ${f1.format(S.factor)}`} gerechnet.</p></details></section>` : ''}
+      <p class="hint">Mit ${f0.format(S.liters)} l, ${f1.format(S.cons)} l/100 km und echter Strecke gerechnet.</p></details></section>` : ''}
     <section class="dvc" id="dHoursC" ${hrs ? '' : 'hidden'}><h3>Öffnungszeiten</h3><div class="hours wk" id="dHours">${weekHTML(hrs)}</div></section>
     <section class="dvc" id="dAmC" hidden><h3>Ausstattung</h3><div class="amen" id="dAm"></div><p class="amsrc">Laut OpenStreetMap – kann unvollständig sein</p></section>
     <section class="dvc"><h3>Preisverlauf · ${FUEL[S.fuel]}</h3><div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div></section>
@@ -2600,7 +2608,7 @@ const installHTML = () => standalone() ? '<p class="note" style="margin-top:0">T
   : '<p class="note" style="margin-top:0">Im Browser-Menü <b>App installieren</b> wählen.</p>';
 const SKW = {
   auto: 'verbrauch tank tankgröße tankmenge liter auto',
-  umweg: 'umweg strecke rückfahrt luftlinie bester deal mindest ersparnis lohnt',
+  umweg: 'umweg strecke rückfahrt bester deal mindest ersparnis lohnt',
   look: 'design dunkel hell farbe akzent logos navigation apple google karten navi öffnen start',
   liste: 'liste kompakt animation bewegung geöffnet entfernung zeit km ersparnis tankfüllung sprit umkreis radius favoriten zuerst',
   start: 'startseite karten tank-tipp tankstand preisentwicklung wann tanken',
@@ -2742,7 +2750,7 @@ function setMainHTML() {
     <p class="scap">Auto & Rechnen</p>
     <div class="sgrp">
       ${row('auto', 'Dein Auto', `${f1.format(S.cons)} l/100 km`)}
-      ${row('umweg', 'Umweg-Rechnung', S.route !== false ? 'echte Strecke' : `× ${f1.format(S.factor)}`)}
+      ${row('umweg', 'Umweg-Rechnung', S.round ? 'hin & zurück' : 'nur Hinweg')}
     </div>
     <p class="scap">Anzeige</p>
     <div class="sgrp">
@@ -2778,10 +2786,6 @@ function showSettings(pg) {
     <div class="spg" data-pg="umweg" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Umweg-Rechnung</h2><p class="lead">So rechnet Tankradar, ob sich die Fahrt lohnt.</p>
     <div class="set">
       <div><label for="sRound">Hin- und Rückfahrt<small>Zählt den Rückweg mit – aus = nur der Hinweg</small></label><input id="sRound" type="checkbox" class="sw" ${S.round ? 'checked' : ''}></div>
-      <div><label for="sRoute">Echte Fahrstrecke<small>Rechnet mit dem echten Weg und der Fahrzeit</small></label><input id="sRoute" type="checkbox" class="sw" ${S.route !== false ? 'checked' : ''}></div>
-      <div class="rng"><div class="row"><label for="sFactor">Straße statt Luftlinie</label><output id="sFactorOut">× ${f1.format(S.factor)}</output></div>
-        <input id="sFactor" type="range" min="1" max="1.8" step="0.1" value="${S.factor}" style="--p:${(S.factor - 1) / .8 * 100}%">
-        <small>Nur falls die echte Strecke nicht lädt. Straßen sind meist 20–40 % länger.</small></div>
     </div>
     <p class="sub-lbl">„Bester Deal“ erst ab</p>
     ${segH('minSeg', [['0', 'Immer'], ['0.5', '0,50 €'], ['1', '1 €'], ['2', '2 €']], String(S.minSave || 0))}
@@ -2891,14 +2895,11 @@ function showSettings(pg) {
     if (l > 0 && l < 300 && l !== S.liters) { S.liters = l; S.autoL = false; }
     const tk = parseFloat(String($('sTank').value).replace(',', '.'));
     if (tk >= 10 && tk <= 250 && tk !== S.tank) { S.tank = tk; if (S.autoL && levelNow() != null) S.liters = Math.max(5, Math.round(S.tank * (1 - S.level.v))); }
-    S.round = $('sRound').checked; S.route = $('sRoute').checked;
-    S.factor = +$('sFactor').value;
-    $('sFactor').style.setProperty('--p', (S.factor - 1) / .8 * 100 + '%');
-    $('sFactorOut').textContent = '× ' + f1.format(S.factor);
+    S.round = $('sRound').checked;
     save(); compute(); render();
   };
-  ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor'].forEach(i => $(i).addEventListener('input', upd));
-  $('sRound').addEventListener('change', upd); $('sRoute').addEventListener('change', upd);
+  ['sCons', 'sLit', 'sTank', 'sRound'].forEach(i => $(i).addEventListener('input', upd));
+  $('sRound').addEventListener('change', upd);
   // Suche in den Einstellungen
   $('sheetBody').addEventListener('input', e => {
     if (e.target.id !== 'setQ') return;
@@ -2999,7 +3000,7 @@ function showPrivacy() {
       <li>Tankerkönig – Preise und Öffnungszeiten in Deutschland</li>
       <li>E-Control – Preise in Österreich (nur in Grenznähe, abschaltbar)</li>
       <li>OpenStreetMap Nominatim – Ortssuche und Ortsname zu deinem Standort</li>
-      <li>OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit (abschaltbar)</li>
+      <li>OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit</li>
       <li>OpenStreetMap-Kartenkacheln – nur im Bereich Karte</li>
       <li>OpenStreetMap Overpass – Ausstattung einer Tankstelle (Shop, Waschanlage …), nur wenn du sie öffnest</li>
       <li>GitHub Pages – stellt die App bereit; tschechische Höchstpreise und Tankstellen kommen als Datei von dort</li>
@@ -3054,7 +3055,7 @@ function renderFavPage() {
     const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">+${eur(-r.save)}</span>`;
     return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}</div>${listAddr(r) ? `<div class="ad">${esc(listAddr(r))}</div>` : ''}
-      <div class="meta"><span>${km(r.dist)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
+      <div class="meta"><span>${wkm(r)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
       ${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
       <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('')}</ul>`;
@@ -3483,9 +3484,14 @@ async function checkUpdate() {
       const b = document.createElement('div');
       b.className = 'banner g';
       b.innerHTML = '<div><b>Neue Version verfügbar</b><p>Tippe, um Tankradar zu aktualisieren.</p></div><button type="button" class="pillbtn">Aktualisieren</button>';
-      b.querySelector('button').addEventListener('click', async () => {
-        try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
-        location.reload();
+      b.querySelector('button').addEventListener('click', async e => {
+        const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Lädt …';
+        // Neue Version holen, kurz warten bis sie übernimmt, dann die Seite frisch öffnen (ohne weißen Bildschirm)
+        try {
+          const sw = navigator.serviceWorker, r = await sw?.getRegistration();
+          if (r) await Promise.race([new Promise(ok => { sw.addEventListener('controllerchange', ok, {once: true}); r.update().catch(ok); }), new Promise(ok => setTimeout(ok, 2500))]);
+        } catch {}
+        location.replace(location.pathname + '?u=' + Date.now());
       });
       $('banner').before(b);
     }
