@@ -1100,7 +1100,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.14';
+const APP_VERSION = '2026-12-27.15';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1124,7 +1124,8 @@ if (S.nav !== 'apple' && S.nav !== 'google') S.nav = 'apple';   // Waze gibt es 
 delete S.car;
 // Standard-Key für alle – wer einen eigenen einträgt, nutzt den eigenen
 const KEY0 = 'e20ef3e9-95cf-41fc-9640-34cd7b2ae8e9';
-const apiKey = () => String(S.key || '').trim() || KEY0;
+const apiKey = () => KEY0;   // nur noch der eingebaute Key
+delete S.key;
 if (!S.favs || typeof S.favs !== 'object') S.favs = {};
 S.target = {};   // Zielpreis gibt es nicht mehr
 if (!S.cards || typeof S.cards !== 'object') S.cards = {};
@@ -2607,7 +2608,7 @@ const SKW = {
   orte: 'zuhause arbeit adresse suche verlauf orte',
   tipp: 'tank-tipp 12-uhr-regel tipp',
   land: 'österreich tschechien länder grenze öffnungszeiten',
-  key: 'key api live preise aktualisieren automatisch tankerkönig',
+  key: 'live preise aktualisieren automatisch tankerkönig quellen',
   daten: 'backup daten löschen zurücksetzen speicher export import',
   about: 'über version teilen installieren datenschutz quellen hilfe'
 };
@@ -2688,14 +2689,14 @@ function orteHTML() {
 }
 // Live-Preise: Status, Quellen, eigener Key
 function keyHTML() {
-  const live = apiKey() && !st.demo, own = !!String(S.key || '').trim();
+  const live = apiKey() && !st.demo;
   const nDe = st.stations.filter(x => !/^(at|cz|demo)-/.test(String(x.id))).length, nAt = st.stations.filter(x => String(x.id).startsWith('at-')).length, nCz = st.stations.filter(x => String(x.id).startsWith('cz-')).length;
   const czTo = CZ?.valid?.to ? new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}) : '';
   const src = (fl, name, by, on, n, extra) => `<div class="ksrcrow${on ? '' : ' off'}"><span class="lfl sm" aria-hidden="true">${fl}</span><div><b>${name}</b><span>${by}</span></div><em class="kst ${on ? (n ? 'ok' : '') : 'off'}">${!on ? 'Aus' : n ? `${n} Tankst.` : extra || 'bereit'}</em></div>`;
   return `<div class="khero ${st.err ? 'bad' : live ? 'ok' : 'demo'}">
       <span class="kdot" aria-hidden="true"></span>
       <div><b>${st.err ? 'Gerade ein Problem' : live ? 'Live-Preise sind an' : apiKey() ? 'Wird geladen …' : 'Nur Beispielpreise'}</b>
-      <span>${st.err ? esc(st.err) : live ? `${own ? 'Mit deinem eigenen Key' : 'Über den Key von Tankradar – du musst nichts tun'}${st.at ? ` · zuletzt ${time(st.at)} Uhr` : ''}` : 'Trag unten einen Key ein, um echte Preise zu sehen.'}</span></div>
+      <span>${st.err ? esc(st.err) : live ? `Du musst nichts einrichten${st.at ? ` · zuletzt ${time(st.at)} Uhr` : ''}` : 'Gerade sind keine echten Preise verfügbar.'}</span></div>
     </div>
     <p class="scap">Woher die Preise kommen</p>
     <div class="sgrp ksrcs">
@@ -2706,12 +2707,7 @@ function keyHTML() {
     <p class="scap">Automatisch aktualisieren</p>
     <div style="margin-top:12px">${segH('refSeg', [['0', 'Aus'], ['5', '5 Min'], ['10', '10 Min'], ['30', '30 Min']], String(S.refMin ?? 10))}</div>
     <p class="snote">Solange die App offen ist – und immer beim Öffnen.</p>
-    <p class="scap">Eigener Key${KEY0 ? ' (freiwillig)' : ''}</p>
-    <div class="kbox">
-      <input id="sKey" class="keyin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${KEY0 ? 'Leer lassen = Key von Tankradar' : '00000000-0000-0000-0000-000000000000'}" value="${esc(S.key)}" aria-label="Tankerkönig-API-Key">
-      <div class="keyrow"><button type="button" class="btn" id="keyTest">Prüfen</button>${own ? '<button type="button" class="btn" id="keyDel">Entfernen</button>' : ''}<span class="note" id="keyRes" style="margin:0"></span></div>
-    </div>
-    <p class="snote">${KEY0 ? 'Brauchst du nicht. Wer mag, holt sich einen' : 'Kostenlos'} auf <a href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">onboarding.tankerkoenig.de</a>. Er bleibt nur auf deinem Gerät.</p>`;
+`;
 }
 // Über Tankradar
 function aboutHTML() {
@@ -2899,10 +2895,9 @@ function showSettings(pg) {
     S.factor = +$('sFactor').value;
     $('sFactor').style.setProperty('--p', (S.factor - 1) / .8 * 100 + '%');
     $('sFactorOut').textContent = '× ' + f1.format(S.factor);
-    S.key = $('sKey').value.trim();
     save(); compute(); render();
   };
-  ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor', 'sKey'].forEach(i => $(i).addEventListener('input', upd));
+  ['sCons', 'sLit', 'sTank', 'sRound', 'sFactor'].forEach(i => $(i).addEventListener('input', upd));
   $('sRound').addEventListener('change', upd); $('sRoute').addEventListener('change', upd);
   // Suche in den Einstellungen
   $('sheetBody').addEventListener('input', e => {
@@ -2922,27 +2917,12 @@ function showSettings(pg) {
     else return;
     save(); renderSugg?.(); $('orteBody').innerHTML = orteHTML();
   });
-  $('keyDel')?.addEventListener('click', () => { $('sKey').value = ''; $('sKey').dispatchEvent(new Event('change', {bubbles: true})); $('sKey').dispatchEvent(new Event('input', {bubbles: true})); $('keyRes').textContent = 'Entfernt – es gilt wieder der Key von Tankradar.'; $('keyDel').remove(); });
-  $('keyTest').addEventListener('click', async () => {
-    const k = $('sKey').value.trim(), out = $('keyRes');
-    out.className = 'note';
-    if (!k) { out.textContent = KEY0 ? 'Kein eigener Key – der von Tankradar ist aktiv.' : 'Bitte zuerst einen Key einfügen.'; return; }
-    out.textContent = 'Wird geprüft …';
-    try {
-      const p = S.pos || {lat: 52.52, lng: 13.405};
-      const q = new URLSearchParams({lat: p.lat.toFixed(4), lng: p.lng.toFixed(4), rad: 1, sort: 'dist', type: 'all', apikey: k});
-      const res = await fetch(`${API}list.php?${q}`);
-      const j = await res.json().catch(() => ({ok: false, message: 'Antwort ' + res.status}));
-      out.textContent = j.ok ? '✓ Der Key funktioniert.' : 'Tankerkönig meldet: ' + (j.message || 'Fehler');
-      out.className = 'note ' + (j.ok ? 'okc' : 'errc');
-    } catch { out.textContent = 'Keine Internetverbindung.'; out.className = 'note errc'; }
-  });
   const sure = (b, txt, fn) => { const t = b.querySelector('.lb') || b; if (!b.dataset.sure) { b.dataset.sure = 1; b.dataset.old = t.innerHTML; t.innerHTML = `${txt}<small>Zum Bestätigen noch mal tippen</small>`; b.classList.add('sure'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; t.innerHTML = b.dataset.old; b.classList.remove('sure'); } }, 4000); return; } fn(); };
   $('bkSave').addEventListener('click', backup);
   $('bkLoad').addEventListener('click', () => $('bkFile').click());
   $('bkFile').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; });
   $('histDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich löschen?', () => { HIST = {st: {}, seen: {}, area: []}; store('tankradar-hist', HIST); toast('Preisverlauf gelöscht'); render(); }));
-  $('setDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich zurücksetzen?', () => { const keep = {favs: S.favs, places: S.places, recent: S.recent, onb: S.onb, key: S.key, bkAt: S.bkAt, pos: S.pos, level: S.level}; S = Object.assign(S, structuredClone(DEF), keep); for (const k of Object.keys(S)) if (!(k in DEF) && !(k in keep)) delete S[k]; save(); location.reload(); }));
+  $('setDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich zurücksetzen?', () => { const keep = {favs: S.favs, places: S.places, recent: S.recent, onb: S.onb, bkAt: S.bkAt, pos: S.pos, level: S.level}; S = Object.assign(S, structuredClone(DEF), keep); for (const k of Object.keys(S)) if (!(k in DEF) && !(k in keep)) delete S[k]; save(); location.reload(); }));
   $('allDel').addEventListener('click', e => sure(e.currentTarget, 'Wirklich alles?', () => { for (const k of ['tankradar', 'tankradar-hist', 'tankradar-log', 'tankradar-last', 'tankradar-hours', 'tankradar-osm']) localStorage.removeItem(k); location.reload(); }));
   $('instBtn')?.addEventListener('click', async () => { try { installEv.prompt(); await installEv.userChoice; } catch {} installEv = null; showSettings('about'); });
   $('shareApp').addEventListener('click', shareApp);
