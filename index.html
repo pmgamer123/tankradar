@@ -675,6 +675,12 @@ footer a{color:inherit}
 .dayk span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#34c759}
 .dayk span.e::before{background:#ff9f0a}
 .dayk span.n::before{background:var(--ink)}
+.tleg{display:flex;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.tleg span{display:flex;align-items:center;gap:6px}
+.tleg i{width:10px;height:10px;border-radius:3px}
+.tleg i.g{background:#5cc35f}.tleg i.o{background:#f0a030}.tleg i.n{width:3px;height:12px;border-radius:2px;background:var(--ink)}
+.xbox b{display:block;font-size:15px;margin-bottom:3px}
+.xbox span{display:block;font-size:14px;line-height:1.4;color:var(--ink2)}
 .xnote{margin-top:12px!important;padding:10px 12px;border-radius:14px;background:var(--fill);color:var(--ink)!important;font-size:14px!important}
 .src{font-size:12px!important;color:var(--ink3)!important}
 .tip details{margin-top:8px}
@@ -1068,7 +1074,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.10';
+const APP_VERSION = '2026-12-27.11';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1796,21 +1802,21 @@ function advice() {
   let k = 0; while (k < 48 && !cheap((hr + k) % 24)) k++;
   let e = k; while (e < k + 24 && cheap((hr + e) % 24)) e++;
   const sH = (hr + k) % 24, eH = (hr + e) % 24, tomorrow = hr + k >= 24;
-  const win = k === 0 ? `bis ${eH} Uhr` : `${tomorrow ? 'morgen' : 'heute'} ${sH}–${eH} Uhr`;
+  const win = k === 0 ? (eH ? `bis ${eH} Uhr` : 'bis Mitternacht') : `${tomorrow ? 'morgen' : sH >= 18 ? 'heute Abend' : 'heute'} ${sH}–${eH || 24} Uhr`;
   const lv = L[hr] ?? .5;
   let state = cheap(hr) ? 'go' : lv >= .6 ? 'wait' : 'mid';
   let head = {go: 'Jetzt tanken', wait: 'Besser warten', mid: 'Geht – aber später wird’s günstiger'}[state];
   let text;
-  if (own) text = {go: `Laut deinen gespeicherten Preisen ist jetzt die günstigste Tageszeit (${win}). Gute Gelegenheit!`, wait: `Laut deinen gespeicherten Preisen ist es gerade eher teuer. Günstiger: <strong>${win}</strong>.`, mid: `Am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
+  if (own) text = {go: `Deine Daten zeigen: Gerade ist die günstigste Zeit des Tages – <strong>${win}</strong>.`, wait: `Gerade ist es bei dir eher teuer. Günstiger wird’s <strong>${win}</strong>.`, mid: `Geht schon – am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
   else if (reg === 'r12') {
     const noon = new Date(now); noon.setHours(12, 0, 0, 0);
-    if (state === 'go') text = `Kurz vor 12 Uhr ist Sprit meist am günstigsten. Um 12 Uhr dürfen die Preise wieder steigen – noch <strong>${dur(noon - now)}</strong>.`;
-    else if (state === 'wait') text = hr >= 12 && hr < 17 ? `Um 12 Uhr wurden die Preise angehoben. Bis morgen Vormittag sinken sie meist wieder – am günstigsten <strong>${win}</strong>.` : `Die Preise sinken seit Mittag, sind aber noch eher hoch. Am günstigsten ist es meist <strong>${win}</strong>.`;
-    else text = hr < 12 ? `Die Preise sinken noch. Am günstigsten wird es meist <strong>${win}</strong>, spätestens vor 12 Uhr tanken.` : `Die Preise sinken seit Mittag. Wenn es nicht eilt: <strong>${win}</strong> ist es meist am günstigsten.`;
+    if (state === 'go') text = `Kurz vor 12 ist Sprit am günstigsten. Ab 12 Uhr darf der Preis wieder steigen – du hast noch <strong>${dur(noon - now)}</strong>.`;
+    else if (state === 'wait') text = hr >= 12 && hr < 17 ? `Um 12 Uhr ging der Preis nach oben. Bis morgen früh sinkt er wieder – am günstigsten <strong>${win}</strong>.` : `Der Preis sinkt seit Mittag, ist aber noch hoch. Am günstigsten wird’s <strong>${win}</strong>.`;
+    else text = hr < 12 ? `Der Preis sinkt noch – am günstigsten <strong>${win}</strong>. Spätestens vor 12 Uhr tanken.` : `Der Preis sinkt seit Mittag. Wenn’s nicht eilt: <strong>${win}</strong> ist es am günstigsten.`;
   } else {
-    if (state === 'go') text = `Abends ist Sprit meist am günstigsten – jetzt ist ein gutes Zeitfenster (${win}).`;
-    else if (state === 'wait') text = hr >= 4 && hr < 12 ? `Morgens ist Sprit meist am teuersten. Günstiger wird es meist <strong>${win}</strong>.` : `Nachts ist Sprit meist teurer. Günstiger wird es meist <strong>${win}</strong>.`;
-    else text = `Am günstigsten ist es meist <strong>${win}</strong>.`;
+    if (state === 'go') text = `Abends ist Sprit meist am günstigsten – gerade passt es gut, <strong>${win}</strong>.`;
+    else if (state === 'wait') text = hr >= 4 && hr < 12 ? `Morgens ist Sprit meist am teuersten. Günstiger wird’s <strong>${win}</strong>.` : `Nachts ist Sprit meist teurer. Günstiger wird’s <strong>${win}</strong>.`;
+    else text = `Geht schon – am günstigsten ist es meist <strong>${win}</strong>.`;
   }
   // Wochenvergleich aus eigenen Daten
   let week = '';
@@ -1819,25 +1825,26 @@ function advice() {
     const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), avg = pts.reduce((s, p) => s + p.v, 0) / pts.length;
     const d = Math.round((st.cheap - avg) * 100);
     if (st.cheap <= lo + .005) { state = 'go'; head = 'Jetzt tanken – Wochentief'; }
-    week = st.cheap <= lo + .005 ? `Der günstigste Preis im Umkreis ist gerade so niedrig wie seit 7 Tagen nicht.`
-      : st.cheap >= hi - .005 && hi - lo > .03 ? `Der günstigste Preis im Umkreis ist gerade am oberen Ende der letzten 7 Tage.`
-      : d === 0 ? 'Der günstigste Preis im Umkreis liegt genau auf deinem 7-Tage-Schnitt.'
-      : `Der günstigste Preis im Umkreis liegt ${Math.abs(d)} ct ${d < 0 ? 'unter' : 'über'} deinem 7-Tage-Schnitt.`;
+    week = st.cheap <= lo + .005 ? `📉 So günstig wie seit 7 Tagen nicht – der beste Preis in deiner Nähe ist gerade ganz unten.`
+      : st.cheap >= hi - .005 && hi - lo > .03 ? `📈 Gerade eher teuer: Der beste Preis in deiner Nähe liegt am oberen Ende der letzten 7 Tage.`
+      : d === 0 ? '↔️ Der beste Preis in deiner Nähe liegt genau auf deinem 7-Tage-Schnitt.'
+      : `${d < 0 ? '📉' : '📈'} Der beste Preis in deiner Nähe liegt ${Math.abs(d)} ct ${d < 0 ? 'unter' : 'über'} deinem 7-Tage-Schnitt.`;
   }
   let goal = '';
   if (st.hits && st.hits.length) {
     const h = st.hits[0]; state = 'go'; head = 'Jetzt tanken – Zielpreis erreicht';
     goal = `${title(h)} (${km(h.dist)}) hat ${FUEL[S.fuel]} für ${f3.format(h.p)} € – dein Ziel war ${f3.format(st.goal)} €.` + (st.hits.length > 1 ? ` ${st.hits.length - 1} weitere Tankstelle${st.hits.length > 2 ? 'n' : ''} ebenfalls.` : '');
   }
-  let extra = '';
+  let extra = '', extraT = '';
   if (now >= new Date(2026, 11, 1) && now < new Date(2027, 0, 1)) {
     const left = Math.ceil((new Date(2027, 0, 1) - now) / DAY);
-    extra = `${left === 1 ? 'Heute ist der letzte Tag' : `Noch ${left} Tage`} mit Tankrabatt: Ab 1. Januar 2027 fällt er laut Berichten weg (knapp 17 ct/l), bei ${f0.format(S.liters)} l sind das rund ${eur(.17 * S.liters)} mehr pro Tankfüllung. Außerdem endet die 12-Uhr-Regel. Vor Silvester noch volltanken dürfte sich lohnen.`;
+    extraT = left === 1 ? 'Heute letzter Tag mit Tankrabatt' : `Tankrabatt endet in ${left} Tagen`;
+    extra = `Ab 1. Januar wird Sprit voraussichtlich knapp 17 ct/l teurer – bei ${f0.format(S.liters)} l rund ${eur(.17 * S.liters)} pro Tankfüllung. Auch die 12-Uhr-Regel fällt weg. Vor Silvester volltanken lohnt sich.`;
   }
-  const src = own ? `Grundlage: ${own.n} gespeicherte Preise aus ${own.days} Tagen in deiner Gegend.`
-    : reg === 'r12' ? 'Grundlage: 12-Uhr-Regel (seit 1. April 2026 dürfen Preise nur um 12 Uhr steigen) und ADAC-Auswertungen. Dein eigener Verlauf ersetzt das automatisch, sobald genug Daten da sind.'
-    : 'Grundlage: typischer Tagesverlauf ohne 12-Uhr-Regel (ADAC). Wie sich die Preise ab 2027 genau verhalten, ist noch offen – dein eigener Verlauf ersetzt das automatisch.';
-  return {state, head, text, week, extra, goal, src, L, hr, now, win};
+  const src = own ? `Basis: ${own.n} Preise aus ${own.days} Tagen in deiner Gegend.`
+    : reg === 'r12' ? 'Basis: 12-Uhr-Regel (Preise dürfen nur um 12 Uhr steigen) und ADAC. Sobald genug eigene Daten da sind, nutzt der Tipp deine.'
+    : 'Basis: typischer Tagesverlauf laut ADAC. Sobald genug eigene Daten da sind, nutzt der Tipp deine.';
+  return {state, head, text, week, extra, extraT, goal, src, L, hr, now, win};
 }
 const ICONS = {
   go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',
@@ -1852,11 +1859,10 @@ function renderTip() {
     <p>${a.text}</p>
     <div class="day" role="img" aria-label="Typischer Tagesverlauf: grün günstig, orange teuer">${a.L.map(l => (l == null ? '<i class="na"></i>' : `<i style="--l:${l.toFixed(2)}"></i>`)).join('')}<span class="now" style="left:${pos}%"></span></div>
     <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
-    ${a.goal ? `<p class="xnote good">${esc(a.goal)}</p>` : ''}
+    <div class="tleg" aria-hidden="true"><span><i class="g"></i>meist günstig</span><span><i class="o"></i>meist teuer</span><span><i class="n"></i>jetzt</span></div>
     <details ${$('tip').querySelector('details[open]') ? 'open' : ''}><summary>Mehr dazu</summary>
-      <p>So liest du die Balken: grün = meist günstig, orange = meist teuer, der Strich zeigt die aktuelle Uhrzeit.</p>
       ${a.week ? `<p>${esc(a.week)}</p>` : ''}
-      ${a.extra ? `<p class="xnote">${esc(a.extra)}</p>` : ''}
+      ${a.extra ? `<div class="xnote xbox"><b>⏳ ${esc(a.extraT)}</b><span>${esc(a.extra)}</span></div>` : ''}
       <p class="src">${esc(a.src)}</p>
     </details>`;
 }
