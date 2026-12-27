@@ -443,6 +443,37 @@ footer a{color:inherit}
 .chip.like{background:var(--accent);color:#fff}
 .chip.off{text-decoration:line-through;opacity:.45}
 .tag.like{background:rgba(255,45,85,.14);color:#e0245e}
+.klbl{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.bt-big{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.bt-big>div{min-width:0}
+.bt-big b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.bt-big span{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
+.kpill{flex:none;font-style:normal;font-size:15px;font-weight:700;padding:6px 12px;border-radius:14px;background:var(--fill);text-align:center;font-variant-numeric:tabular-nums}
+.kpill small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.kpill.good{background:var(--goodbg);color:var(--good)}
+.kpill.bad{background:var(--badbg);color:var(--bad)}
+.bcols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin-top:4px}
+.btr.col{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 2px 4px;text-align:center;border-radius:12px}
+.btr.col .cv{font-size:11.5px;font-weight:700;color:var(--ink2);height:14px;font-variant-numeric:tabular-nums}
+.btr.col .cb{position:relative;height:84px;display:flex;align-items:flex-end;justify-content:center}
+.btr.col .cb i{display:block;width:72%;max-width:30px;border-radius:7px;background:var(--fill);transition:height .5s cubic-bezier(.32,.72,0,1)}
+.btr.col.best .cb i{background:linear-gradient(#34d27a,#1fae5d)}
+.btr.col.best .cv{color:var(--good)}
+.btr.col.worst .cb i{background:linear-gradient(#ffb340,#ff8a00)}
+.btr.col.worst .cv{color:#e07b00}
+.btr.col.cur .cb i{box-shadow:0 0 0 2px var(--accent)}
+.btr.col .l{font-size:12px;font-weight:600;line-height:1.15}
+.btr.col .l small{display:block;font-size:10.5px;font-weight:500;color:var(--ink2)}
+.btr.col.cur .l{color:var(--accent)}
+.ktiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ktiles div{background:var(--fill);border-radius:14px;padding:10px 12px}
+.ktiles span{display:block;font-size:12px;color:var(--ink2)}
+.ktiles b{display:block;font-size:19px;margin-top:2px}
+.ktiles small{display:block;font-size:12px;color:var(--ink2)}
+.ksrc{margin:10px 2px 0;font-size:12px;color:var(--ink3)}
+#longT .ctop{margin-top:0}
+#longT #ltT{font-size:17px}
+.tip.offtab{display:none}
 .bt-head{font-size:19px;font-weight:700;line-height:1.3;margin:10px 2px 0;letter-spacing:-.01em}
 .bt-head em{font-style:normal;color:var(--good)}
 .bt-sub{font-size:15px;color:var(--ink2);margin:6px 2px 0}
@@ -902,6 +933,7 @@ html.compact #list{gap:6px}
 
   <div id="banner"></div>
 
+  <section class="card g tip" id="tip" aria-live="polite"></section>
   <div id="tCtl">
   <section class="card g">
     <div class="seg" id="fuelSeg" style="--n:3;--i:0">
@@ -928,7 +960,6 @@ html.compact #list{gap:6px}
     <div class="favs" id="favs"></div>
   </div>
 
-  <section class="card g tip" id="tip" aria-live="polite"></section>
 
   <section class="card g lvl" id="lvl" aria-label="Tankstand und Reichweite"></section>
 
@@ -963,7 +994,7 @@ html.compact #list{gap:6px}
 
 
   <div id="tMore">
-  <div class="sec"><b>Auswertung</b><span>Preise im Verlauf</span></div>
+  <div class="sec"><b>Auswertung</b><span>aus deinen Daten</span></div>
   <section class="card g" id="flow">
     <div class="ctop"><b id="flowT">Preisverlauf</b>
       <div class="seg sm" id="spanSeg" style="--n:3;--i:2">
@@ -979,6 +1010,7 @@ html.compact #list{gap:6px}
   <section class="card g" id="bestT" aria-label="Wann tanken" hidden></section>
 
   <section class="card g" id="longT" aria-label="Preisentwicklung über Jahre" hidden>
+    <p class="klbl">Preisentwicklung · Wochenschnitt</p>
     <div class="ctop"><b id="ltT">Preisentwicklung</b>
       <div class="seg sm" id="ltSeg" style="--n:3;--i:1">
         <i class="th" aria-hidden="true"></i>
@@ -993,7 +1025,7 @@ html.compact #list{gap:6px}
 
   <div id="tFav" class="favpage" hidden></div>
 
-  <footer>Preise: Tankerkönig (CC BY 4.0, MTS-K), E-Control, Finanzministerium ČR · Karten: © OpenStreetMap · Alle Angaben ohne Gewähr · <a href="#" id="ftSrc">Quellen &amp; Datenschutz</a></footer>
+  <footer>Alle Preise ohne Gewähr · Daten von Tankerkönig, E-Control, MF ČR und OpenStreetMap<br><a href="#" id="ftSrc">Quellen &amp; Datenschutz</a></footer>
 </div>
 
 <div class="drive" id="drive" hidden role="dialog" aria-label="Fahrmodus"></div>
@@ -1015,7 +1047,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.7';
+const APP_VERSION = '2026-12-27.8';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1907,8 +1939,7 @@ function renderLong() {
     if (span > 1000 ? m === 0 : span > 200 ? m % 3 === 0 : true) xt.push({t: d.getTime(), l: span > 1000 ? String(d.getFullYear()) : m === 0 && span > 200 ? String(d.getFullYear()) : MON[m]});
   }
   const XT = t => L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R);
-  $('ltBody').innerHTML = `<p class="lthd"><b>${f2.format(z.v)} €</b> im Wochenschnitt – <span class="${diff > 0 ? 'up' : diff < 0 ? 'dn' : ''}">${diff === 0 ? 'genauso viel wie' : `${Math.abs(diff)} ct ${diff > 0 ? 'mehr' : 'weniger'} als`} ${ago}</span></p>
-    <p class="ltinfo" id="ltInfo">Woche ab ${new Date(z.d).toLocaleDateString('de-DE')}: ${f3.format(z.v)} €</p>
+  $('ltBody').innerHTML = `<div class="bt-big lt"><div><b>${f2.format(z.v)} €</b><span id="ltInfo">Woche ab ${new Date(z.d).toLocaleDateString('de-DE')}</span></div><em class="kpill ${diff > 0 ? 'bad' : diff < 0 ? 'good' : ''}">${diff === 0 ? '±0 ct' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} ct`}<small>ggü. ${ago.replace('vor ', '')}</small></em></div>
     <svg class="ltc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Preisentwicklung ${LAND[land]}">
       <defs><linearGradient id="ltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${yt.map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="yl" x="${W - R + 6}" y="${(Y(v) + 4).toFixed(1)}">${f2.format(v)}</text>`).join('')}
@@ -1918,8 +1949,8 @@ function renderLong() {
       <line class="cx" id="ltX" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
       <circle class="dt" id="ltD" r="4.5" cx="${X(z.d).toFixed(1)}" cy="${Y(z.v).toFixed(1)}"/>
     </svg>
-    <div class="chs"><span>Tief<br><b>${f2.format(lo.v)} €</b> · ${new Date(lo.d).toLocaleDateString('de-DE', {month: 'short', year: '2-digit'})}</span><span style="text-align:right">Hoch<br><b>${f2.format(hi.v)} €</b> · ${new Date(hi.d).toLocaleDateString('de-DE', {month: 'short', year: '2-digit'})}</span></div>
-    <p class="note" style="margin:8px 2px 0">Landesweiter Durchschnitt pro Woche, inkl. Steuern${f === 'e5' && S.fuel === 'e10' ? ' (für E10 gibt es keine eigene Reihe)' : ''} · Quelle: EU-Kommission, Weekly Oil Bulletin</p>`;
+    <div class="ktiles"><div><span>Tiefster</span><b>${f2.format(lo.v)} €</b><small>${new Date(lo.d).toLocaleDateString('de-DE', {month: 'short', year: 'numeric'})}</small></div><div><span>Höchster</span><b>${f2.format(hi.v)} €</b><small>${new Date(hi.d).toLocaleDateString('de-DE', {month: 'short', year: 'numeric'})}</small></div></div>
+    <p class="ksrc">Landesweit, inkl. Steuern${f === 'e5' && S.fuel === 'e10' ? ' · E10 wie Super' : ''} · EU-Kommission</p>`;
   $('ltBody')._xy = {X, Y, W, L, R};
 }
 function ltHover(e) {
@@ -2040,7 +2071,7 @@ function renderBest() {
   const el = $('bestT'), B = bestTime();
   el.hidden = !B;
   if (!B) return;
-  const head = `<div class="ctop"><b>Wann tanken? · ${FUEL[S.fuel]}</b></div>`;
+  const head = `<p class="klbl">Wann tanken? · ${FUEL[S.fuel]}</p>`;
   if (B.few) { el.innerHTML = head + `<p class="note" style="margin:10px 2px 0">Noch zu wenig Daten: ${B.n} ${B.n === 1 ? 'Messung' : 'Messungen'} an ${B.days} ${B.days === 1 ? 'Tag' : 'Tagen'}. Die App merkt sich bei jedem Öffnen die Preise in deiner Gegend. Nach ein paar Tagen siehst du hier, zu welcher Tageszeit es bei dir wirklich am günstigsten ist.</p>`; return; }
   const ok = B.blocks.filter(b => b.d != null);
   const best = ok.reduce((a, b) => (!a || b.d < a.d ? b : a), null), worst = ok.reduce((a, b) => (!a || b.d > a.d ? b : a), null);
@@ -2049,22 +2080,26 @@ function renderBest() {
   let msg;
   if (!best || ok.length < 2) msg = `<p class="bt-head">Noch keine klare Tageszeit</p><p class="bt-sub">Öffne die App zu verschiedenen Uhrzeiten, dann wird die Auswertung schnell genauer.</p>`;
   else if (spread < .01) msg = `<p class="bt-head">Bei dir ist die Uhrzeit fast egal</p><p class="bt-sub">Über den Tag schwanken die Preise in deiner Gegend nur um ${ctTxt(spread)}.</p>`;
-  else msg = `<p class="bt-head">Am günstigsten tankst du <em>${zeit(best)}</em></p>
-    <p class="bt-sub">Gegenüber ${worst.name.toLowerCase()} (${worst.from}–${worst.to} Uhr) sparst du etwa <b>${ctTxt(spread)} pro Liter</b> – bei ${f0.format(S.liters)} l rund <b>${eur(spread * S.liters)}</b>.</p>`;
+  else msg = `<div class="bt-big"><div><b>${best.name}</b><span>${best.from}–${best.to} Uhr am günstigsten</span></div><em class="kpill good">−${ctTxt(spread)}/l</em></div>
+    <p class="bt-sub">Gegenüber ${worst.name.toLowerCase()} sparst du bei ${f0.format(S.liters)} l rund <b>${eur(spread * S.liters)}</b>.</p>`;
   const mx = Math.max(.01, ...ok.map(b => Math.abs(b.d)), ...B.wds.filter(w => w.d != null).map(w => Math.abs(w.d)));
   const nowH = new Date().getHours(), nowW = (new Date().getDay() + 6) % 7;
   const bar = d => (d == null ? '' : `<i class="${d < 0 ? 'lo' : 'hi'}" style="width:${Math.max(1.5, Math.abs(d) / mx * 50)}%"></i>`);
   const val = d => (d == null ? '<span class="v na">zu wenig</span>' : Math.abs(d) < .0015 ? '<span class="v">±0 ct</span>' : `<span class="v">${d < 0 ? '−' : '+'}${ctTxt(d)}</span>`);
-  const rows = B.blocks.map(b => `<button type="button" class="btr ${b.d == null ? 'dim' : ''}" data-b="${b.i}"><span class="l">${b.name}<small>${b.from}–${b.to} Uhr${nowH >= b.from && nowH < b.to ? '<span class="nowtag">jetzt</span>' : ''}</small></span><span class="bw">${bar(b.d)}</span>${val(b.d)}</button>`).join('');
+  const col = (x, d, lab, sub, now, attr) => { const ds = [...B.blocks, ...B.wds].map(y => y.d).filter(v => v != null), lo = Math.min(...ds), hi = Math.max(...ds);
+    const h = d == null ? 8 : 30 + (d - lo) / Math.max(.001, hi - lo) * 70;
+    return `<button type="button" class="btr col ${d == null ? 'dim' : ''} ${best && x === best || bw && x === bw ? 'best' : worst && x === worst || ww && x === ww ? 'worst' : ''} ${now ? 'cur' : ''}" ${attr}><span class="cv">${d == null ? '' : Math.abs(d) < .0015 ? '±0' : (d < 0 ? '−' : '+') + f1.format(Math.abs(d) * 100)}</span><span class="cb"><i style="height:${h.toFixed(0)}%"></i></span><span class="l">${lab}<small>${sub}</small></span></button>`; };
+  const wOk0 = B.wds.filter(w => w.d != null), bw = wOk0.length > 3 ? wOk0.reduce((a, b) => (b.d < a.d ? b : a)) : null, ww = wOk0.length > 3 ? wOk0.reduce((a, b) => (b.d > a.d ? b : a)) : null;
+  const SH = {Nachts: 'Nachts', Früh: 'Früh', Vormittags: 'Vorm.', Mittags: 'Mittag', Nachmittags: 'Nachm.', Abends: 'Abends', Spätabends: 'Spät'};
+  const rows = `<div class="bcols" style="--n:${B.blocks.length}">` + B.blocks.map(b => col(b, b.d, SH[b.name] || b.name, `${b.from}–${b.to}`, nowH >= b.from && nowH < b.to, `data-b="${b.i}"`)).join('') + '</div>';
   const wOk = B.wds.filter(w => w.d != null);
   const wdHTML = B.days >= 14 && wOk.length >= 4
-    ? `<details class="bt-more"><summary>Nach Wochentag</summary>` + B.wds.map(w => `<button type="button" class="btr ${w.d == null ? 'dim' : ''}" data-w="${w.i}"><span class="l">${w.name}${w.i === nowW ? '<span class="nowtag">heute</span>' : ''}</span><span class="bw">${bar(w.d)}</span>${val(w.d)}</button>`).join('') + '</details>'
+    ? `<details class="bt-more"><summary>Nach Wochentag</summary><div class="bcols" style="--n:7">` + B.wds.map(w => col(w, w.d, w.name.slice(0, 2), w.i === nowW ? 'heute' : '', w.i === nowW, `data-w="${w.i}"`)).join('') + '</div></details>'
     : `<p class="note" style="margin:14px 2px 0">Welcher Wochentag am günstigsten ist, zeigt die App ab 2 Wochen Daten (bisher ${B.days} ${B.days === 1 ? 'Tag' : 'Tage'}).</p>`;
   el.innerHTML = head + msg +
-    `<p class="bt-lbl"><span>Nach Tageszeit</span><span>Abweichung vom Schnitt</span></p>${rows}
-    <div class="bt-axis"><span></span><div><span style="color:var(--good)">◀ günstiger</span><span style="color:#d97706">teurer ▶</span></div><span></span></div>
-    <p class="hmi" id="hmInfo"></p>${wdHTML}
-    <p class="note" style="margin:10px 2px 0">Grundlage: ${B.n} gespeicherte Preise aus ${B.days} Tagen (günstigste Tankstelle im Umkreis von 15 km). ${B.days < 14 ? 'Je länger du die App nutzt, desto genauer wird es.' : ''}</p>`;
+    `<p class="bt-lbl"><span>Nach Tageszeit</span><span>ct/l ggü. Schnitt</span></p>${rows}
+    <p class="hmi" id="hmInfo">Tippe auf eine Säule für Details.</p>${wdHTML}
+    <p class="ksrc">${B.n} Preise aus ${B.days} Tagen in deiner Gegend${B.days < 14 ? ' · wird mit der Zeit genauer' : ''}</p>`;
   el._b = B;
 }
 
@@ -2308,8 +2343,8 @@ function render() {
       <p class="msg">${msg}</p>`;
     st.avg = avg;
   }
-  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderFlow, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
-  $('tip').hidden = S.cards.tip === false; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = S.cards.flow === false;
+  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
+  $('tip').hidden = S.cards.tip === false || S.tab !== 'start'; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = true;
   if (S.cards.best === false) $('bestT').hidden = true;
   if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); }
   if (S.tab === 'map') renderMap();
@@ -2464,7 +2499,7 @@ function showDetail(id) {
 
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
 const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
-const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['flow', 'Preisverlauf'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
+const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
 let installEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2888,6 +2923,7 @@ function setTab(v, scroll = true) {
   const from = TABS.indexOf(S.tab); S.tab = v; save();
   $('tStart').hidden = $('tList').hidden = $('tMore').hidden = v !== 'start';
   $('tCtl').hidden = v === 'favs';
+  $('tip').classList.toggle('offtab', v !== 'start');
   $('tFav').hidden = v !== 'favs';
   $('sortRow').hidden = v === 'map';
   $('tMap').hidden = v !== 'map';
