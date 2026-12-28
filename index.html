@@ -1121,7 +1121,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-27.20';
+const APP_VERSION = '2026-12-28.1';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1504,7 +1504,16 @@ const loadCZ = () => czLoading || (czLoading = Promise.all([
   fetch('data/cz-stations.json', {cache: 'no-cache'}).then(r => r.json())
 ]).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => Promise.all([fetch('data/cz.json?r=' + Date.now()).then(r => r.json()), fetch('data/cz-stations.json?r=' + Date.now()).then(r => r.json())]))).then(([d, l]) => (CZ = {...d, list: (l.s || []).map(a => ({id: 'cz-' + a[0], lat: a[1], lng: a[2], brand: a[3], name: a[4], city: a[5], street: a[6], oh: a[7]}))})).catch(() => { czLoading = null; return null; }));
 const czDay = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Prague'}).format(new Date());
-const czCap = () => (CZ && CZ.max && CZ.rate && (!CZ.valid?.to || czDay() <= CZ.valid.to) && (!CZ.valid?.from || czDay() >= CZ.valid.from) ? CZ.max : null);
+// Höchstpreis für heute: aus der Tagesliste; fehlt heute, den letzten bekannten Tag nehmen (lieber leicht alt als gar nichts)
+const czCapDay = () => {
+  if (!CZ || !CZ.rate) return null;
+  const today = czDay(), D = {...(CZ.days || {})};
+  if (CZ.max && CZ.valid?.from) for (let d = new Date(CZ.valid.from + 'T12:00Z'); d.toISOString().slice(0, 10) <= (CZ.valid.to || CZ.valid.from); d.setUTCDate(d.getUTCDate() + 1)) { const k = d.toISOString().slice(0, 10); if (!D[k]) D[k] = CZ.max; }
+  const ks = Object.keys(D).sort(), k = ks.filter(x => x <= today).pop() || ks[0];
+  return k ? {max: D[k], day: k, today: k === today} : null;
+};
+const czCap = () => czCapDay()?.max || null;
+const czDayLbl = () => { const c = czCapDay(); if (!c) return ''; const t = new Date(c.day + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); return c.today ? `heute, ${t}` : c.day > czDay() ? `für ${t}` : `vom ${t}`; };
 const OWN_DAYS = 3;
 function czStation(x) {
   const cap = czCap(), own = S.czp[x.id] || {}, fresh = o => o && Date.now() - o.t < OWN_DAYS * DAY;
@@ -2531,7 +2540,7 @@ function toggleFav(r) {
 
 function czInfo(r) {
   const cap = czCap(), f = S.fuel, own = r.own && r.own[f];
-  const vd = CZ?.valid?.to ? ` (gültig bis ${new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'})})` : '';
+  const vd = czDayLbl() ? ` (${czDayLbl()})` : '';
   const capTxt = cap ? `Gezeigt wird der amtliche Höchstpreis${vd}: Benzin ${f2.format(cap.benzin)} Kč, Diesel ${f2.format(cap.nafta)} Kč pro Liter, umgerechnet mit ${f2.format(CZ.rate)} Kč = 1 € (EZB). Teurer darf keine Tankstelle sein, oft ist es etwas günstiger.` : 'Für heute ist kein amtlicher Höchstpreis bekannt.';
   return `<p class="hint">Tschechien hat keine Preis-Meldepflicht. ${own ? `Dein eingetragener Preis: <b>${f2.format(own.kc)} Kč</b> (${new Date(own.t).toLocaleDateString('de-DE')}). ` : capTxt}${r.oh ? ` Öffnungszeiten laut OpenStreetMap: ${esc(r.oh)}.` : ''}</p>
     <div class="czf"><input id="czIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Preis an der Säule (Kč/l) für ${FUEL[f]}" aria-label="Preis in Kronen"><button type="button" class="btn" id="czSave">Speichern</button></div>`;
@@ -2690,7 +2699,7 @@ function landHTML() {
   const near = p => st.stations.filter(x => String(x.id).startsWith(p + '-') && x.dist <= S.rad).length;
   const nAt = near('at'), nCz = near('cz');
   const cap = czCap(), kc = v => new Intl.NumberFormat('de-DE', {minimumFractionDigits: 2}).format(v);
-  const czD = CZ?.valid?.to ? new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}) : '';
+  const czD = czDayLbl();
   const stat = (n, on, nearIt) => !on ? '<span class="lst off">Ausgeschaltet</span>' : n ? `<span class="lst ok">${n} in deinem Umkreis</span>` : `<span class="lst">${nearIt ? 'Keine in deinem Umkreis' : 'Erscheint in Grenznähe'}</span>`;
   const card = (fl, name, src, txt, k, on, extra = '') => `<div class="lcard${on ? '' : ' off'}">
       <div class="lhd"><span class="lfl" aria-hidden="true">${fl}</span><div class="ltx"><b>${name}</b><span>${src}</span></div>${k ? `<input id="t_${k}" type="checkbox" class="sw" data-k="${k}" aria-label="${name} anzeigen" ${on ? 'checked' : ''}>` : '<span class="lst ok">Immer an</span>'}</div>
@@ -2699,7 +2708,7 @@ function landHTML() {
     ${card('🇩🇪', 'Deutschland', 'Markttransparenzstelle · Tankerkönig', 'Echte Preise von jeder Tankstelle, fast in Echtzeit.', '', true, '')}
     ${card('🇦🇹', 'Österreich', 'E-Control', 'Echte Preise – in Österreich müssen alle Tankstellen ihre Preise melden.', 'at', S.at !== false, `<div class="lft">${stat(nAt, S.at !== false, nearAT(S.pos))}</div>`)}
     ${card('🇨🇿', 'Tschechien', 'Finanzministerium ČR · OpenStreetMap', 'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.', 'cz', S.cz !== false,
-      `${cap ? `<div class="lcap"><div><span>Benzin max.</span><b>${kc(cap.benzin)} Kč</b><small>≈ ${price(cap.benzin / CZ.rate)} €</small></div><div><span>Diesel max.</span><b>${kc(cap.nafta)} Kč</b><small>≈ ${price(cap.nafta / CZ.rate)} €</small></div></div><p class="lsm">${czD ? `Gilt bis ${czD} · ` : ''}1 € = ${kc(CZ.rate)} Kč (EZB)</p>` : ''}<div class="lft">${stat(nCz, S.cz !== false, nearCZ(S.pos))}</div>`)}
+      `${cap ? `<div class="lcap"><div><span>Benzin max.</span><b>${kc(cap.benzin)} Kč</b><small>≈ ${price(cap.benzin / CZ.rate)} €</small></div><div><span>Diesel max.</span><b>${kc(cap.nafta)} Kč</b><small>≈ ${price(cap.nafta / CZ.rate)} €</small></div></div><p class="lsm">${czD ? `Höchstpreis ${czD} · ` : ''}1 € = ${kc(CZ.rate)} Kč (EZB)</p>` : ''}<div class="lft">${stat(nCz, S.cz !== false, nearCZ(S.pos))}</div>`)}
   </div>
   <p class="scap">Öffnungszeiten</p>
   <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland – wird 3 Wochen gemerkt', S.hrsAuto !== false)}</div>`;
@@ -2721,7 +2730,7 @@ function orteHTML() {
 function keyHTML() {
   const live = apiKey() && !st.demo;
   const nDe = st.stations.filter(x => !/^(at|cz|demo)-/.test(String(x.id))).length, nAt = st.stations.filter(x => String(x.id).startsWith('at-')).length, nCz = st.stations.filter(x => String(x.id).startsWith('cz-')).length;
-  const czTo = CZ?.valid?.to ? new Date(CZ.valid.to + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}) : '';
+  const czTo = czDayLbl();
   const src = (fl, name, by, on, n, extra) => `<div class="ksrcrow${on ? '' : ' off'}"><span class="lfl sm" aria-hidden="true">${fl}</span><div><b>${name}</b><span>${by}</span></div><em class="kst ${on ? (n ? 'ok' : '') : 'off'}">${!on ? 'Aus' : n ? `${n} Tankst.` : extra || 'bereit'}</em></div>`;
   return `<div class="khero ${st.err ? 'bad' : live ? 'ok' : 'demo'}">
       <span class="kdot" aria-hidden="true"></span>
@@ -2732,7 +2741,7 @@ function keyHTML() {
     <div class="sgrp ksrcs">
       ${src('🇩🇪', 'Deutschland', 'Markttransparenzstelle · Tankerkönig', !!apiKey(), live ? nDe : 0, st.demo ? 'Beispiel' : '')}
       ${src('🇦🇹', 'Österreich', 'E-Control · in Grenznähe', S.at !== false, nAt)}
-      ${src('🇨🇿', 'Tschechien', `Höchstpreis vom Finanzministerium${czTo ? ` · bis ${czTo}` : ''}`, S.cz !== false, nCz)}
+      ${src('🇨🇿', 'Tschechien', `Höchstpreis vom Finanzministerium${czTo ? ` · ${czTo}` : ''}`, S.cz !== false, nCz)}
     </div>
     <p class="scap">Automatisch aktualisieren</p>
     <div style="margin-top:12px">${segH('refSeg', [['0', 'Aus'], ['5', '5 Min'], ['10', '10 Min'], ['30', '30 Min']], String(S.refMin ?? 10))}</div>

@@ -151,6 +151,15 @@ def main():
     try:
         cz['max'], cz['valid'] = max_prices(get(MF))
         cz['maxAt'] = now
+        # Jeden Tag einzeln merken: Das Ministerium veröffentlicht nachmittags schon den Preis für morgen –
+        # ohne Verlauf wäre der heutige Preis dann weg (und mit ihm alle tschechischen Tankstellen).
+        days = cz.get('days') or {}
+        v = cz['valid']
+        if v.get('from') and v.get('to'):
+            d, end = dt.date.fromisoformat(v['from']), dt.date.fromisoformat(v['to'])
+            while d <= end and (end - d).days < 14:
+                days[d.isoformat()] = cz['max']; d += dt.timedelta(days=1)
+        cz['days'] = dict(sorted(days.items())[-14:])
     except Exception as e:
         print('Höchstpreise:', e, file=sys.stderr); ok = False
     try:
