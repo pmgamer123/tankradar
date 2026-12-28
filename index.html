@@ -1148,6 +1148,52 @@ body.rtmode .mapnote,body.rtmode #mapLeg{display:none}
 .rtbar span+span{left:auto;right:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rtmapb{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .rtmapb svg{width:20px;height:20px}
+.shimg{display:block;width:100%;border-radius:22px;margin:14px 0 4px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+
+.hmsg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.hpill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--goodbg);color:var(--good);font-size:12.5px;font-weight:700;white-space:nowrap}
+.hn{font-size:13.5px;color:var(--ink2)}
+.hn b{color:var(--ink);font-weight:600}
+.tip .tt2 em{white-space:normal;overflow:visible}
+.fav .ad{line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav .pr{line-height:1.15;margin-top:8px}
+.fav .oh3,.fav .oh3 .oh{white-space:normal;display:block;line-height:1.3;overflow:visible}
+
+/* Einstellungen: Unterseiten ruhiger und einheitlich */
+.spg:not([data-pg=main])>h2{text-align:center;font-size:26px;margin-top:4px}
+.spg:not([data-pg=main])>h2+.lead{text-align:center;max-width:310px;margin:4px auto 20px;font-size:14.5px;color:var(--ink2)}
+.sico.sbig{display:grid;width:60px;height:60px;border-radius:17px;margin:4px auto 12px;box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.3)}
+.sico.sbig svg{width:32px;height:32px}
+.spg .sub-lbl{margin:26px 16px 8px;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:.05em}
+.spg .note{margin:8px 16px 0;font-size:12.5px;line-height:1.45;color:var(--ink3)}
+.spg .set,.spg .sgrp{border-radius:18px;margin-top:0}
+.spg .set>div{min-height:56px;padding:10px 16px;border-bottom:.5px solid color-mix(in srgb,var(--ink3) 45%,transparent)}
+.spg .set>div:last-child{border:0}
+.spg .set small{font-size:12.5px;color:var(--ink3);margin-top:2px;line-height:1.35}
+.spg .set+.set,.spg .seg+.set,.spg .note+.set{margin-top:14px}
+.spg .seg{border-radius:14px}
+.spg>:last-child{margin-bottom:6px}
+.sheet .x:focus:not(:focus-visible),#sheetX:focus:not(:focus-visible){outline:none;box-shadow:none}
+.sheet .x:focus{outline:none}
+.spg:not([data-pg=main]) .scap{margin:26px 16px 8px;font-size:12.5px;font-weight:600;color:var(--ink3);letter-spacing:.05em;text-transform:uppercase}
+.spg:not([data-pg=main]) .scap+*{margin-top:0}
+
+.chhid{display:none!important}
+.fhid{text-align:center;margin:12px 0 0}
+.chl+*{margin-top:14px!important}
+.chl{border-radius:18px;background:var(--fill);overflow:hidden}
+.chl button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;min-height:60px;text-align:left;color:var(--ink);position:relative}
+.chl button+button::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid color-mix(in srgb,var(--ink3) 45%,transparent)}
+.chl button span{flex:1;min-width:0}
+.chl b{display:block;font-size:16px;font-weight:500}
+.chl small{display:block;font-size:12.5px;line-height:1.35;color:var(--ink3);margin-top:2px}
+.chl i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink3);transition:all .2s}
+.chl [aria-checked=true] i{box-shadow:none;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.chl button:active{background:var(--fill)}
+.asum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.asum div{border-radius:16px;background:var(--fill);padding:12px 10px;text-align:center}
+.asum b{display:block;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.asum span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
 </style>
 </head>
 <body>
@@ -1281,7 +1327,7 @@ body.rtmode .mapnote,body.rtmode #mapLeg{display:none}
 
 <script>
 {
-const APP_VERSION = '2026-12-28.6';
+const APP_VERSION = '2026-12-28.10';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -1853,6 +1899,11 @@ function favOutside() {
   return Object.values(S.favs).filter(f => !have.has(f.id) && st.favPrices[f.id]).map(f => ({...f, ...st.favPrices[f.id], dist: S.pos ? hav(S.pos.lat, S.pos.lng, f.lat, f.lng) : 0}));
 }
 
+// Aktualisieren (Knopf oder Runterziehen): auch den Standort neu bestimmen
+function refreshNow() {
+  if (S.pos?.gps && navigator.geolocation) { st.forceNext = true; locate(true); }
+  else if (S.pos) loadStations(true); else locate();
+}
 function locate(quiet) {
   if (!navigator.geolocation) { st.err = 'Dein Browser gibt keinen Standort frei. Suche oben nach einem Ort.'; render(); return; }
   st.locating = true; if (!quiet) renderLoc();
@@ -1864,10 +1915,10 @@ function locate(quiet) {
     me = {lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}; drawMe();
     st.geoOk = true; S.gpsAt = Date.now(); save(); startWatch();
     for (const x of st.stations) x.dist = hav(S.pos.lat, S.pos.lng, x.lat, x.lng);
-    renderLoc(); loadStations(); if (!same) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
+    renderLoc(); loadStations(!!st.forceNext); st.forceNext = false; if (!same) { revAt = {lat: S.pos.lat, lng: S.pos.lng, t: Date.now()}; reverse(S.pos); }
   }, e => {
     st.locating = false;
-    if (quiet && S.pos) { if (st.at && Date.now() - st.at > 5 * 60e3) loadStations(true); return; }
+    if (quiet && S.pos) { if (st.forceNext || (st.at && Date.now() - st.at > 5 * 60e3)) loadStations(true); st.forceNext = false; return; }
     st.err = e.code === 1 ? (isIOS ? 'Kein Standortzugriff. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste – oder such oben nach einem Ort.' : 'Kein Standortzugriff. Erlaube ihn im Browser – oder such oben nach einem Ort.') : 'Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.';
     renderLoc(); if (S.pos) loadStations(); else render();
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
@@ -2137,7 +2188,7 @@ function renderTip() {
   const [h1, tag] = a.head.split(' – ');
   const sub = [tag, a.state === 'go' ? `günstig ${a.chip}` : `günstiger ${a.chip}`].filter(Boolean).join(' · ');
   $('tip').className = 'card g tip ' + a.state + (S.tipOpen ? '' : ' shut');
-  $('tip').innerHTML = `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div class="tt2"><span>Tank-Tipp · ${time(a.now)} Uhr</span><b>${esc(h1)}</b><em>${esc(sub)}</em></div>${S.tipOpen ? '' : tipBars(a, 'mini')}<i class="tchev" aria-hidden="true"></i></button>
+  $('tip').innerHTML = `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div class="tt2"><span>Tank-Tipp · ${time(a.now)} Uhr</span><b>${esc(h1)}</b><em>${esc(sub)}</em></div><i class="tchev" aria-hidden="true"></i></button>
     <p>${a.text}</p>
     ${tipBars(a, 'big')}
     <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
@@ -2310,10 +2361,10 @@ function trend(r) {
   return '';
 }
 function renderFavs() {
-  const list = favRows();
+  const all = favRows(), list = S.hideNoP ? all.filter(r => !r.missing) : all;
   $('favWrap').hidden = !list.length;
   if (!list.length) return;
-  $('favInfo').textContent = `${list.length} gespeichert`;
+  $('favInfo').textContent = `${all.length} gespeichert`;
   $('favs').innerHTML = list.map(r => `<button type="button" class="fav g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>
     ${logo(title(r))}<div class="nm">${esc(title(r))}</div><div class="ad">${esc(placeOf(r) || r.street || '')} · ${wkm(r)}</div>
     <div class="pr">${r.missing ? missPrice(r) : price(r.p)}</div>${r.missing ? `<span class="ad ms ${r.closed ? 'cl' : ''}">${missTxt(r)}${r.last ? `<br><span style="font-weight:500;opacity:.8">${lastTxt(r)}</span>` : ''}</span>` : trend(r)}${r.missing ? '' : `<span class="ad oh3">${ohSpan(r).replace('· ', '')}</span>`}</button>`).join('');
@@ -2341,7 +2392,7 @@ function renderLevel() {
     const cheapR = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null;
     if (R < (S.warnKm || 80)) warn = `<p class="xnote" style="margin-top:10px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(tname(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>`;
   }
-  el.innerHTML = `<div class="ctop lvl-t"><b>Tankstand</b>${side}</div>${seg}${warn}<button type="button" class="linkrow lvl-l" id="btnRoute"><span>🛣️ Tanken auf der Strecke planen</span><span>›</span></button>`;
+  el.innerHTML = `<div class="ctop lvl-t"><b>Tankstand</b>${side}</div>${seg}${warn}`;
 }
 
 /* ---------- Deine beste Tankzeit (aus eigenen Messungen) ---------- */
@@ -2701,7 +2752,7 @@ const HK = {best: 'Bester Deal', top: 'Am besten', cheap: 'Günstigste', near: '
 function heroMsg(x, b, ref, avg) {
   const r = x.r, also = x.also.map(k => HK[k].toLowerCase());
   const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
-  if (x.k === 'best') return `ggü. ${esc(tname(ref))} (${wkm(ref)}) bei ${f0.format(S.liters)} l – Anfahrt schon abgezogen${also.length ? `. Zugleich die ${also.join(' und ')}.` : ''}`;
+  if (x.k === 'best') return `${also.length ? `<span class="hpill">✓ Auch die ${also.join(' & ')}</span>` : ''}<span class="hn">Vergleich: <b>${esc(title(ref))}</b> · ${wkm(ref)} · ${f0.format(S.liters)} l, inkl. Anfahrt</span>`;
   if (x.k === 'top') return 'Weiter fahren lohnt sich hier nicht – die nächste ist auch die beste Wahl.';
   if (x.k === 'cheap') { const d = avg - r.p; return `Der niedrigste Preis im Umkreis${d > .0005 ? ` – ${ct(d)} unter dem Schnitt` : ''}${b && r.id !== b.id && b.save != null && r.save != null && b.save - r.save > .005 ? `. Mit der Anfahrt sparst du bei ${esc(tname(b))} aber mehr.` : '.'}`; }
   if (x.k === 'near') { const d = r.p - (b?.p ?? r.p); return d > .0005 ? `Am schnellsten erreicht – ${ct(d)} teurer als ${esc(tname(b))}.` : 'Am schnellsten erreicht.'; }
@@ -2712,7 +2763,7 @@ function heroRender(hero, rows, b, ref, avg) {
   const ix = Math.min(st.heroI || 0, P.length - 1);
   hero.dataset.id = P[ix].r.id;
   hero.innerHTML = `<div class="htabs" role="tablist">${P.map((x, i) => `<button type="button" role="tab" class="${i === ix ? 'on' : ''}" data-i="${i}" aria-selected="${i === ix}">${HK[x.k]}</button>`).join('')}<i class="hind"></i></div>
-    <div class="hsc" id="hsc">${P.map(x => `<div class="hsl" data-id="${esc(x.r.id)}">${xMain(x.r)}${xBot(x.r, x.k === 'top' ? '<span class="xsv ref">nächste Tankstelle</span>' : xSave(x.r))}<p class="msg">${heroMsg(x, b, ref, avg)}</p></div>`).join('')}</div>`;
+    <div class="hsc" id="hsc">${P.map(x => `<div class="hsl" data-id="${esc(x.r.id)}">${xMain(x.r)}${xBot(x.r, x.k === 'top' ? '<span class="xsv ref">nächste Tankstelle</span>' : xSave(x.r))}<p class="msg hmsg">${heroMsg(x, b, ref, avg)}</p></div>`).join('')}</div>`;
   const sc = $('hsc'), tabs = hero.querySelectorAll('.htabs button'), ind = hero.querySelector('.hind');
   const mark = (i, f) => { tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); }); const t = tabs[i]; if (t) { ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`; } };
   const pos = () => { const w = sc.clientWidth || 1; const f = sc.scrollLeft / w; const a = Math.floor(f), bb = Math.min(P.length - 1, a + 1), t = f - a; const A = tabs[a], B = tabs[bb]; if (A && B) { ind.style.width = (A.offsetWidth + (B.offsetWidth - A.offsetWidth) * t) + 'px'; ind.style.transform = `translateX(${A.offsetLeft + (B.offsetLeft - A.offsetLeft) * t}px)`; } const i = Math.round(f); if (i !== st.heroI) { st.heroI = i; hero.dataset.id = P[i]?.r.id || ''; tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); }); } };
@@ -3145,11 +3196,37 @@ function setMainHTML() {
       ${row('about', 'Über Tankradar', standalone() ? '' : 'App installieren')}
     </div>`;
 }
+
+// „Dein Auto“: was die Zahlen bedeuten
+function autoSum() {
+  const el = $('aSum'); if (!el) return;
+  const rng = S.tank / S.cons * 100, p = st.avg || st.cheap || 1.75, km100 = S.cons * p;
+  el.innerHTML = `<div><b>${f0.format(rng)} km</b><span>mit vollem Tank</span></div><div><b>${eur(S.liters * p)}</b><span>pro Tankfüllung</span></div><div><b>${eur(km100)}</b><span>pro 100 km</span></div>`;
+}
+// Einstellungen mit Erklärung: Liste mit Häkchen statt Leiste
+function choiceLists() {
+  const L = {
+    ruleSeg: {auto: ['Automatisch', 'Bis 31.12.2026 mit 12-Uhr-Regel, danach ohne. Mit genug eigenen Daten nach deinen echten Preisen.'], r12: ['12-Uhr-Regel', 'Preise dürfen nur um 12 Uhr steigen – am günstigsten kurz davor.'], free: ['Ohne Regel', 'Typischer Tagesverlauf: abends meist am günstigsten.']},
+    rightSeg: {save: ['Ersparnis', 'Was du ggü. der nächsten Tankstelle sparst – Anfahrt abgezogen'], full: ['Tankfüllung', `Was ${f0.format(S.liters)} Liter dort kosten`], diff: ['Abstand zum Schnitt', 'Cent unter oder über dem Schnitt im Umkreis']},
+    locSeg: {auto: ['Automatisch', 'Beim Öffnen sucht Tankradar deinen Standort'], tap: ['Nur auf Tippen', 'Nimmt deinen letzten Ort – neu orten mit dem Pfeil in der Suche']}
+  };
+  for (const [id, m] of Object.entries(L)) {
+    const sg = $(id); if (!sg || sg.nextElementSibling?.classList.contains('chl')) continue;
+    const nt = sg.nextElementSibling?.classList.contains('note') ? sg.nextElementSibling : null;
+    sg.classList.add('chhid'); if (nt) nt.classList.add('chhid');
+    const cur = sg.querySelector('button[aria-pressed="true"]')?.dataset.v ?? sg.querySelector('button.on')?.dataset.v;
+    const box = document.createElement('div'); box.className = 'chl'; box.setAttribute('role', 'radiogroup');
+    box.innerHTML = Object.entries(m).map(([v, [t, d]]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${v === cur}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('');
+    (nt || sg).after(box);
+    box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; sg.querySelector(`button[data-v="${b.dataset.v}"]`)?.click(); box.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-checked', x === b)); });
+  }
+}
 function showSettings(pg) {
   sheet.dataset.mode = 'settings'; sheet.dataset.key = apiKey(); sheet.dataset.reload = ''; sheet._mainY = 0;
   const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
     <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Für Umweg-Rechnung und Reichweite.</p>
+    <div class="asum" id="aSum"></div>
     <div class="set">
       <div><label for="sCons">Verbrauch<small>Dein Schnitt laut Bordcomputer</small></label><span class="num"><input id="sCons" type="number" inputmode="decimal" step="0.1" min="1" max="30" value="${S.cons}"><span>l/100</span></span></div>
       <div><label for="sTank">Tankgröße<small>So viel passt in den Tank</small></label><span class="num"><input id="sTank" type="number" inputmode="numeric" step="1" min="10" max="200" value="${S.tank}"><span>Liter</span></span></div>
@@ -3197,6 +3274,7 @@ function showSettings(pg) {
       ${tgl('calm', 'Weniger Bewegung', 'Schaltet Animationen ab', !!S.calm)}
       ${tgl('open', 'Nur geöffnete Tankstellen', 'Geschlossene werden ausgeblendet', S.open !== false)}
       ${tgl('favTop', 'Favoriten zuerst', 'Deine Favoriten stehen oben in der Liste', !!S.favTop)}
+      ${tgl('hideNoP', 'Ohne Preis ausblenden', 'Favoriten, die gerade keinen Preis melden, werden nicht angezeigt', !!S.hideNoP)}
     </div>
     <p class="sub-lbl">Beim Start</p>
     ${segH('fuelSet', [['e5', 'Super E5'], ['e10', 'E10'], ['diesel', 'Diesel']], S.fuel)}
@@ -3239,6 +3317,9 @@ function showSettings(pg) {
     </div>
 `;
   openSheet(html, 'Einstellungen');
+  choiceLists();
+  // Unterseiten: großes Symbol über dem Titel, wie in der Übersicht
+  sheet.querySelectorAll('.spg[data-pg]:not([data-pg=main]):not([data-pg=about])').forEach(p => { const k = SICO[p.dataset.pg], h = p.querySelector('h2'); if (!k || !h || p.querySelector('.sbig')) return; h.insertAdjacentHTML('beforebegin', `<i class="sico sbig" style="background:${k[0]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${k[1]}</svg></i>`); });
   $('sheetBody').addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (!g) return;
     const pg = g.dataset.go;
@@ -3281,8 +3362,9 @@ function showSettings(pg) {
     const tk = parseFloat(String($('sTank').value).replace(',', '.'));
     if (tk >= 10 && tk <= 250 && tk !== S.tank) { S.tank = tk; if (S.autoL && levelNow() != null) S.liters = Math.max(5, Math.round(S.tank * (1 - S.level.v))); }
     S.round = $('sRound').checked;
-    save(); compute(); render();
+    save(); compute(); render(); autoSum();
   };
+  autoSum();
   ['sCons', 'sLit', 'sTank', 'sRound'].forEach(i => $(i).addEventListener('input', upd));
   $('sRound').addEventListener('change', upd);
   // Suche in den Einstellungen
@@ -3442,13 +3524,102 @@ function showSources() {
 }
 
 /* ---------- Öffnungszeiten & Teilen ---------- */
-async function share(r) {
+async function shareText(r) {
   const url = navUrl(r);
   const text = `${title(r)}, ${addr(r)}: ${FUEL[S.fuel]} ${f3.format(r.p)} € (Stand ${time(st.at || Date.now())} Uhr)`;
   try {
     if (navigator.share) await navigator.share({title: title(r), text, url});
     else { await navigator.clipboard.writeText(text + ' ' + url); toast('In die Zwischenablage kopiert'); }
   } catch {}
+}
+// Preis als Bild: fertige Preiskarte (1080 × 1350) für WhatsApp & Co.
+const T = x => (EN && window.trEN ? window.trEN(x) : x);
+async function priceCard(r) {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const FF = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+  try { await document.fonts?.ready; } catch {}
+  const font = (w, px) => { g.font = `${w} ${px}px ${FF}`; };
+  const rr = (x, y, w, h, rad) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else { g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h, rad); g.arcTo(x + w, y + h, x, y + h, rad); g.arcTo(x, y + h, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); } };
+  const fit = (t, max) => { if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const best = st.best && r.id === st.best.id, cheap = r.p === st.cheap;
+  const accent = best || cheap ? '#34c759' : '#0a84ff';
+  // Hintergrund
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0c1424'); bg.addColorStop(1, '#0a0f14'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = (x, y, rad, col) => { const q = g.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); };
+  glow(180, 160, 700, 'rgba(10,132,255,.35)'); glow(W - 120, H - 260, 760, best || cheap ? 'rgba(52,199,89,.32)' : 'rgba(191,90,242,.28)');
+  // Kopf: Tankradar
+  const pump = (x, y, sz, col) => { g.save(); g.translate(x, y); g.scale(sz / 24, sz / 24); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.stroke(new Path2D('M4 21V5.5A2.5 2.5 0 0 1 6.5 3h5A2.5 2.5 0 0 1 14 5.5V21M2.5 21h13')); g.stroke(new Path2D('M14 10h1.5a2 2 0 0 1 2 2v4.5a1.5 1.5 0 0 0 3 0V8.2a2 2 0 0 0-.6-1.4L17.5 4.5')); g.fillRect(6.5, 6, 5, 4); g.restore(); };
+  g.fillStyle = '#0a84ff'; rr(84, 84, 76, 76, 22); g.fill(); pump(98, 98, 48, '#fff');
+  g.fillStyle = '#fff'; font(800, 52); g.textBaseline = 'middle'; g.fillText('Tankradar', 184, 124);
+  g.fillStyle = 'rgba(255,255,255,.6)'; font(600, 34); g.textAlign = 'right';
+  const when = new Date(st.at || Date.now());
+  g.fillText(`${when.toLocaleDateString(LOC, {day: 'numeric', month: 'numeric'})} · ${time(when)}${EN ? '' : ' Uhr'}`, W - 84, 124); g.textAlign = 'left';
+  // Karte
+  const o = openInfo(r);
+  const sv = r.isRef ? '' : r.save > .005 ? `${T('spart')} ${eur(r.save)} ${EN ? `on ${f0.format(S.liters)} l` : `bei ${f0.format(S.liters)} l`}` : '';
+  const ch = 70 + 120 + 170 + 90 + 270 + (sv ? 120 : 0) + (o ? 80 : 0) + 30;
+  const cx = 64, cw = W - 128, cy = Math.round(220 + Math.max(0, (H - 230 - 220 - ch) / 2));
+  g.fillStyle = 'rgba(255,255,255,.08)'; rr(cx, cy, cw, ch, 64); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; rr(cx + 1, cy + 1, cw - 2, ch - 2, 63); g.stroke();
+  // Abzeichen
+  const tag = best ? T('Bester Deal') : cheap ? T('Günstigste im Umkreis') : r.isRef ? T('Nächste Tankstelle') : '';
+  let y = cy + 70;
+  if (tag) { font(800, 34); const tw = g.measureText(tag).width + 48; g.fillStyle = accent; rr(cx + 60, y, tw, 60, 30); g.fill(); g.fillStyle = '#fff'; g.fillText(tag, cx + 84, y + 31); }
+  font(700, 34); g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'right'; g.fillText(FUEL[S.fuel], cx + cw - 60, y + 31); g.textAlign = 'left';
+  y += 120;
+  // Logo
+  const ls = 170, lx = cx + 60, ly = y;
+  const f = logoFile(title(r)), d = f ? 'own:' + f : '';
+  let img = null;
+  if (f && S.logos !== false && !badLogo.has(d)) img = await new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth >= 32 ? im : null); im.onerror = () => res(null); im.src = `logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}`; });
+  g.save(); rr(lx, ly, ls, ls, 44); g.clip();
+  if (img) { g.fillStyle = '#fff'; g.fillRect(lx, ly, ls, ls); const full = LOGOS.f[f], pad = full ? 0 : ls * .14; const sc = Math.min((ls - 2 * pad) / img.naturalWidth, (ls - 2 * pad) / img.naturalHeight); const iw = img.naturalWidth * sc, ih = img.naturalHeight * sc; if (full) g.drawImage(img, lx, ly, ls, ls); else g.drawImage(img, lx + (ls - iw) / 2, ly + (ls - ih) / 2, iw, ih); }
+  else { const h = hue(title(r)); const lg = g.createLinearGradient(lx, ly, lx + ls, ly + ls); lg.addColorStop(0, `hsl(${h} 70% 55%)`); lg.addColorStop(1, `hsl(${(h + 25) % 360} 70% 42%)`); g.fillStyle = lg; g.fillRect(lx, ly, ls, ls); pump(lx + 35, ly + 35, 100, '#fff'); }
+  g.restore();
+  // Name & Ort
+  const tx = lx + ls + 40, tw2 = cx + cw - 60 - tx;
+  g.fillStyle = '#fff'; font(800, 58); g.fillText(fit(tname(r), tw2), tx, ly + 52);
+  g.fillStyle = 'rgba(255,255,255,.7)'; font(500, 36); g.fillText(fit(addr(r), tw2), tx, ly + 112);
+  font(600, 34); const dl = distTxt(r) + (r.at ? ' · ' + T('Österreich') : r.cz ? ' · ' + T('Tschechien') : '');
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(fit(dl, tw2), tx, ly + 160);
+  y = ly + ls + 90;
+  // großer Preis
+  const v = r.p.toFixed(3), main = v.slice(0, -1).replace('.', DEC), sup = v.slice(-1);
+  const pre = r.cz ? T('max.') + ' ' : '';
+  g.textBaseline = 'alphabetic';
+  let px = cx + 60;
+  if (pre) { font(700, 56); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(pre, px, y + 210); px += g.measureText(pre).width + 6; }
+  font(800, 260); g.fillStyle = '#fff'; g.fillText(main, px - 8, y + 210); px += g.measureText(main).width - 4;
+  font(800, 120); g.fillText(sup, px, y + 100); px += g.measureText(sup).width + 20;
+  font(700, 90); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('€', px, y + 210);
+  g.textBaseline = 'middle';
+  y += 290;
+  // Ersparnis / Status
+  if (sv) { font(800, 44); const w = g.measureText(sv).width + 64; g.fillStyle = 'rgba(52,199,89,.2)'; rr(cx + 60, y, w, 84, 42); g.fill(); g.fillStyle = '#5be07f'; g.fillText(sv, cx + 92, y + 43); y += 120; }
+  if (o) { font(700, 38); g.fillStyle = o.s === 'ok' ? '#5be07f' : o.s === 'soon' ? '#ffb340' : '#ff6b60'; g.fillText(fit(T(o.txt.charAt(0).toUpperCase() + o.txt.slice(1)), cw - 120), cx + 60, y + 30); }
+  // Fuß
+  g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)'; font(600, 34);
+  g.fillText(T('Günstig tanken in der Nähe – mit Tankradar'), W / 2, H - 120);
+  font(500, 28); g.fillStyle = 'rgba(255,255,255,.38)'; g.fillText(`pmgamer123.github.io/tankradar · ${T('Alle Preise ohne Gewähr')}`, W / 2, H - 70);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+async function share(r) {
+  let blob = null;
+  try { blob = await priceCard(r); } catch (e) { console.warn(e); }
+  if (!blob) return shareText(r);
+  const file = new File([blob], `tankradar-${lnorm(tname(r)).replace(/ /g, '-') || 'preis'}.png`, {type: 'image/png'});
+  const text = `${tname(r)}: ${FUEL[S.fuel]} ${f3.format(r.p)} € – ${navUrl(r)}`;
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file], text}); } catch {}
+    return;
+  }
+  // Kein Bild-Teilen möglich: Vorschau mit Speichern-Knopf
+  const u = URL.createObjectURL(blob);
+  sheet.dataset.mode = 'shimg';
+  openSheet(`<h2>Preis teilen</h2><img class="shimg" src="${u}" alt="Preiskarte"><div class="setbtns"><a class="btn pri" href="${u}" download="${file.name}">Bild speichern</a><button type="button" class="btn" id="shTxt">Als Text teilen</button></div>`, 'Preis teilen');
+  $('shTxt').addEventListener('click', () => shareText(r));
 }
 
 /* ---------- Favoriten-Seite ---------- */
@@ -3461,10 +3632,12 @@ function renderFavPage() {
     $('tFav').innerHTML = top + `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf <b>„☆ Als Favorit speichern“</b>. Hier siehst du dann ihre Preise – auch außerhalb deines Umkreises.</div>`;
     return;
   }
+  const hid = S.hideNoP && !edit ? list.filter(r => r.missing).length : 0;
+  if (hid) list = list.filter(r => !r.missing);
   const ok = list.filter(r => !r.missing), b = ok.length ? ok.reduce((a, c) => (c.p < a.p || (c.p === a.p && c.dist < a.dist) ? c : a)) : null;
   const worst = ok.reduce((a, c) => (c.p > a.p ? c : a), b || {});
   const hero = b && !edit ? `<section class="card g hero fhero" data-id="${esc(b.id)}"><div class="xhead"><span class="lbl">Jetzt am günstigsten · ${FUEL[S.fuel]}</span></div>
-    ${xMain(b)}${xBot(b, ok.length > 1 ? (worst.p - b.p >= .001 ? `<span class="xsv">${f0.format((worst.p - b.p) * 100)} ct unter ${esc(tname(worst))}</span>` : '<span class="xsv ref">alle gleich teuer</span>') : xSave(b))}</section>` : '';
+    ${xMain(b)}${xBot(b, ok.length > 1 ? (worst.p - b.p >= .001 ? `<span class="xsv">${f0.format((worst.p - b.p) * 100)} ct unter ${esc(title(worst))}</span>` : '<span class="xsv ref">alle gleich teuer</span>') : xSave(b))}</section>` : '';
   const ctl = edit ? '<p class="note" style="margin:12px 4px 0">Tippe auf ⊖, um einen Favoriten zu entfernen.</p>'
     : `<div class="fctl">${segH('favFuel', [['e5', 'Super E5'], ['e10', 'E10'], ['diesel', 'Diesel']], S.fuel)}${segH('favSort', [['price', 'Preis'], ['dist', 'Nähe']], S.favSort || 'price')}</div>`;
   $('tFav').innerHTML = top + hero + ctl + `<ul>${list.map(r => {
@@ -3475,7 +3648,7 @@ function renderFavPage() {
       <div class="meta"><span>${wkm(r)}</span>${r.missing && r.last ? `<span>${lastTxt(r)}</span>` : ''}</div>${r.missing ? `<div class="ohrow"><span class="oh ${r.closed ? 'cl' : ''}">${missTxt(r)}</span></div>` : ohSpan(r) ? `<div class="ohrow">${ohSpan(r).replace('· ', '')}</div>` : ''}
       ${S.notes[r.id] ? `<div class="nt">${esc(S.notes[r.id])}</div>` : ''}</div>
       <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${inR ? sv : r.missing ? '' : `<div class="ftr">${trend(r)}</div>`}</div></button></li>`;
-  }).join('')}</ul>`;
+  }).join('')}</ul>${hid ? `<p class="note fhid">${hid === 1 ? '1 Favorit' : hid + ' Favoriten'} ohne aktuellen Preis ausgeblendet</p>` : ''}`;
 }
 function showMissingFav(id) {
   if (!S.favs[id]) return;
@@ -3838,7 +4011,7 @@ $('sugg').addEventListener('click', e => {
   const p = g[0] === 'r' ? (S.recent || [])[+g.slice(1)] : (S.places || {})[g];
   if (p) goPlace(p, g[0] !== 'r' ? false : true);
 });
-$('btnRef').addEventListener('click', () => (S.pos ? loadStations(true) : locate()));
+$('btnRef').addEventListener('click', refreshNow);
 $('btnSet').addEventListener('click', showSettings);
 $('ftSrc').addEventListener('click', e => { e.preventDefault(); showSources(); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
@@ -3912,7 +4085,7 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 let ptrY = null, ptrD = 0;
 addEventListener('touchstart', e => { ptrY = scrollY <= 0 && !driveOn && !sheet.classList.contains('on') && S.tab !== 'map' && !e.target.closest('.chw, .seg, .tabs') ? e.touches[0].clientY : null; ptrD = 0; }, {passive: true});
 addEventListener('touchmove', e => { if (ptrY == null) return; ptrD = e.touches[0].clientY - ptrY; const d = Math.max(0, Math.min(ptrD, 140)); $('ptr').style.opacity = Math.min(1, d / 90); $('ptr').style.transform = `translateY(${d / 2}px) rotate(${d * 2.5}deg)`; }, {passive: true});
-addEventListener('touchend', () => { if (ptrY == null) return; if (ptrD > 90) { if (st.lastFetch && Date.now() - st.lastFetch.t < 30e3) toast('Preise sind gerade erst aktualisiert'); else { S.pos ? loadStations(true) : locate(); toast('Preise werden aktualisiert'); } } $('ptr').style.opacity = 0; $('ptr').style.transform = ''; ptrY = null; });
+addEventListener('touchend', () => { if (ptrY == null) return; if (ptrD > 90) { if (st.lastFetch && Date.now() - st.lastFetch.t < 30e3) toast('Preise sind gerade erst aktualisiert'); else { refreshNow(); toast('Preise werden aktualisiert'); } } $('ptr').style.opacity = 0; $('ptr').style.transform = ''; ptrY = null; });
 
 /* Sheet nach unten wegwischen (überall, wenn oben angekommen) und in den Einstellungen nach rechts zurückwischen */
 let sd = null;
