@@ -1,0 +1,469 @@
+// Tankradar – English. Only loaded when the app language is English.
+// Translates the German interface on the fly: whole texts first, then texts with numbers (# = number),
+// then known phrases inside longer texts. Numbers keep their order.
+(() => {
+const D = {
+// ---------- Allgemein
+"Tankradar": "Tankradar",
+"Preise": "Prices", "Karte": "Map", "Favoriten": "Favourites", "Bereiche": "Sections",
+"Einstellungen": "Settings", "Einstellungen durchsuchen": "Search settings", "‹ Einstellungen": "‹ Settings",
+"Zurück": "Back", "Schließen": "Close", "Fertig": "Done", "Abbrechen": "Cancel", "Speichern": "Save", "Löschen": "Delete", "Ändern": "Change", "Bearbeiten": "Edit",
+"Teilen": "Share", "Details": "Details", "Route": "Route", "Los": "Go", "Mehr": "More", "Mehr dazu": "Learn more", "Ok": "OK", "Hinweis": "Note", "Antwort": "Answer",
+"Aktualisieren": "Refresh", "Preise aktualisieren": "Refresh prices", "Lädt …": "Loading …", "Wird geladen …": "Loading …",
+"Alle": "All", "Aus": "Off", "Immer": "Always", "Immer an": "Always on", "Aktiv": "Active", "Kostenlos": "Free", "Empfohlen": "Recommended", "bereit": "ready",
+"jetzt": "now", "Jetzt": "Now", "heute": "today", "gerade eben": "just now", "gleich": "same",
+"Ort, PLZ oder Adresse": "Place, postcode or address", "Ort suchen": "Search place", "Suchort": "Search location",
+"Tankstelle": "Station", "Tankstellen": "Stations", "Tankst.": "stations", "# Tankstellen": "# stations", "# Tankst.": "# stations", "# Tankstelle": "# station",
+"Liter": "litres", "Min": "min", "Std": "h", "Tag": "day", "Tage": "days", "Tagen": "days",
+"# Min": "# min", "# Std": "# h", "# Stunden": "# hours", "# Tage": "# days", "# Jahr": "# year", "# Jahre": "# years", "# Mon": "# mo",
+"vor # Min": "# min ago", "um #": "at #", "um #.": "at #.", "ab #": "from #", "bis #": "until #", "alle # Min": "every # min",
+"Deutschland": "Germany", "Österreich": "Austria", "Tschechien": "Czechia", "Länder": "Countries",
+"· Österreich": "· Austria", "· Tschechien": "· Czechia", "(AT)": "(AT)", "(CZ)": "(CZ)",
+"OFFLINE": "OFFLINE", "Live ·": "Live ·", "LIVE": "LIVE", "Beispiel": "Sample", "Beispielpreise": "Sample prices", "Beispielort": "Sample town", "(Beispielmodus)": "(sample mode)",
+"Super E5": "Super E5", "Super E10": "Super E10", "Diesel": "Diesel", "Super 95": "Super 95",
+"N · # km": "N · # km", "NO · # km": "NE · # km", "O · # km": "E · # km", "SO · # km": "SE · # km", "S · # km": "S · # km", "SW · # km": "SW · # km", "W · # km": "W · # km", "NW · # km": "NW · # km",
+
+// ---------- Kopf, Suche, Filter
+"Kein Standort": "No location", "Standort wird gesucht…": "Finding your location…", "Standort wird gesucht …": "Finding your location …",
+"Aktueller Standort": "Current location", "Aktuellen Standort verwenden": "Use current location", "📍 Mein Standort": "📍 My location", "Dein Standort": "Your location", "Mein Standort": "My location",
+"Letzte Suchen": "Recent searches", "Noch keine Suchen": "No searches yet", "Nichts gefunden.": "Nothing found.",
+"Umkreis": "Radius", "Geöffnet": "Open", "24 h": "24 h", "Marken": "Brands", "Sortieren nach": "Sort by",
+"Preis": "Price", "Nähe": "Distance", "Gesamt": "Total", "A–Z": "A–Z", "Ersparnis": "Savings",
+"Fahrmodus": "Drive mode", "Fahrmodus beenden": "Exit drive mode",
+"Alle Filter zurücksetzen": "Reset all filters", "Filter zurückgesetzt": "Filters reset",
+
+// ---------- Startseite / Hero / Liste
+"Los geht's": "Let's go", "Wo bist du?": "Where are you?",
+"Tippe auf den Pfeil oben, um deinen Standort zu verwenden, oder suche nach einem Ort.": "Tap the arrow above to use your location, or search for a place.",
+"Suche Tankstellen…": "Searching for stations…", "Suche Tankstellen …": "Searching for stations …",
+"Keine Treffer": "No results", "Nichts im Umkreis von # km": "Nothing within # km", "Nichts im Umkreis von": "Nothing within",
+"Vergrößere den Umkreis oder zeige auch geschlossene Tankstellen.": "Increase the radius or show closed stations too.",
+"Vergrößere den Umkreis.": "Increase the radius.", "Vergrößere den Umkreis": "Increase the radius", "oder zeige auch geschlossene Tankstellen": "or show closed stations too",
+"Keine, die rund um die Uhr offen ist. Vergrößere den Umkreis oder schalte „# h“ aus.": "None open around the clock. Increase the radius or switch off “# h”.",
+"Suche Tankstellen, die rund um die Uhr offen sind …": "Looking for stations open around the clock …",
+"Keine passenden Tankstellen gefunden.": "No matching stations found.",
+"Bester Deal": "Best deal", "Am besten": "Best", "Günstigste": "Cheapest", "♥ Lieblingsmarke": "♥ Favourite brand", "Lieblingsmarke": "Favourite brand", "Zielpreis": "Target price",
+"Bester Deal · Diesel": "Best deal · Diesel", "Bester Deal · Super E#": "Best deal · Super E#", "Am besten · Diesel": "Best · Diesel", "Am besten · Super E#": "Best · Super E#",
+"Bester Deal · Tippe auf einen Preis": "Best deal · Tap a price",
+"Weiter fahren lohnt nicht": "Driving further isn't worth it",
+"ggü.": "vs.", "bei": "at", "Anfahrt schon abgezogen": "trip already deducted", "l – Anfahrt schon abgezogen": "l – trip already deducted",
+"nächste": "nearest", "nächste Tankstelle": "nearest station", "Nächste": "Nearest", "Nächste Tankstelle": "Nearest station", "Nächste:": "Nearest:",
+"spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
+"teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
+"Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less", "# von # Karten": "# of # cards",
+"Bester Deal · # von #": "Best deal · # of #", "Günstigste · # von #": "Cheapest · # of #", "Nächste · # von #": "Nearest · # of #", "bei # l – Anfahrt schon abgezogen": "at # l – trip already deducted", "Weitere -# anzeigen": "Show more", "Weitere anzeigen": "Show more",
+"# km · Ø #": "# km · avg #", "km · Ø": "km · avg",
+"✎": "✎",
+"24 h geöffnet": "open 24 h", "geöffnet": "open", "geöffnet bis": "open until", "geöffnet bis #": "open until #", "schließt": "closes", "schließt #": "closes #",
+"geschlossen": "closed", "geschlossen · öffnet": "closed · opens", "geschlossen · öffnet #": "closed · opens #", "geschlossen · öffnet morgen #": "closed · opens tomorrow #",
+"gerade geschlossen": "currently closed", "Öffnungszeiten unbekannt": "Opening hours unknown", "morgen": "tomorrow", "morgen #": "tomorrow #",
+"außerhalb Umkreis": "outside radius", "kein Preis gemeldet": "no price reported", "zuletzt": "last", "zuletzt heute #": "last today #",
+"Zuletzt gesehen:": "Last seen:",
+
+// ---------- Tank-Tipp
+"Tank-Tipp": "Fuel tip", "Tank-Tipp · #": "Fuel tip · #", "Jetzt tanken oder lieber warten?": "Fill up now or wait?",
+"Jetzt tanken": "Fill up now", "Besser warten": "Better wait", "Später günstiger": "Cheaper later", "Geht schon": "It's OK",
+"Jetzt tanken – Wochentief": "Fill up now – weekly low", "Jetzt tanken – Zielpreis erreicht": "Fill up now – target price reached",
+"Kurz gesagt:": "In short:", "Basis:": "Based on:", "Basis: # Preise aus # Tagen in deiner Gegend.": "Based on # prices from # days in your area.",
+"# Preise aus # Tagen in deiner Gegend": "# prices from # days in your area", "Preise aus": "prices from", "Tagen in deiner Gegend": "days in your area", "Tagen in deiner Gegend.": "days in your area.",
+"Basis: #-Uhr-Regel und ADAC – bald deine eigenen Daten.": "Based on: the noon rule and ADAC – soon your own data.",
+"Basis: typischer Tagesverlauf laut ADAC – bald deine eigenen Daten.": "Based on: typical daily pattern according to ADAC – soon your own data.",
+"#-Uhr-Regel": "Noon rule", "Ohne Regel": "No rule", "Automatisch:": "Automatic:",
+"#-Uhr-Regel bis #, danach ohne. Mit genug eigenen Daten richtet sich der Tipp nach deinen echten Preisen.": "Noon rule until #, then without. With enough data of your own, the tip follows your real prices.",
+"Abends ist Sprit meist am günstigsten – gerade passt es gut,": "Fuel is usually cheapest in the evening – right now is a good time,",
+"Deine Daten zeigen: Gerade ist die günstigste Zeit des Tages –": "Your data shows: right now is the cheapest time of day –",
+"Der Preis sinkt noch – am günstigsten": "The price is still falling – cheapest",
+"Der Preis sinkt seit Mittag, ist aber noch hoch. Am günstigsten wird’s": "The price has been falling since noon but is still high. Cheapest",
+"Der Preis sinkt seit Mittag. Wenn’s nicht eilt:": "The price has been falling since noon. If it's not urgent:",
+"Gerade ist es bei dir eher teuer. Günstiger wird’s": "Prices are rather high near you right now. Cheaper",
+"Geht schon – am günstigsten ist es meist": "It's OK – usually cheapest",
+"Geht schon – am günstigsten war es bei dir bisher": "It's OK – so far it was cheapest near you",
+"Morgens ist Sprit meist am teuersten. Günstiger wird’s": "Fuel is usually most expensive in the morning. Cheaper",
+"Nachts ist Sprit meist teurer. Günstiger wird’s": "Fuel is usually more expensive at night. Cheaper",
+"Kurz vor 12 ist Sprit am günstigsten. Ab 12 Uhr darf der Preis wieder steigen – du hast noch": "Fuel is cheapest just before noon. From 12:00 the price may rise again – you still have",
+"Kurz vor # ist Sprit am günstigsten. Ab # darf der Preis wieder steigen – du hast noch": "Fuel is cheapest just before #. From # the price may rise again – you still have",
+"Um # ging der Preis nach oben. Bis morgen früh sinkt er wieder – am günstigsten": "At # the price went up. It falls again until tomorrow morning – cheapest",
+"Spätestens vor 12 Uhr tanken.": "Fill up before noon at the latest.", "Spätestens vor #.": "Fill up before # at the latest.", ". Spätestens vor # tanken.": ". Fill up before # at the latest.",
+"Bei dir ist die Uhrzeit fast egal": "The time of day hardly matters near you",
+"Über den Tag schwanken die Preise in deiner Gegend nur um": "Over the day, prices in your area only vary by",
+"– noch zu wenig für eine Aussage.": "– not enough for a clear statement.",
+"ist es am günstigsten.": "is cheapest.", "heute Abend": "tonight", "heute Abend #–#": "tonight #–#", "morgen #–#": "tomorrow #–#", "morgen ab #": "tomorrow from #", "und dann": "and then",
+"Typischer Tagesverlauf: grün günstig, orange teuer": "Typical day: green cheap, orange expensive",
+"Früh": "Early", "Vorm.": "Morn.", "Mittag": "Noon", "Nachm.": "Aft.", "Abends": "Evening", "Spät": "Late", "Nachts": "Night",
+"Vormittags": "Morning", "Mittags": "Midday", "Nachmittags": "Afternoon", "Spätabends": "Late evening",
+"meist günstig": "usually cheap", "meist teuer": "usually expensive", "Tief": "Low", "Hoch": "High",
+"Tankrabatt endet in": "Fuel discount ends in", "⏳ Tankrabatt endet in # Tagen": "⏳ Fuel discount ends in # days", "Heute letzter Tag mit Tankrabatt": "Last day of the fuel discount today",
+"Ab #. Januar wird Sprit voraussichtlich knapp # ct/l teurer – bei # l rund # € pro Tankfüllung. Auch die #-Uhr-Regel fällt weg. Vor Silvester volltanken lohnt sich.": "From # January fuel is expected to cost almost # ct/l more – around # € per fill-up at # l. The noon rule also ends. Filling up before New Year's Eve pays off.",
+"Ab #. Januar wird Sprit voraussichtlich knapp # ct/l teurer – bei": "From # January fuel is expected to cost almost # ct/l more – at",
+"pro Tankfüllung. Auch die #-Uhr-Regel fällt weg. Vor Silvester volltanken lohnt sich.": "per fill-up. The noon rule also ends. Filling up before New Year's Eve pays off.",
+"l rund": "l around",
+"📈 Der beste Preis in deiner Nähe liegt # ct über deinem #-Tage-Schnitt.": "📈 The best price near you is # ct above your #-day average.",
+"📈 Gerade eher teuer: Der beste Preis in deiner Nähe liegt am oberen Ende der letzten # Tage.": "📈 Rather expensive right now: the best price near you is at the top of the last # days.",
+"📉 So günstig wie seit # Tagen nicht – der beste Preis in deiner Nähe ist gerade ganz unten.": "📉 Cheapest in # days – the best price near you is at the very bottom right now.",
+"↔️ Der beste Preis in deiner Nähe liegt genau auf deinem #-Tage-Schnitt.": "↔️ The best price near you is exactly at your #-day average.",
+"Der beste Preis in deiner Nähe liegt": "The best price near you is", "deinem #-Tage-Schnitt.": "your #-day average.", "als üblich": "than usual", "etwa wie üblich": "about as usual",
+
+// ---------- Tankstand
+"Tankstand": "Fuel level", "Wie voll ist dein Tank?": "How full is your tank?", "Reserve": "Reserve", "Voll": "Full",
+"Reichweite": "Range", "Reichweite ≈ # km": "Range ≈ # km", "≈ # km": "≈ # km", "Reichweite ≈ # km · gerechnet mit # l": "Range ≈ # km · calculated with # l",
+"Bald tanken!": "Fill up soon!", "Günstig in Reichweite:": "Cheap within range:",
+"Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.": "No station within the radius is safely reachable – increase the radius.",
+"🛣️ Tanken auf der Strecke planen": "🛣️ Plan fuel stops on your route", "🛣️ Strecke planen": "🛣️ Plan route",
+"außer Reichweite": "out of range", "nicht mehr in Reichweite": "no longer in range", "günstigste in Reichweite": "cheapest within range", "– bald tanken": "– fill up soon",
+
+// ---------- Auswertung
+"Auswertung": "Insights", "aus deinen Daten": "from your data",
+"Deine Woche · Diesel": "Your week · Diesel", "Deine Woche · Super E#": "Your week · Super E#", "Deine Woche ·": "Your week ·",
+"Tiefstwert": "Lowest", "Höchstwert": "Highest", "ggü. Vorwoche": "vs. last week", "noch keine Daten": "no data yet",
+"Am günstigsten war": "The cheapest day was", ". Größter Unterschied:": ". Biggest difference:", "Größter Unterschied:": "Biggest difference:",
+"– bei # l sind das # €.": "– at # l that's # €.", "l sind das": "l that's",
+"Noch zu wenig Preisdaten für diese Woche – öffne Tankradar ab und zu, dann füllt sich der Rückblick.": "Not enough price data for this week yet – open Tankradar now and then and the review fills up.",
+"Mit Tankradar gespart": "Saved with Tankradar", "Verlauf": "History",
+"#× getankt · diese Woche # € · ggü. Ø im Umkreis": "#× filled up · this week # € · vs. local average", "#× getankt · diese Woche -# € · ggü. Ø im Umkreis": "#× filled up · this week -# € · vs. local average",
+"#× getankt · ggü. Ø im Umkreis": "#× filled up · vs. local average", "× getankt": "× filled up",
+"Tippe bei einer Tankstelle auf „Hier getankt“": "Tap “Filled up here” at a station",
+"Getankt": "Filled up", "Gespart gegenüber dem Durchschnitt im Umkreis:": "Saved compared with the local average:", "Eintrag löschen": "Delete entry",
+"#. Dez. · # l Diesel · # €": "# Dec · # l Diesel · # €",
+"Wann tanken": "When to fill up", "Wann tanken? · Diesel": "When to fill up? · Diesel", "Wann tanken? · Super E#": "When to fill up? · Super E#", "Wann tanken? ·": "When to fill up? ·", "Wann tanken? (deine Daten)": "When to fill up? (your data)",
+"Noch zu wenig Daten (# Tage). Tankradar merkt sich bei jedem Öffnen die Preise – in ein paar Tagen siehst du hier, wann es bei dir am günstigsten ist.": "Not enough data yet (# days). Tankradar remembers the prices every time you open it – in a few days you'll see here when it's cheapest near you.",
+"Noch zu wenig Daten (": "Not enough data yet (",
+"). Tankradar merkt sich bei jedem Öffnen die Preise – in ein paar Tagen siehst du hier, wann es bei dir am günstigsten ist.": "). Tankradar remembers the prices every time you open it – in a few days you'll see here when it's cheapest near you.",
+"Noch keine klare Tageszeit": "No clear time of day yet", "Öffne die App zu verschiedenen Uhrzeiten, dann wird die Auswertung schnell genauer.": "Open the app at different times of day and the analysis quickly gets more accurate.",
+"#–# am günstigsten": "cheapest #–#", "Uhr am günstigsten": "cheapest",
+"Gegenüber mittags sparst du bei # l rund": "Compared with midday you save around this at # l:", "Gegenüber früh sparst du bei # l rund": "Compared with early morning you save around this at # l:",
+"Gegenüber": "Compared with", "sparst du bei": "you save at", "gegenüber": "compared with",
+"Nach Tageszeit": "By time of day", "Nach Wochentag": "By weekday", "ct/l ggü. Schnitt": "ct/l vs. average", "Tippe auf eine Säule für Details.": "Tap a bar for details.",
+"Wochentage ab 2 Wochen Daten (bisher": "Weekdays from 2 weeks of data (so far", "Wochentage ab # Wochen Daten (bisher": "Weekdays from # weeks of data (so far",
+"Messung": "measurement", "Messungen": "measurements", "Messungen an": "measurements on", "· wird mit der Zeit genauer": "· gets more accurate over time",
+"Preisentwicklung": "Price trend", "Preisentwicklung · Wochenschnitt": "Price trend · weekly average", "Preisentwicklung über Jahre": "Price trend over the years", "Preisentwicklung (Jahre)": "Price trend (years)",
+"Tiefster": "Lowest", "Höchster": "Highest", "ggü. einem Jahr": "vs. a year ago", "vor einem Jahr": "a year ago", "vor # Monaten": "# months ago", "vor # Jahren": "# years ago",
+"Woche ab": "Week from", "Woche ab #": "Week from #", "Woche ab #: # €": "Week from #: # €",
+"Landesweit, inkl. Steuern": "Nationwide, incl. taxes", "Landesweit, inkl. Steuern · EU-Kommission": "Nationwide, incl. taxes · EU Commission", "Landesweit, inkl. Steuern · E# wie Super · EU-Kommission": "Nationwide, incl. taxes · E# like Super · EU Commission",
+"· EU-Kommission": "· EU Commission", "· E# wie Super": "· E# like Super", "Diesel in Deutschland": "Diesel in Germany", "Super # in Deutschland": "Super # in Germany", "Super E# in Deutschland": "Super E# in Germany",
+"Preisverlauf": "Price history", "Preisverlauf · Diesel": "Price history · Diesel", "Preisverlauf · Super E#": "Price history · Super E#", "Preisverlauf ·": "Price history ·",
+"dieser Tankstelle": "of this station",
+"Entsteht automatisch – bei jedem Öffnen merkt sich Tankradar die Preise dieser Tankstelle.": "Builds up automatically – every time you open the app, Tankradar remembers this station's prices.",
+"Entsteht automatisch – bei jedem Öffnen merkt sich Tankradar die Preise": "Builds up automatically – every time you open the app, Tankradar remembers the prices",
+"Simulierte Beispieldaten – mit API-Key siehst du deinen echten Verlauf.": "Simulated sample data – with an API key you'll see your real history.",
+"Mit API-Key entsteht hier dein echter Preisverlauf.": "With an API key your real price history builds up here.",
+"24 Std": "24 h", "3 Tage": "3 days", "7 Tage": "7 days", "3 Mon": "3 mo", "1 Jahr": "1 year", "5 Jahre": "5 years", "# Std ": "# h",
+"jährlich": "yearly", "Täglich": "Daily",
+
+// ---------- Detail
+"Als Favorit speichern": "Save as favourite", "Favorit entfernen": "Remove favourite", "Als Favorit gespeichert": "Saved as favourite", "Favorit entfernt": "Favourite removed", "Favorit": "Favourite",
+"mit Apple Karten · oder": "with Apple Maps · or", "mit Google Maps · oder": "with Google Maps · or", "Apple Karten": "Apple Maps", "Google Maps": "Google Maps", "· oder": "· or",
+"Hier getankt": "Filled up here", "Vergleichen": "Compare", "Vergleichen mit": "Compare with", "Mit": "With",
+"Wie viel hast du getankt?": "How much did you fill up?", "Tankradar merkt sich, wie viel du gegenüber dem Durchschnitt im Umkreis gespart hast.": "Tankradar keeps track of how much you saved compared with the local average.",
+"Gespeichert": "Saved", "Gespeichert – # € gespart ggü. Ø": "Saved – # € saved vs. average", "Gespeichert –": "Saved –", "gespart ggü. Ø": "saved vs. average",
+"Bitte die Liter eingeben, z. B. #": "Please enter the litres, e.g. #",
+"Tippe jetzt eine zweite Tankstelle an": "Now tap a second station", "Tippe eine zweite Tankstelle an.": "Tap a second station.",
+"Lohnt sich die Fahrt?": "Is the trip worth it?", "Lohnt sich –": "Worth it –", "Lohnt sich – # € gespart": "Worth it – # € saved",
+"Nächste Tankstelle": "Nearest station", "Mit ihr werden alle anderen verglichen.": "All others are compared with it.",
+"gegenüber": "compared with", "Anfahrt eingerechnet": "trip included", "), Anfahrt eingerechnet": "), trip included", "· Anfahrt eingerechnet": "· trip included",
+"Rechnung ansehen": "Show calculation", "Tanken: # l × # €": "Fuel: # l × # €", "Tanken:": "Fuel:",
+"Anfahrt hin & zurück: # km ≈ # l": "Trip there & back: # km ≈ # l", "Anfahrt einfache Strecke: # km ≈ # l": "Trip one way: # km ≈ # l",
+"Gesamtkosten": "Total cost", "Effektiver Literpreis": "Effective price per litre", "Nächste:": "Nearest:",
+"Mit Höchstpreis gerechnet – echte Ersparnis meist höher": "Calculated with the maximum price – real savings usually higher",
+"Bei diesem Preis lohnt sich die Fahrt bis ca.": "At this price the trip pays off up to about", "Fahrstrecke entfernt.": "driving distance away.",
+"Diese Station rechnet sich ab etwa": "This station pays off from about", "Tankmenge.": "fill-up amount.",
+"Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.": "The price per litre here is not lower than at the nearest station – the detour can't pay off.",
+"Mit # l, # l/# km und echter Strecke gerechnet.": "Calculated with # l, # l/# km and the real route.",
+"Öffnungszeiten": "Opening hours", "Ausstattung": "Amenities", "Laut OpenStreetMap – kann unvollständig sein": "According to OpenStreetMap – may be incomplete", "Laut OpenStreetMap": "According to OpenStreetMap",
+"an Feiertagen evtl. abweichend": "may differ on public holidays", "bis Mitternacht": "until midnight", "bis # ": "until #",
+"Notiz": "Note", "Eigene Notiz zu dieser Tankstelle": "Your own note about this station", "z. B. Waschanlage top, Kasse oft voll …": "e.g. great car wash, often a queue …", "Nur für dich, bleibt auf deinem Gerät": "Only for you, stays on your device",
+"Preis von E-Control. Österreich meldet nur Super 95 – gilt hier für E5 und E10.": "Price from E-Control. Austria only reports Super 95 – used here for E5 and E10.",
+"Preis von E-Control. Österreich meldet nur Super # – gilt hier für E# und E#.": "Price from E-Control. Austria only reports Super # – used here for E# and E#.",
+"Das sind Beispielpreise, keine echte Tankstelle.": "These are sample prices, not a real station.",
+"Shop": "Shop", "Waschanlage": "Car wash", "Toilette": "Toilet", "Luft": "Air", "Sauger": "Vacuum", "Geldautomat": "ATM", "Kartenzahlung": "Card payment", "Ladesäule": "EV charging",
+"Snacks & Kaffee": "Snacks & coffee", "Autogas (LPG)": "Autogas (LPG)", "Erdgas (CNG)": "Natural gas (CNG)", "LKW-Diesel": "Truck diesel", "AdBlue": "AdBlue",
+"Tschechien hat keine Preis-Meldepflicht.": "Czechia has no obligation to report prices.", "Dein eingetragener Preis:": "Your entered price:",
+"Gezeigt wird der amtliche Höchstpreis": "Shown is the official maximum price", "Kč pro Liter, umgerechnet mit": "CZK per litre, converted at", "Kč, Diesel": "CZK, Diesel",
+": Benzin": ": petrol", "Benzin": "Petrol", "Teurer darf keine Tankstelle sein, oft ist es etwas günstiger.": "No station may charge more – often it's a little cheaper.",
+"Für heute ist kein amtlicher Höchstpreis bekannt.": "No official maximum price is known for today.",
+"Öffnungszeiten laut OpenStreetMap:": "Opening hours according to OpenStreetMap:",
+"Preis in Kronen": "Price in CZK", "Bitte den Literpreis in Kč eingeben, z. B. #": "Please enter the price per litre in CZK, e.g. #", "Preis gespeichert": "Price saved",
+"Der Staat legt jeden Tag einen": "The government sets a daily", "Höchstpreis": "maximum price",
+"fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.": ". On site it's often a little cheaper – you can enter the real price at the station yourself.",
+"max.": "max.", "Gerade geschlossen – dann gibt es keinen Preis.": "Closed right now – so there's no price.",
+"Gerade kein Preis für": "No price right now for", "Gerade kein Preis für Diesel.": "No price right now for Diesel.", "Gerade kein Preis für Super E#.": "No price right now for Super E#.",
+"nicht im Beispiel": "not in the sample", "Ohne Marke": "No brand", "Freie Tankstelle": "Independent station",
+
+// ---------- Vergleich
+"Vergleich": "Comparison", "vs": "vs", "Weg": "Distance", "Anfahrt (hin & zurück)": "Trip (there & back)", "Anfahrt (einfach)": "Trip (one way)", "# l tanken": "# l fuel",
+"Unterm Strich gleich teuer": "Same cost overall", "Anfahrt eingerechnet": "trip included",
+"bei # l, Anfahrt hin & zurück eingerechnet": "at # l, trip there & back included", "bei # l, Anfahrt einfach eingerechnet": "at # l, one-way trip included",
+"ist # € günstiger": "is # € cheaper",
+"Vergleichen mit": "Compare with",
+
+// ---------- Karte
+"In diesem Gebiet suchen": "Search this area", "Tankstellen zeigen": "Show stations", "Meinen Standort zeigen": "Show my location", "Kartenausschnitt": "Map area",
+"Die Karte konnte nicht geladen werden. Bist du online?": "The map could not be loaded. Are you online?", "Karte folgt dir": "Map follows you",
+"Jetzt am günstigsten · Diesel": "Cheapest now · Diesel", "Jetzt am günstigsten · Super E#": "Cheapest now · Super E#", "Jetzt am günstigsten ·": "Cheapest now ·",
+"# von #": "# of #", "Option": "Option", "Vorherige": "Previous",
+
+// ---------- Favoriten
+"Noch keine gespeichert": "None saved yet", "# gespeichert": "# saved", "So speicherst du Favoriten": "How to save favourites",
+"Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf": "Open a station in the list or on the map and tap",
+"„☆ Als Favorit speichern“": "“☆ Save as favourite”", "☆ Als Favorit speichern": "☆ Save as favourite", "★ Favorit – entfernen": "★ Favourite – remove",
+". Hier siehst du dann ihre Preise – auch außerhalb deines Umkreises.": ". You'll then see its prices here – even outside your radius.",
+"Tippe auf ⊖, um einen Favoriten zu entfernen.": "Tap ⊖ to remove a favourite.", "alle gleich teuer": "all the same price", "ct unter": "ct below",
+"Gerade ein Problem": "A problem right now", "Keine Tankstelle": "No station",
+
+// ---------- Fahrmodus
+"Beste Wahl": "Best choice", "Beste Wahl · # von #": "Best choice · # of #", "Am nächsten": "Nearest", "Am nächsten · # von #": "Nearest · # of #", "Option # · # von #": "Option # · # of #",
+"Nur Tankstellen in Fahrtrichtung": "Only stations ahead", "Alle Richtungen": "All directions", "Alle Richtungen · Apple Karten · Karte © OpenStreetMap": "All directions · Apple Maps · Map © OpenStreetMap",
+"Nur Tankstellen in Fahrtrichtung · Apple Karten · Karte © OpenStreetMap": "Only stations ahead · Apple Maps · Map © OpenStreetMap",
+"Alle Richtungen · Google Maps · Karte © OpenStreetMap": "All directions · Google Maps · Map © OpenStreetMap", "Nur Tankstellen in Fahrtrichtung · Google Maps · Karte © OpenStreetMap": "Only stations ahead · Google Maps · Map © OpenStreetMap",
+"· Karte © OpenStreetMap": "· Map © OpenStreetMap", "Zentrieren": "Recentre", "in Fahrtrichtung": "ahead", "im Umkreis von": "within",
+"Sprachansage an": "Voice guidance on", "Sprachansage aus": "Voice guidance off", "Sprachansage": "Voice guidance",
+"– bald tanken": "– fill up soon", "spart # € ": "saves # €",
+
+// ---------- Strecke planen
+"Tanken auf der Strecke": "Fuel stops on your route", "Ziel": "Destination", "Ziel, z. B. München": "Destination, e.g. Munich",
+"Wohin geht’s? Tankradar findet die günstigsten Tankstellen an deiner Route und prüft, ob dein Tank reicht.": "Where are you going? Tankradar finds the cheapest stations along your route and checks whether your tank will last.",
+"Wohin geht’s? Tankradar findet die günstigsten Tankstellen an deiner Route": "Where are you going? Tankradar finds the cheapest stations along your route", "und prüft, ob dein Tank reicht": "and checks whether your tank will last",
+"Route wird berechnet …": "Calculating route …", "Ziel wird gesucht …": "Looking up destination …", "Suche Tankstellen an der Strecke …": "Looking for stations along the route …",
+"Route konnte nicht berechnet werden.": "The route could not be calculated.", "Für dieses Ziel wurde keine Route gefunden.": "No route found for this destination.",
+"Der Routen-Dienst antwortet gerade nicht. Bitte gleich noch mal versuchen.": "The routing service isn't responding right now. Please try again shortly.",
+"Keine Tankstellen direkt an der Strecke gefunden.": "No stations found directly on the route.", "Erst deinen Standort bestimmen oder oben einen Startort suchen.": "First determine your location or search for a starting point above.",
+"Route mit Stopp": "Route with stop", "Route mit": "Route with", "Tankstellen an der Strecke, Ø": "stations along the route, avg",
+"Sprit für die Fahrt: ≈": "Fuel for the trip: ≈", "Dein Tank reicht bis ans Ziel (≈": "Your tank will last to the destination (≈",
+"km). Tank einfach, wo’s am günstigsten ist.": "km). Just fill up wherever it's cheapest.", "Du musst unterwegs tanken – spätestens bei": "You need to fill up on the way – at the latest at",
+"Tipp: Trag auf der Startseite deinen Tankstand ein – dann siehst du, wie weit du kommst.": "Tip: enter your fuel level on the home screen – then you'll see how far you can get.",
+"l und mit Umweg. „Route mit Stopp“ plant die Tankstelle als Zwischenziel ein.": "l and with the detour. “Route with stop” adds the station as a waypoint.",
+"(hin und zurück": "(there and back", "(Reichweite ≈": "(range ≈", "km).": "km).", "weitere Tankstelle": "more stations", "am Anfang": "at the start", "über": "over",
+
+// ---------- Fehler & Meldungen
+"Keine Internetverbindung": "No internet connection", "Keine Internetverbindung.": "No internet connection.", "Keine Internetverbindung. Prüfe WLAN oder mobile Daten.": "No internet connection. Check Wi-Fi or mobile data.",
+"Offline – du siehst die zuletzt geladenen Preise": "Offline – you're seeing the last loaded prices", "Unbekannter Fehler": "Unknown error",
+"Zu viele Abfragen – bitte kurz warten": "Too many requests – please wait a moment", "Preise sind gerade erst aktualisiert": "Prices were just updated", "Preise werden aktualisiert": "Updating prices",
+"Kein Standortzugriff – such oben nach einem Ort.": "No location access – search for a place above.",
+"Kein Standortzugriff – bitte in den iPhone-Einstellungen erlauben": "No location access – please allow it in the iPhone settings",
+"Kein Standortzugriff. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste – oder such oben nach einem Ort.": "No location access. Allow it under Settings › Privacy › Location Services – or search for a place above.",
+"Kein Standortzugriff. Erlaube ihn im Browser – oder such oben nach einem Ort.": "No location access. Allow it in your browser – or search for a place above.",
+"Dein Browser gibt keinen Standort frei. Suche oben nach einem Ort.": "Your browser doesn't share a location. Search for a place above.",
+"Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.": "Your location could not be determined. Search for a place above.",
+"Der API-Key wird nicht akzeptiert. Prüfe ihn in den Einstellungen.": "The API key is not accepted. Check it in the settings.",
+"Tankerkönig meldet: „": "Tankerkönig reports: “", "“ wurde nicht gefunden.": "” was not found.",
+"Gerade sind keine echten Preise verfügbar.": "No real prices are available right now.", "Nur Beispielpreise": "Sample prices only",
+"Für echte Preise fehlt noch ein Key.": "A key is still missing for real prices.", "Key eintragen": "Enter key", "Kein Key": "No key", "Key holen": "Get key", "✓ Key eingetragen": "✓ Key entered",
+"Für echte Preise brauchst du einen kostenlosen Key von Tankerkönig – dauert eine Minute. Bis dahin: Beispielpreise.": "For real prices you need a free key from Tankerkönig – takes a minute. Until then: sample prices.",
+"Kostenlosen API-Key eintragen – sonst siehst du nur Beispielpreise ›": "Enter a free API key – otherwise you'll only see sample prices ›",
+"Link kopiert": "Link copied", "In die Zwischenablage kopiert": "Copied to clipboard", "Zum Bestätigen noch mal tippen": "Tap again to confirm",
+"Neue Version verfügbar": "New version available", "Tippe, um Tankradar zu aktualisieren.": "Tap to update Tankradar.",
+"Noch keine Tankstellen geladen.": "No stations loaded yet.",
+
+// ---------- Willkommen & Standort
+"Willkommen": "Welcome", "Willkommen bei Tankradar": "Welcome to Tankradar",
+"Die günstigste Tankstelle in deiner Nähe – und ob sich der Umweg lohnt.": "The cheapest station near you – and whether the detour is worth it.",
+"Live-Preise im Umkreis bis 50 km": "Live prices within up to 50 km", "Live-Preise im Umkreis bis # km": "Live prices within up to # km",
+"Ganz Deutschland – in Grenznähe auch Österreich und Tschechien": "All of Germany – near the border also Austria and Czechia",
+"Lohnt sich der Umweg?": "Is the detour worth it?", "Gerechnet mit deinem Verbrauch und dem echten Weg": "Calculated with your consumption and the real route",
+"Die günstigsten Stopps entlang deiner Route": "The cheapest stops along your route", "Ohne Konto, ohne Werbung": "No account, no ads", "Alles bleibt auf deinem Gerät": "Everything stays on your device",
+"1. Standort": "1. Location", "#. Standort": "#. Location", "2. Live-Preise (kostenlos)": "2. Live prices (free)", "#. Live-Preise (kostenlos)": "#. Live prices (free)", "#. Als App installieren": "#. Install as app", "2. Als App installieren": "2. Install as app",
+"Damit Tankradar die Tankstellen um dich findet. Dein iPhone fragt gleich nach – tippe auf": "So Tankradar can find the stations around you. Your iPhone will ask in a moment – tap",
+"„Erlauben“": "“Allow”", "Erlauben": "Allow", "Standort verwenden": "Use location", "✓ Standort ist freigegeben": "✓ Location is allowed", "Standort": "Location",
+"Tankradar braucht deinen Standort": "Tankradar needs your location",
+"Damit du sofort die günstigsten Tankstellen um dich herum siehst – unterwegs immer aktuell.": "So you instantly see the cheapest stations around you – always up to date on the go.",
+"Bleibt auf deinem Gerät": "Stays on your device", "Nur solange die App offen ist": "Only while the app is open", "Lieber einen Ort suchen": "Search for a place instead",
+"Gleich fragt dein iPhone nach – tippe dort auf": "Your iPhone will ask in a moment – tap",
+". Damit es nicht jedes Mal fragt: Einstellungen › Apps › Safari › Standort ›": ". So it doesn't ask every time: Settings › Apps › Safari › Location ›",
+"Damit es nicht jedes Mal fragt: Einstellungen › Apps › Safari › Standort ›": "So it doesn't ask every time: Settings › Apps › Safari › Location ›",
+"In Safari auf": "In Safari tap", "In Safari": "In Safari", "Im Browser-Menü": "In the browser menu", "Das Browser-Menü öffnen": "Open the browser menu",
+"Teilen": "Share", "Zum Home-Bildschirm": "Add to Home Screen", "– fertig.": "– done.", "Dann startet Tankradar wie eine echte App.": "Then Tankradar starts like a real app.",
+"Tankradar startet im Vollbild – wie eine richtige App.": "Tankradar starts full screen – like a real app.", "Startet dann im Vollbild – ohne Browserleiste.": "Then starts full screen – without the browser bar.",
+"Tankradar ist auf diesem Gerät als App installiert. 👍": "Tankradar is installed as an app on this device. 👍", "Als App installiert": "Installed as app",
+"Live-Preise sind an": "Live prices are on", "Du musst nichts einrichten": "Nothing to set up", "Du musst nichts einrichten · zuletzt #": "Nothing to set up · last #",
+"Live-Preise einschalten": "Turn on live prices",
+
+// ---------- Einstellungen: Übersicht
+"Anzeige": "Display", "Unterwegs": "On the go", "Daten": "Data", "Mehr": "More",
+"Darstellung": "Appearance", "Darstellung & Navi": "Appearance & navigation", "Liste & Anzeige": "List & display", "Startseite": "Home screen", "Unterwegs & Fahrmodus": "On the go & drive mode",
+"Standort & Orte": "Location & places", "Dein Auto": "Your car", "Auto & Rechnen": "Car & calculation", "Umweg-Rechnung": "Detour calculation", "Marken & Autobahn": "Brands & motorway",
+"Live-Preise": "Live prices", "Daten & Backup": "Data & backup", "Über Tankradar": "About Tankradar", "Quellen & Datenschutz": "Sources & privacy", "Quellen": "Sources", "Datenschutz": "Privacy",
+"Einstellungen zurücksetzen": "Reset settings", "Wirklich zurücksetzen?": "Really reset?", "Wirklich löschen?": "Really delete?", "Wirklich alles?": "Really everything?",
+"Favoriten und Einstellungen bleiben": "Favourites and settings are kept", "Favoriten, Orte und Preisverlauf bleiben": "Favourites, places and price history are kept",
+"Noch nicht festgelegt": "Not set yet", "Zuletzt": "Last", "Ausgeschaltet": "Switched off",
+
+// ---------- Darstellung
+"So sieht Tankradar für dich aus.": "How Tankradar looks for you.", "Sprache · Language": "Sprache · Language", "Automatisch": "Automatic", "Deutsch": "Deutsch", "English": "English",
+"Design": "Design", "System": "System", "Hell": "Light", "Dunkel": "Dark", "Akzentfarbe": "Accent colour",
+"Blau": "Blue", "Grün": "Green", "Orange": "Orange", "Pink": "Pink", "Lila": "Purple", "Türkis": "Teal",
+"Beim Öffnen zeigen": "Show when opening", "Marken-Logos": "Brand logos", "Zeigt die echten Logos der Tankstellen": "Shows the stations' real logos",
+"Ausstattung anzeigen": "Show amenities", "Shop, Waschanlage & Co. aus OpenStreetMap": "Shop, car wash & more from OpenStreetMap",
+"Preis-Farben": "Price colours", "Grün = günstig, Rot = teuer": "Green = cheap, red = expensive", "Reichweite zeigen": "Show range", "Kreis, wie weit dein Tank noch reicht": "Circle showing how far your tank will go",
+"Navigation": "Navigation", "Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.": "This app opens when you tap “Go” or “Route”.",
+
+// ---------- Liste & Anzeige
+"So zeigt Tankradar die Tankstellen in der Liste.": "How Tankradar shows the stations in the list.", "Rechts unter dem Preis": "Right below the price",
+"Tankfüllung": "Fill-up", "ggü. Ø": "vs. avg", "Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.": "Savings vs. the nearest station, trip deducted.",
+"Was # Liter dort kosten.": "What # litres cost there.", "Was": "What", "Liter dort kosten.": "litres cost there.", "Cent unter oder über dem Durchschnitt.": "Cents below or above the average.",
+"Entfernung": "Distance", "Zeit + km": "Time + km", "Nur Zeit": "Time only", "Nur km": "km only",
+"Kompakte Liste": "Compact list", "Kleinere Zeilen – mehr Tankstellen auf einen Blick": "Smaller rows – more stations at a glance",
+"Weniger Bewegung": "Reduce motion", "Schaltet Animationen ab": "Turns off animations",
+"Nur geöffnete Tankstellen": "Open stations only", "Geschlossene werden ausgeblendet": "Closed ones are hidden",
+"Favoriten zuerst": "Favourites first", "Deine Favoriten stehen oben in der Liste": "Your favourites are at the top of the list", "Beim Start": "On start",
+
+// ---------- Startseite-Karten
+"Wähle, was du auf der Startseite sehen willst.": "Choose what you want to see on the home screen.", "Tankstand & Reichweite": "Fuel level & range", "Tankstand und Reichweite": "Fuel level and range",
+"Wochenrückblick & Ersparnis": "Weekly review & savings", "Wochenrückblick": "Weekly review",
+
+// ---------- Unterwegs
+"Für unterwegs: große Anzeige, Warnung bei wenig Sprit.": "For the road: big display, warning when fuel is low.", "Reichweiten-Warnung ab": "Range warning from", "Warnung ab # km": "Warning from # km", "Warnung ab": "Warning from",
+"Nur in Fahrtrichtung": "Only ahead", "Blendet Tankstellen hinter dir aus": "Hides stations behind you", "Bildschirm anlassen": "Keep screen on", "Das Display bleibt im Fahrmodus an": "The display stays on in drive mode",
+"Sagt dir die beste Tankstelle an – auch mit 🔊 im Fahrmodus": "Announces the best station – also via 🔊 in drive mode",
+
+// ---------- Standort & Orte
+"Zuhause und Arbeit – mit einem Tipp dort.": "Home and work – one tap away.", "Standort beim Öffnen": "Location when opening", "Nur auf Tippen": "Only on tap",
+"iOS fragt bei Web-Apps oft bei jedem Start nach. Mit „Nur auf Tippen“ nimmt Tankradar deinen letzten Ort – neu orten mit dem Pfeil in der Suche.": "iOS often asks web apps at every start. With “Only on tap”, Tankradar uses your last place – locate again with the arrow in the search bar.",
+"Mit „Nur auf Tippen“ nimmt Tankradar deinen letzten Ort – neu orten mit dem Pfeil in der Suche.": "With “Only on tap”, Tankradar uses your last place – locate again with the arrow in the search bar.",
+"Zuhause": "Home", "Arbeit": "Work", "🏠 Zuhause": "🏠 Home", "💼 Arbeit": "💼 Work", "Zuhause festlegen": "Set home", "Arbeit festlegen": "Set work", "Hier": "Here", "Gespeicherter Ort": "Saved place",
+"„Hier“ speichert den Ort, den Tankradar gerade zeigt (": "“Here” saves the place Tankradar is showing right now (", "„Hier“ speichert den Ort, den Tankradar gerade zeigt": "“Here” saves the place Tankradar is showing right now",
+"). Andere Adresse? Erst oben suchen.": "). Another address? Search for it above first.", "Diesen Ort merken als": "Remember this place as", "Standort vom": "Location from", "Standort vom #": "Location from #",
+"Suchen nicht merken": "Don't remember searches", "Gesuchte Orte werden nicht gespeichert": "Searched places are not saved", "Suchverlauf gelöscht": "Search history deleted", "Verlauf löschen": "Clear history",
+"wählen": "choose", "wählen.": "choose.",
+
+// ---------- Auto & Umweg
+"Verbrauch": "Consumption", "Dein Schnitt laut Bordcomputer": "Your average from the on-board computer", "Tankgröße": "Tank size", "So viel passt in den Tank": "This much fits in the tank",
+"Tankmenge": "Fill-up amount", "So viel tankst du normalerweise": "This much you usually fill up", "Für Umweg-Rechnung und Reichweite.": "For the detour calculation and range.",
+"So rechnet Tankradar, ob sich die Fahrt lohnt.": "How Tankradar works out whether the trip is worth it.", "Hin- und Rückfahrt": "Round trip", "Zählt den Rückweg mit – aus = nur der Hinweg": "Counts the way back too – off = one way only",
+"„Bester Deal“ erst ab": "“Best deal” only from", "Mindest-Ersparnis, damit eine weitere Tankstelle empfohlen wird.": "Minimum savings before another station is recommended.",
+"hin & zurück": "there & back", "einfache Strecke": "one way", "nur Hinweg": "one way only", "l/# km": "l/# km", "l/#": "l/#",
+
+// ---------- Marken & Autobahn
+"Autobahn": "Motorway", "Autobahn-Tankstellen ausblenden": "Hide motorway stations", "Raststätten sind meist deutlich teurer": "Service areas are usually much more expensive",
+"Antippen:": "Tap:", "normal. Die Zahl = Tankstellen in der Nähe.": "normal. The number = stations nearby.", "ausblenden ·": "hide ·", "♥ Lieblingsmarke ·": "♥ favourite brand ·",
+"Lieblingsmarke": "Favourite brand", "ausgeblendet": "hidden", "normal": "normal",
+
+// ---------- Live-Preise
+"Woher die Preise kommen": "Where the prices come from", "Automatisch aktualisieren": "Refresh automatically", "Automatisch laden": "Load automatically",
+"Für Tankstellen in Deutschland – wird # Wochen gemerkt": "For stations in Germany – remembered for # weeks",
+"Solange die App offen ist – und immer beim Öffnen.": "While the app is open – and always when opening it.",
+"Markttransparenzstelle · Tankerkönig": "Market Transparency Unit · Tankerkönig", "Echte Preise von jeder Tankstelle, fast in Echtzeit.": "Real prices from every station, almost in real time.",
+"E-Control · in Grenznähe": "E-Control · near the border", "Echte Preise – in Österreich müssen alle Tankstellen ihre Preise melden.": "Real prices – in Austria all stations must report their prices.",
+"Höchstpreis vom Finanzministerium": "Maximum price from the Ministry of Finance", "Finanzministerium ČR": "Czech Ministry of Finance", "Finanzministerium ČR · OpenStreetMap": "Czech Ministry of Finance · OpenStreetMap",
+"Tschechien: Höchstpreise vom": "Czechia: maximum prices from", "Höchstpreis heute, #": "Maximum price today, #", "heute, #": "today, #", "vom #": "from #", "für #": "for #",
+"Höchstpreis vom Finanzministerium · heute, #": "Maximum price from the Ministry of Finance · today, #", "Höchstpreis vom Finanzministerium · vom #": "Maximum price from the Ministry of Finance · from #", "Höchstpreis vom Finanzministerium · für #": "Maximum price from the Ministry of Finance · for #",
+"Benzin max.": "Petrol max.", "Diesel max.": "Diesel max.",
+"Erscheint in Grenznähe": "Appears near the border", "Keine in deinem Umkreis": "None within your radius", "# in deinem Umkreis": "# within your radius", "in deinem Umkreis": "within your radius",
+"Nah an der Grenze? Dann siehst du auch die Tankstellen von nebenan.": "Close to the border? Then you'll also see the stations next door.",
+"Österreich anzeigen": "Show Austria", "Tschechien anzeigen": "Show Czechia", "Preise Deutschland:": "Prices Germany:", "Preise Österreich:": "Prices Austria:",
+"E-Control – Preise in Österreich (nur in Grenznähe, abschaltbar)": "E-Control – prices in Austria (near the border only, can be turned off)",
+"Spritpreisrechner": "Fuel price calculator",
+
+// ---------- Daten & Backup
+"Backup": "Backup", "Backup sichern": "Save backup", "Backup laden": "Load backup", "Aus einer gesicherten Datei": "From a saved file", "Backup gespeichert": "Backup saved",
+"Kein Backup": "No backup", "Noch nie gesichert": "Never backed up", "Zuletzt #": "Last #", "Backup vom": "Backup from",
+"Am besten in iCloud Drive sichern – dann ist beim Handywechsel nichts weg.": "Best saved in iCloud Drive – then nothing is lost when you change phones.",
+"Diese Datei ist kein Tankradar-Backup": "This file is not a Tankradar backup", "laden? Deine aktuellen Daten auf diesem Gerät werden ersetzt.": "? Your current data on this device will be replaced.",
+"Belegt": "Used", "Belegt # KB · nur auf diesem Gerät": "Uses # KB · only on this device", "Belegt # MB · nur auf diesem Gerät": "Uses # MB · only on this device", "· nur auf diesem Gerät": "· only on this device",
+"Preisverlauf löschen": "Delete price history", "Preisverlauf gelöscht": "Price history deleted", "Alles zurücksetzen": "Reset everything", "Wie frisch installiert": "As if freshly installed",
+"Einstellungen, Favoriten, Orte und Preisverlauf. Alles bleibt auf deinem Gerät – außer du teilst selbst ein Backup.": "Settings, favourites, places and price history. Everything stays on your device – unless you share a backup yourself.",
+
+// ---------- Über & Quellen
+"Günstig tanken in Deutschland, Österreich und Tschechien – mit Umweg-Rechnung.": "Cheap fuel in Germany, Austria and Czechia – with detour calculation.",
+"Version #-#-#": "Version #-#-#", "Tankradar · Version #-#-#": "Tankradar · Version #-#-#", "Version": "Version",
+"App teilen": "Share app", "App installieren": "Install app", "Als App installieren": "Install as app", "Installieren": "Install", "Einführung ansehen": "View introduction",
+"Fehler melden oder Idee vorschlagen": "Report a bug or suggest an idea", "Ohne Konto": "No account", "Ohne Werbung": "No ads",
+"Mit ♥ gemacht für alle, die gern günstig tanken.": "Made with ♥ for everyone who likes cheap fuel.",
+"Privates Projekt, ohne Verbindung zu den genannten Anbietern oder Marken. Alle Angaben ohne Gewähr.": "Private project, not affiliated with the providers or brands mentioned. All information without guarantee.",
+"Günstig tanken in der Nähe – mit Umweg-Rechner:": "Cheap fuel nearby – with detour calculator:",
+"So startet Tankradar im Vollbild – ohne Browserleiste.": "That way Tankradar starts full screen – without the browser bar.", "Tankradar auf dem Home-Bildschirm öffnen": "Open Tankradar from the Home Screen",
+"Quellen & Lizenzen": "Sources & licences", "Preise Deutschland:": "Prices Germany:",
+", Lizenz CC BY #, Quelle Markttransparenzstelle für Kraftstoffe (MTS-K)": ", licence CC BY #, source: Market Transparency Unit for Fuels (MTS-K)",
+", Wechselkurs der Europäischen Zentralbank, Tankstellen aus OpenStreetMap": ", exchange rate from the European Central Bank, stations from OpenStreetMap",
+"Karten, Orte und Routen: ©": "Maps, places and routes: ©", "-Mitwirkende (ODbL), Routing mit OSRM": " contributors (ODbL), routing with OSRM", "Karte:": "Map:",
+"(BSD-#-Lizenz)": "(BSD-# licence)",
+"Marken-Logos: Website-Symbole der Anbieter über Google; die Marken gehören ihren Inhabern": "Brand logos: the providers' website icons via Google; brands belong to their owners",
+"Alle Preise ohne Gewähr.": "All prices without guarantee.", "Alle Preise und Öffnungszeiten ohne Gewähr.": "All prices and opening hours without guarantee.",
+"Alle Preise ohne Gewähr · Daten von Tankerkönig, E-Control, MF ČR und OpenStreetMap": "All prices without guarantee · data from Tankerkönig, E-Control, MF ČR and OpenStreetMap",
+"Kein Konto, keine Werbung, kein Tracking – und kein Server, der etwas über dich sammelt.": "No account, no ads, no tracking – and no server collecting anything about you.",
+"Dein Gerät fragt Preise und Karten direkt bei den Diensten ab.": "Your device fetches prices and maps directly from the services.",
+"Welche Dienste dein Gerät direkt abfragt": "Which services your device contacts directly",
+"(sie sehen – wie bei jeder Website – deine IP-Adresse und die Suchanfrage):": "(like any website, they see your IP address and the search request):",
+"Tankerkönig – Preise und Öffnungszeiten in Deutschland": "Tankerkönig – prices and opening hours in Germany",
+"OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit": "OSRM routing (project-osrm.org) – driving distance and time",
+"OpenStreetMap Nominatim – Ortssuche und Ortsname zu deinem Standort": "OpenStreetMap Nominatim – place search and the name of your location",
+"OpenStreetMap Overpass – Ausstattung einer Tankstelle (Shop, Waschanlage …), nur wenn du sie öffnest": "OpenStreetMap Overpass – a station's amenities (shop, car wash …), only when you open it",
+"OpenStreetMap-Kartenkacheln – nur im Bereich Karte": "OpenStreetMap map tiles – only in the Map section",
+"GitHub Pages – stellt die App bereit; tschechische Höchstpreise und Tankstellen kommen als Datei von dort": "GitHub Pages – hosts the app; Czech maximum prices and stations come as a file from there",
+"Was auf deinem Gerät gespeichert wird:": "What is stored on your device:", "Alles löschen:": "Delete everything:",
+"Einstellungen › Deine Daten › Alles löschen, oder die Website-Daten in den Einstellungen deines Browsers entfernen.": "Settings › Your data › Delete everything, or remove the website data in your browser settings.",
+"nutzt Tankradar nur mit deiner Erlaubnis und nur, solange die App offen ist.": "is only used by Tankradar with your permission and only while the app is open.",
+"von Tankerkönig": "from Tankerkönig", "– du siehst die Preise von": "– you're seeing the prices of",
+"Leaflet": "Leaflet", "A JavaScript library for interactive maps": "A JavaScript library for interactive maps",
+};
+
+// Wortweise Ersetzungen für Wochentage/Monate aus älteren Daten
+const NUM = /\d+(?:[.,:]\d+)*/g, LET = /[A-Za-zÄÖÜäöüß]/;
+const norm = s => s.replace(/\s+/g, ' ').trim();
+const E = new Map(), F = new Map();
+for (const [k0, v] of Object.entries(D)) {
+  const k = norm(k0); E.set(k, v);
+  // Teilstücke für längere Texte: ohne Satzzeichen am Rand, mindestens 4 Buchstaben
+  const kt = k.replace(/^[\s,.;:()·–—-]+|[\s,.;:()·–—-]+$/g, ''), vt = String(v).replace(/^[\s,.;:()·–—-]+|[\s,.;:()·–—-]+$/g, '');
+  if ((kt.match(/[A-Za-zÄÖÜäöüß]/g) || []).length < 4 || kt === vt) continue;
+  const fw = (kt.match(/^[A-Za-zÄÖÜäöüß]+|^#|^./) || [''])[0];
+  if (!F.has(fw)) F.set(fw, []);
+  F.get(fw).push([kt, vt]);
+}
+for (const a of F.values()) a.sort((x, y) => y[0].length - x[0].length);
+const isL = c => !!c && LET.test(c);
+function frag(t) {
+  let out = '', i = 0, hit = false;
+  while (i < t.length) {
+    if ((isL(t[i]) && !isL(t[i - 1])) || t[i] === '#') {
+      const w = t[i] === '#' ? '#' : t.slice(i).match(/^[A-Za-zÄÖÜäöüß]+/)[0], cs = F.get(w);
+      if (cs) { const c = cs.find(([k]) => t.startsWith(k, i) && !(isL(k[k.length - 1]) && isL(t[i + k.length]))); if (c) { out += c[1]; i += c[0].length; hit = true; continue; } }
+    }
+    out += t[i++];
+  }
+  // kurze Wörter zwischen Namen
+  const o2 = out.replace(/(^|[\s(])ggü\. /g, '$1vs. ').replace(/ bei (#|\d)/g, ' at $1').replace(/ von (#|\d)/g, ' of $1');
+  return hit || o2 !== out ? o2 : null;
+}
+// „18 Uhr“ → „18:00“, „18–21 Uhr“ → „18:00–21:00“, „22:00 Uhr“ → „22:00“
+const clock = s => s.replace(/(\d{1,2})–(\d{1,2}) Uhr/g, '$1:00–$2:00').replace(/(\d{1,2}:\d{2}) Uhr/g, '$1').replace(/(\d{1,2}) Uhr/g, '$1:00');
+const cache = new Map();
+function tr(s) {
+  if (!s || !LET.test(s)) return s;
+  const hit = cache.get(s); if (hit !== undefined) return hit;
+  const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+  const core = clock(norm(s));
+  let out = E.get(core);
+  if (out === undefined) {
+    const nums = core.match(NUM) || [], k = core.replace(NUM, '#'), fill = v => { let i = 0; return v.replace(/#/g, () => nums[i++] ?? '#'); };
+    const v = nums.length ? E.get(k) : undefined;
+    if (v !== undefined) out = fill(v);
+    else { const f = frag(k); out = f != null ? fill(f) : core === norm(s) ? null : core; }
+  }
+  const res = out == null ? s : lead + out + trail;
+  if (cache.size > 6000) cache.clear();
+  cache.set(s, res); cache.set(res, res);
+  return res;
+}
+window.trEN = tr;
+// DOM übersetzen: Textknoten und ein paar Attribute
+const ATTR = ['aria-label', 'placeholder', 'title', 'alt'];
+const skip = el => el && /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(el.tagName);
+function walk(n) {
+  if (n.nodeType === 3) { if (skip(n.parentElement)) return; const v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t; return; }
+  if (n.nodeType !== 1) return;
+  for (const a of ATTR) { const v = n.getAttribute(a); if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } }
+  if (skip(n)) return;
+  for (let c = n.firstChild; c; c = c.nextSibling) walk(c);
+}
+const mo = new MutationObserver(ms => {
+  for (const m of ms) {
+    if (m.type === 'characterData') walk(m.target);
+    else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); if (v) { const t = tr(v); if (t !== v) m.target.setAttribute(m.attributeName, t); } }
+    else m.addedNodes.forEach(walk);
+  }
+});
+mo.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR});
+// Dialoge
+const C = window.confirm.bind(window); window.confirm = m => C(tr(String(m)));
+const A = window.alert.bind(window); window.alert = m => A(tr(String(m)));
+document.addEventListener('DOMContentLoaded', () => walk(document.body));
+const md = document.querySelector('meta[name=description]'); if (md) md.content = 'Finds the cheapest fuel station near you and works out whether the detour is worth it. With opening hours, route planning, Austria and Czechia.';
+})();

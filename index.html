@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tankradar</title>
+<script>
+// Sprache: Deutsch oder Englisch (automatisch nach iPhone-Sprache, änderbar in den Einstellungen)
+window.TR_LANG = (() => { try { const l = (JSON.parse(localStorage.getItem('tankradar') || '{}').lang) || 'auto'; return l === 'auto' ? (/^de\b/i.test(navigator.language || 'de') ? 'de' : 'en') : l; } catch { return 'de'; } })();
+if (window.TR_LANG === 'en') { document.documentElement.lang = 'en'; document.write('<script src="i18n-en.js"><\/script>'); }
+</script>
 <meta name="description" content="Findet die günstigste Tankstelle in deiner Nähe und rechnet aus, ob sich der Umweg lohnt. Mit Öffnungszeiten, Tanken auf der Strecke, Österreich und Tschechien.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -485,6 +490,7 @@ footer a{color:inherit}
 .obtn.pri{background:var(--accent);color:#fff}
 .obtn:disabled{opacity:.4}
 .tchip{flex:none;font-style:normal;font-size:13px;font-weight:700;padding:5px 10px;border-radius:12px;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.tip .th2 .tchip{display:inline-block;margin-top:5px;padding:3px 9px;font-size:12.5px}
 .tip.go .tchip{background:var(--goodbg);color:var(--good)}
 .amen{display:flex;flex-wrap:wrap;gap:6px}
 .amen span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:12px;background:var(--glass2);font-size:14px;font-weight:600}
@@ -1040,6 +1046,34 @@ body.mapmode .mapleg:not([hidden]){display:flex;align-items:center;gap:6px;posit
 .drive .dtb .dvc2{color:rgba(255,255,255,.6);display:grid;place-items:center}
 .drive .dtb .dvc2.on{color:#fff;background:var(--accent)}
 .dtb .dvc2 svg{width:22px;height:22px}
+
+/* Filterleiste: vier gleich breite Knöpfe in einer Reihe */
+#tCtl .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;overflow:visible;flex-wrap:nowrap}
+#tCtl .chip{justify-content:center;height:38px;padding:0 6px;border-radius:19px;font-size:14px;gap:5px;min-width:0;width:100%;position:relative}
+#tCtl .chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tCtl .chip svg{width:14px;height:14px;flex:none}
+#tCtl .chip.tg span::before{display:none}
+#tCtl #brSum{position:absolute;top:-5px;right:-2px;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:9px;padding:1px 6px;line-height:16px}
+#more.up{opacity:.85}
+
+/* Kartenkarte: Blättern in einer Kapsel */
+.mapcard .xnav{display:flex;align-items:center;gap:8px}
+.xcap{display:flex;align-items:center;height:36px;border-radius:18px;background:var(--fill)}
+.xcap i{width:1px;height:18px;background:var(--ink3);opacity:.5}
+.mapcard .xpv{width:42px;height:36px;border-radius:18px;background:none;display:grid;place-items:center;color:var(--ink);padding:0}
+.mapcard .xpv svg{width:18px;height:18px}
+.mapcard .xpv.x{width:36px;background:var(--fill);color:var(--ink2)}
+.mapcard .xpv.x svg{width:15px;height:15px}
+.mapcard .xpv:disabled{opacity:.28}
+.xchev{font-style:normal;color:var(--ink2);font-weight:600;margin-left:6px}
+/* Zeilen: Infos in einer Zeile, sauber abgeschnitten */
+.meta{flex-wrap:nowrap;gap:0}
+.meta>*+*:not(.tag){padding-left:13px}
+.meta>*+*:not(.tag)::before{left:4px}
+.meta>*:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.meta>*:not(:last-child){flex:none}
+.ftr{margin-top:4px;display:flex;justify-content:flex-end}
+.ftr .tr{font-size:13px}
 </style>
 </head>
 <body>
@@ -1084,7 +1118,7 @@ body.mapmode .mapleg:not([hidden]){display:flex;align-items:center;gap:6px;posit
       <button type="button" class="chip" id="radChip" aria-expanded="false" aria-controls="radP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg><output id="radOut" for="rad">5 km</output></button>
       <label class="chip tg"><input type="checkbox" id="open" checked><span>Geöffnet</span></label>
       <label class="chip tg"><input type="checkbox" id="h24"><span>24 h</span></label>
-      <button type="button" class="chip" id="btnBrands"><span>Marken</span><span id="brSum">Alle</span></button>
+      <button type="button" class="chip" id="btnBrands"><span>Marken</span><span id="brSum" hidden></span></button>
     </div>
     <div class="radp" id="radP" hidden><input type="range" id="rad" min="1" max="50" step="1" value="5" aria-label="Umkreis"><div class="dayl"><span>1 km</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 km</span></div></div>
   </section>
@@ -1147,20 +1181,6 @@ body.mapmode .mapleg:not([hidden]){display:flex;align-items:center;gap:6px;posit
 
   <section class="card g" id="weekR" aria-label="Wochenrückblick" hidden></section>
 
-  <section class="card g" id="bestT" aria-label="Wann tanken" hidden></section>
-
-  <section class="card g" id="longT" aria-label="Preisentwicklung über Jahre" hidden>
-    <p class="klbl">Preisentwicklung · Wochenschnitt</p>
-    <div class="ctop"><b id="ltT">Preisentwicklung</b>
-      <div class="seg sm" id="ltSeg" style="--n:3;--i:1">
-        <i class="th" aria-hidden="true"></i>
-        <button type="button" data-v="92">3 Mon</button>
-        <button type="button" data-v="365">1 Jahr</button>
-        <button type="button" data-v="1830">5 Jahre</button>
-      </div>
-    </div>
-    <div id="ltBody"></div>
-  </section>
   </div>
 
   <div id="tFav" class="favpage" hidden></div>
@@ -1187,9 +1207,10 @@ body.mapmode .mapleg:not([hidden]){display:flex;align-items:center;gap:6px;posit
 
 <script>
 {
-const APP_VERSION = '2026-12-28.2';
+const APP_VERSION = '2026-12-28.4';
+const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
-const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
+const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur = v => f2.format(v) + ' €';
@@ -1233,10 +1254,10 @@ const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.ad
 
 // Ziehen der Auswahl-Blase: solange der Finger drauf ist, wird nichts neu gezeichnet
 let segDrag = null, segNoClick = 0, renderLater = false, lastListKey = '';
-const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 12, req: 0, favPrices: {}};
+const st = {stations: [], fetchKey: '', fetchedRad: 0, at: null, demo: false, loading: false, locating: false, err: '', rows: [], ref: null, shown: 4, req: 0, favPrices: {}};
 
 /* ---------- Helfer ---------- */
-const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)},${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
+const price = p => { const s = (+p).toFixed(3); return `${s.slice(0, -4)}${DEC}${s.slice(-3, -1)}<sup>${s.slice(-1)}</sup>`; };
 const HUES = {aral: 214, shell: 46, esso: 2, total: 352, totalenergies: 352, jet: 50, star: 24, avia: 356, hem: 140, agip: 48, eni: 48, bft: 200, raiffeisen: 128, westfalen: 208, omv: 200, orlen: 4, tamoil: 18, q1: 220, oil: 270, team: 160, sprint: 30, globus: 120, markant: 190};
 const DOMAINS = {bp: 'bp.com', avanti: 'avanti.at', turmöl: 'turmoel.at', socar: 'socarenergy.at', genol: 'genol.at', diskont: 'diskont.at', iq: 'iq-tankstellen.at', aral: 'aral.de', shell: 'shell.com', esso: 'esso.de', total: 'totalenergies.de', totalenergies: 'totalenergies.de', jet: 'jet-tankstellen.de', star: 'star.de', avia: 'avia.de', hem: 'hem-tankstelle.de', agip: 'eni.com', eni: 'eni.com', bft: 'bft.de', westfalen: 'westfalen.com', omv: 'omv.de', orlen: 'orlen.de', tamoil: 'tamoil.de', q1: 'q1.eu', globus: 'globus.de', hoyer: 'hoyer.de', baywa: 'baywa.de', calpam: 'calpam.de', nordoel: 'nordoel.de', kaufland: 'kaufland.de', marktkauf: 'marktkauf.de', allguth: 'allguth.de', gulf: 'gulf.de', oil: 'oil-tankstellen.de', classic: 'classic-oil.de', score: 'score-tankstellen.de', sb: 'sb-tankstellen.de', raiffeisen: 'raiffeisen-tankstellen.de', benzina: 'benzina.cz', mol: 'molcesko.cz', eurooil: 'eurooil.cz', tank: 'tank-ono.cz', robin: 'robinoil.cz', one1: 'one1.cz', fill: 'fill.cz', ok: 'okpetrol.cz', km: 'km-prona.cz', prim: 'primpetrol.cz', bavaria: 'bavaria-petrol.de', elan: 'elan-tankstellen.de'};
 const bkey = n => String(n || '').toLowerCase().replace(/[^a-z0-9äöü\s]/g, ' ').trim().split(/\s+/)[0] || '';
@@ -1300,19 +1321,19 @@ const navBtns = (r, cls = '') => { const k = NAVS[S.nav] ? S.nav : 'apple'; retu
 const addr = s => [[s.street, s.houseNumber].filter(Boolean).join(' '), [s.postCode, s.place].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 const hav = (a, b, c, d) => { const R = 6371, r = x => x * Math.PI / 180; const x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const num = v => (typeof v === 'number' && v > 0 ? v : null);
-const time = d => new Date(d).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+const time = d => new Date(d).toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit'});
 // „gerade eben“, „vor 7 Min“, „um 14:05“ – wird jede halbe Minute aufgefrischt
-const agoTxt = t => { const m = Math.floor((Date.now() - t) / 60e3); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min` : `um ${time(t)}`; };
-const ago = t => `<span data-ago="${t}">${agoTxt(t)}</span>`;
+const agoTxt = t => { if (!isFinite(+new Date(t))) return ''; const m = Math.floor((Date.now() - t) / 60e3); return m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min` : `um ${time(t)}`; };
+const ago = t => `<span data-ago="${+new Date(t)}">${agoTxt(t)}</span>`;
 setInterval(() => document.querySelectorAll('[data-ago]').forEach(e => { e.textContent = agoTxt(+e.dataset.ago); }), 30e3);
-const wd = d => new Date(d).toLocaleDateString('de-DE', {weekday: 'short'}).replace('.', '');
+const wd = d => new Date(d).toLocaleDateString(LOC, {weekday: 'short'}).replace('.', '');
 const dur = ms => { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} Std ${m % 60} Min` : `${m} Min`; };
 const rnd32 = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 
 /* ---------- Öffnungszeiten ---------- */
 // Modell: {ok, all, w: [Mo..So][[von, bis] in Minuten], raw: [[Text, Zeit]]}
-const WD7 = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], WD7L = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const WD7 = EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], WD7L = EN ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const hm2m = x => { const m = String(x || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
 const m2hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const emptyW = () => Array.from({length: 7}, () => []);
@@ -1579,7 +1600,7 @@ const czCapDay = () => {
   return k ? {max: D[k], day: k, today: k === today} : null;
 };
 const czCap = () => czCapDay()?.max || null;
-const czDayLbl = () => { const c = czCapDay(); if (!c) return ''; const t = new Date(c.day + 'T12:00').toLocaleDateString('de-DE', {day: 'numeric', month: 'numeric'}); return c.today ? `heute, ${t}` : c.day > czDay() ? `für ${t}` : `vom ${t}`; };
+const czDayLbl = () => { const c = czCapDay(); if (!c) return ''; const t = new Date(c.day + 'T12:00').toLocaleDateString(LOC, {day: 'numeric', month: 'numeric'}); return c.today ? `heute, ${t}` : c.day > czDay() ? `für ${t}` : `vom ${t}`; };
 const OWN_DAYS = 3;
 function czStation(x) {
   const cap = czCap(), own = S.czp[x.id] || {}, fresh = o => o && Date.now() - o.t < OWN_DAYS * DAY;
@@ -1711,7 +1732,7 @@ async function loadStations(force) {
       await loadFavPrices();
       record([...st.stations.filter(s => s.dist <= S.rad || S.favs[s.id]), ...favOutside()]);
     }
-    st.fetchKey = fk; st.at = new Date(); st.shown = 12;
+    st.fetchKey = fk; st.at = new Date(); st.shown = 4;
     if (!st.demo) st.lastFetch = {t: Date.now(), lat: S.pos.lat, lng: S.pos.lng, key: apiKey()};
   } catch (e) {
     if (id !== st.req) return;
@@ -1955,7 +1976,7 @@ function lastPrice(id) {
   return null;
 }
 const missTxt = r => (r.closed ? 'gerade geschlossen' : st.demo ? 'nicht im Beispiel' : 'kein Preis gemeldet');
-const lastTxt = r => (r.last ? `zuletzt ${new Date(r.last.t).toDateString() === new Date().toDateString() ? 'heute' : new Date(r.last.t).toLocaleDateString('de-DE', {weekday: 'short'})} ${time(r.last.t)}` : '');
+const lastTxt = r => (r.last ? `zuletzt ${new Date(r.last.t).toDateString() === new Date().toDateString() ? 'heute' : new Date(r.last.t).toLocaleDateString(LOC, {weekday: 'short'})} ${time(r.last.t)}` : '');
 const missPrice = r => (r.last ? `<span class="lastp">${price(r.last.v)}</span>` : '–');
 function favRows() {
   const all = [...st.stations, ...favOutside()];
@@ -2037,7 +2058,7 @@ function renderTip() {
   const a = advice();
   const pos = (a.hr + a.now.getMinutes() / 60) / 24 * 100;
   $('tip').className = 'card g tip ' + a.state + (S.tipOpen ? '' : ' shut');
-  $('tip').innerHTML = `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div><span>Tank-Tipp${S.tipOpen ? ' · ' + time(a.now) + ' Uhr' : ''}</span><b>${esc(a.head)}</b></div>${S.tipOpen ? '' : `<em class="tchip">${a.state === 'go' ? 'günstig ' : ''}${a.chip}</em>`}<i class="tchev" aria-hidden="true"></i></button>
+  $('tip').innerHTML = `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div><span>Tank-Tipp${S.tipOpen ? ' · ' + time(a.now) + ' Uhr' : ''}</span><b>${esc(a.head)}</b>${S.tipOpen ? '' : `<em class="tchip">${a.state === 'go' ? 'günstig ' : ''}${a.chip}</em>`}</div><i class="tchev" aria-hidden="true"></i></button>
     <p>${a.text}</p>
     <div class="day" role="img" aria-label="Typischer Tagesverlauf: grün günstig, orange teuer">${a.L.map(l => (l == null ? '<i class="na"></i>' : `<i style="--l:${l.toFixed(2)}"></i>`)).join('')}<span class="now" style="left:${pos}%"></span></div>
     <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
@@ -2122,7 +2143,7 @@ function fillFlow(box, pts, days, opt) {
 /* ---------- Preisentwicklung über Jahre (EU Weekly Oil Bulletin) ---------- */
 let EU = null, euLoading = false, ltPts = [];
 const LAND = {de: 'Deutschland', at: 'Österreich', cz: 'Tschechien'};
-const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const MON = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const ltLand = () => (st.ref?.at ? 'at' : st.ref?.cz ? 'cz' : 'de');
 function renderLong() {
   const el = $('longT');
@@ -2148,7 +2169,7 @@ function renderLong() {
     if (span > 1000 ? m === 0 : span > 200 ? m % 3 === 0 : true) xt.push({t: d.getTime(), l: span > 1000 ? String(d.getFullYear()) : m === 0 && span > 200 ? String(d.getFullYear()) : MON[m]});
   }
   const XT = t => L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R);
-  $('ltBody').innerHTML = `<div class="bt-big lt"><div><b>${f2.format(z.v)} €</b><span id="ltInfo">Woche ab ${new Date(z.d).toLocaleDateString('de-DE')}</span></div><em class="kpill ${diff > 0 ? 'bad' : diff < 0 ? 'good' : ''}">${diff === 0 ? '±0 ct' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} ct`}<small>ggü. ${ago.replace('vor ', '')}</small></em></div>
+  $('ltBody').innerHTML = `<div class="bt-big lt"><div><b>${f2.format(z.v)} €</b><span id="ltInfo">Woche ab ${new Date(z.d).toLocaleDateString(LOC)}</span></div><em class="kpill ${diff > 0 ? 'bad' : diff < 0 ? 'good' : ''}">${diff === 0 ? '±0 ct' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} ct`}<small>ggü. ${ago.replace('vor ', '')}</small></em></div>
     <svg class="ltc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Preisentwicklung ${LAND[land]}">
       <defs><linearGradient id="ltg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${yt.map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="yl" x="${W - R + 6}" y="${(Y(v) + 4).toFixed(1)}">${f2.format(v)}</text>`).join('')}
@@ -2158,7 +2179,7 @@ function renderLong() {
       <line class="cx" id="ltX" x1="0" x2="0" y1="${T}" y2="${H - B}" style="display:none"/>
       <circle class="dt" id="ltD" r="4.5" cx="${X(z.d).toFixed(1)}" cy="${Y(z.v).toFixed(1)}"/>
     </svg>
-    <div class="ktiles"><div><span>Tiefster</span><b>${f2.format(lo.v)} €</b><small>${new Date(lo.d).toLocaleDateString('de-DE', {month: 'short', year: 'numeric'})}</small></div><div><span>Höchster</span><b>${f2.format(hi.v)} €</b><small>${new Date(hi.d).toLocaleDateString('de-DE', {month: 'short', year: 'numeric'})}</small></div></div>
+    <div class="ktiles"><div><span>Tiefster</span><b>${f2.format(lo.v)} €</b><small>${new Date(lo.d).toLocaleDateString(LOC, {month: 'short', year: 'numeric'})}</small></div><div><span>Höchster</span><b>${f2.format(hi.v)} €</b><small>${new Date(hi.d).toLocaleDateString(LOC, {month: 'short', year: 'numeric'})}</small></div></div>
     <p class="ksrc">Landesweit, inkl. Steuern${f === 'e5' && S.fuel === 'e10' ? ' · E10 wie Super' : ''} · EU-Kommission</p>`;
   $('ltBody')._xy = {X, Y, W, L, R};
 }
@@ -2173,7 +2194,7 @@ function ltHover(e) {
   const cx = $('ltX'), dt = $('ltD');
   cx.style.display = e ? '' : 'none'; cx.setAttribute('x1', g.X(p.d)); cx.setAttribute('x2', g.X(p.d));
   dt.setAttribute('cx', g.X(p.d)); dt.setAttribute('cy', g.Y(p.v));
-  $('ltInfo').textContent = `Woche ab ${new Date(p.d).toLocaleDateString('de-DE')}: ${f3.format(p.v)} €`;
+  $('ltInfo').textContent = `Woche ab ${new Date(p.d).toLocaleDateString(LOC)}: ${f3.format(p.v)} €`;
 }
 function renderFlow() {
   setSeg($('spanSeg'), String(S.span));
@@ -2202,7 +2223,7 @@ function renderControls() {
   $('radOut').textContent = S.rad + ' km';
   $('open').checked = S.open; $('h24').checked = !!S.h24;
   const nh = Object.keys(S.hideB).length + (S.noBAB ? 1 : 0), nl = Object.keys(S.likeB).length;
-  $('brSum').textContent = nh || nl ? [nh ? `−${nh}` : '', nl ? `${nl} ♥` : ''].filter(Boolean).join(' ') : 'Alle';
+  $('brSum').textContent = nh || nl ? [nh ? `−${nh}` : '', nl ? `${nl} ♥` : ''].filter(Boolean).join(' ') : ''; $('brSum').hidden = !(nh || nl);
   $('btnBrands').classList.toggle('on', !!(nh || nl));
 }
 function trend(r) {
@@ -2248,7 +2269,7 @@ function renderLevel() {
 }
 
 /* ---------- Deine beste Tankzeit (aus eigenen Messungen) ---------- */
-const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const WD = WD7, WDL = WD7L;
 const BLOCKS = [[0, 6, 'Nachts'], [6, 9, 'Früh'], [9, 12, 'Vormittags'], [12, 15, 'Mittags'], [15, 18, 'Nachmittags'], [18, 21, 'Abends'], [21, 24, 'Spätabends']];
 function bestTime() {
   if (st.demo || !S.pos) return null;
@@ -2275,7 +2296,7 @@ function bestTime() {
   const wds = WDL.map((name, i) => { const g = wm.get(i); const ok = g && g.n >= 3 && g.days.size >= 2; return {i, name, n: g?.n || 0, days: g?.days.size || 0, d: ok ? g.s / g.n : null}; });
   return {blocks, wds, n: pts.length, days};
 }
-const ctTxt = d => `${(Math.round(Math.abs(d) * 1000) / 10).toLocaleString('de-DE')} ct`;
+const ctTxt = d => `${(Math.round(Math.abs(d) * 1000) / 10).toLocaleString(LOC)} ct`;
 function renderWeek() {
   const el = $('weekR');
   if (S.cards.week === false || !S.pos) { el.hidden = true; return; }
@@ -2312,7 +2333,7 @@ function showFills() {
   const fl = [...(S.fills || [])].reverse(), sv = x => (x.avg - x.p) * x.l;
   const tot = fl.reduce((a, x) => a + sv(x), 0);
   openSheet(`<h2>Getankt</h2><p class="lead">Gespart gegenüber dem Durchschnitt im Umkreis: <b>${eur(tot)}</b></p>
-    <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString('de-DE', {day: 'numeric', month: 'short'})} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`, 'Getankt');
+    <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString(LOC, {day: 'numeric', month: 'short'})} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`, 'Getankt');
   $('sheetBody').querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { S.fills = S.fills.filter(x => String(x.t) !== b.dataset.t); save(); render(); if (S.fills.length) showFills(); else closeSheet(); }));
 }
 function renderBest() {
@@ -2362,21 +2383,21 @@ function speak(txt) {
   try {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt); u.lang = 'de-DE'; u.rate = 1;
-    const v = speechSynthesis.getVoices().find(x => x.lang === 'de-DE' && /Anna|Helena|Petra|Markus/i.test(x.name)) || speechSynthesis.getVoices().find(x => x.lang.startsWith('de'));
+    const u = new SpeechSynthesisUtterance(txt); u.lang = EN ? 'en-GB' : LOC; u.rate = 1;
+    const v = speechSynthesis.getVoices().find(x => x.lang === (EN ? 'en-GB' : LOC) && /Anna|Helena|Petra|Markus|Daniel|Kate|Serena/i.test(x.name)) || speechSynthesis.getVoices().find(x => x.lang.startsWith(EN ? 'en' : 'de'));
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch {}
 }
-const sayPrice = p => { const c = Math.round(p * 1000), e = Math.floor(c / 1000), ct = Math.floor((c % 1000) / 10), z = c % 10; return `${e} Euro ${ct}${z ? ' Komma ' + z : ''}`; };
-const sayWay = r => r.min != null ? `${Math.max(1, Math.round(r.min))} ${Math.round(r.min) <= 1 ? 'Minute' : 'Minuten'} entfernt` : `${f1.format(r.one)} Kilometer entfernt`;
+const sayPrice = p => { const c = Math.round(p * 1000), e = Math.floor(c / 1000), ct = Math.floor((c % 1000) / 10), z = c % 10; return EN ? `${e} euro ${ct}${z ? ' point ' + z : ''}` : `${e} Euro ${ct}${z ? ' Komma ' + z : ''}`; };
+const sayWay = r => EN ? (r.min != null ? `${Math.max(1, Math.round(r.min))} ${Math.round(r.min) <= 1 ? 'minute' : 'minutes'} away` : `${f1.format(r.one)} kilometres away`) : r.min != null ? `${Math.max(1, Math.round(r.min))} ${Math.round(r.min) <= 1 ? 'Minute' : 'Minuten'} entfernt` : `${f1.format(r.one)} Kilometer entfernt`;
 function voiceDrive(r, first) {
   if (!S.voice || !r || !driveOn || Date.now() < vHold) return;
   const near = me && hav(me.lat, me.lng, r.lat, r.lng) < .7;
-  if (near && vNear !== String(r.id)) { vNear = String(r.id); vLast = {id: r.id, t: Date.now()}; return speak(`Gleich da: ${tname(r)}, ${sayPrice(r.p)}.`); }
+  if (near && vNear !== String(r.id)) { vNear = String(r.id); vLast = {id: r.id, t: Date.now()}; return speak(EN ? `Almost there: ${tname(r)}, ${sayPrice(r.p)}.` : `Gleich da: ${tname(r)}, ${sayPrice(r.p)}.`); }
   if (r.id === vLast.id || (!first && Date.now() - vLast.t < 60e3)) return;
   vLast = {id: r.id, t: Date.now()};
-  speak(`${first ? 'Beste Wahl' : 'Neue beste Wahl'}: ${tname(r)}, ${FUEL[S.fuel]} ${sayPrice(r.p)}, ${sayWay(r)}${r.save > .05 ? `, spart ${f2.format(r.save).replace(',', ' Euro ')}` : ''}.`);
+  speak(EN ? `${first ? 'Best choice' : 'New best choice'}: ${tname(r)}, ${FUEL[S.fuel]} ${sayPrice(r.p)}, ${sayWay(r)}${r.save > .05 ? `, saves ${f2.format(r.save).replace('.', ' euro ')}` : ''}.` : `${first ? 'Beste Wahl' : 'Neue beste Wahl'}: ${tname(r)}, ${FUEL[S.fuel]} ${sayPrice(r.p)}, ${sayWay(r)}${r.save > .05 ? `, spart ${f2.format(r.save).replace(',', ' Euro ')}` : ''}.`);
 }
 function openDrive() {
   driveOn = true; $('drive').hidden = false; document.body.classList.add('lock');
@@ -2441,7 +2462,7 @@ function renderDrive() {
       <p class="dfoot">${dirOn ? 'Nur Tankstellen in Fahrtrichtung' : 'Alle Richtungen'} · ${NAVS[S.nav] || 'Apple Karten'} · Karte © OpenStreetMap</p>`;
   }
   const vb = $('dVoice');
-  if (vb && vb._v !== !!S.voice) { vb._v = !!S.voice; vb.classList.toggle('on', !!S.voice); vb.setAttribute('aria-label', S.voice ? 'Sprachansage aus' : 'Sprachansage an'); vb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.voice ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>'}</svg>`; vb.onclick = () => { S.voice = !S.voice; save(); if (S.voice) { vLast = {id: null, t: 0}; vHold = Date.now() + 1300; speak('Sprachansage an'); setTimeout(renderDrive, 1400); } else try { speechSynthesis.cancel(); } catch {} renderDrive(); }; }
+  if (vb && vb._v !== !!S.voice) { vb._v = !!S.voice; vb.classList.toggle('on', !!S.voice); vb.setAttribute('aria-label', S.voice ? 'Sprachansage aus' : 'Sprachansage an'); vb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.voice ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>'}</svg>`; vb.onclick = () => { S.voice = !S.voice; save(); if (S.voice) { vLast = {id: null, t: 0}; vHold = Date.now() + 1300; speak(EN ? 'Voice guidance on' : 'Sprachansage an'); setTimeout(renderDrive, 1400); } else try { speechSynthesis.cancel(); } catch {} renderDrive(); }; }
   if (card !== dCardH) { $('dCard').innerHTML = card; dCardH = card; }
   if (r && i === 0 && !st.loading) voiceDrive(r, vLast.id == null);
   $('dRe').style.bottom = `calc(env(safe-area-inset-bottom) + ${$('dCard').offsetHeight + 22}px)`;
@@ -2480,7 +2501,7 @@ function xMain(r) {
   return `<div class="xmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(tname(r))}${S.favs[r.id] ? ' <span class="star">★</span>' : ''}</b><span>${dirHTML(r, headingNow())}${distTxt(r)}${r.at ? ' · Österreich' : r.cz ? ' · Tschechien' : ''}</span>${o ? `<span class="xoh ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>`;
 }
 const xBot = (r, sv, extra = '') => `<div class="xbot"><div class="xl"><div class="xpr">${priceTag(r)}</div>${sv}</div><div class="xbtns">${extra}<a class="xgo" href="${navUrl(r)}" target="_blank" rel="noopener">Los${GOSVG}</a></div></div>`;
-const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+const DIRS = EN ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
 // Pfeil: mit Fahrtrichtung relativ zum Auto, sonst nach Norden ausgerichtet plus Himmelsrichtung
 function dirHTML(r, hd) {
   if (!S.pos || r.dist < .08) return '';
@@ -2620,9 +2641,8 @@ function render() {
       ${msg ? `<p class="msg">${msg}</p>` : ''}`;
     st.avg = avg;
   }
-  for (const f of [renderLevel, renderFavs, renderWeek, renderBest, renderDrive, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
+  for (const f of [renderLevel, renderFavs, renderWeek, renderDrive]) { try { f(); } catch (e) { console.warn(e); } }
   $('tip').hidden = S.cards.tip === false || S.tab !== 'start'; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = true;
-  if (S.cards.best === false) $('bestT').hidden = true;
   if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); if (S.h24) setTimeout(load24, 0); }
   if (S.tab === 'map') renderMap();
   if (S.tab === 'favs') renderFavPage();
@@ -2643,8 +2663,9 @@ function render() {
   }).join('');
   const lk = rows.slice(0, 8).map(r => r.id).join() + S.fuel + S.sort;
   if (lk !== lastListKey && rows.length) { lastListKey = lk; list.classList.remove('enter'); void list.offsetWidth; list.classList.add('enter'); clearTimeout(list._t); list._t = setTimeout(() => list.classList.remove('enter'), 900); }
-  $('more').hidden = rows.length <= st.shown;
-  $('more').textContent = `Weitere ${Math.min(20, rows.length - st.shown)} anzeigen`;
+  $('more').hidden = rows.length <= 4;
+  $('more').textContent = st.shown >= rows.length ? 'Weniger anzeigen' : `Alle ${rows.length} Tankstellen anzeigen`;
+  $('more').classList.toggle('up', st.shown >= rows.length);
 }
 
 /* ---------- Sheet ---------- */
@@ -2696,7 +2717,7 @@ function czInfo(r) {
   const cap = czCap(), f = S.fuel, own = r.own && r.own[f];
   const vd = czDayLbl() ? ` (${czDayLbl()})` : '';
   const capTxt = cap ? `Gezeigt wird der amtliche Höchstpreis${vd}: Benzin ${f2.format(cap.benzin)} Kč, Diesel ${f2.format(cap.nafta)} Kč pro Liter, umgerechnet mit ${f2.format(CZ.rate)} Kč = 1 € (EZB). Teurer darf keine Tankstelle sein, oft ist es etwas günstiger.` : 'Für heute ist kein amtlicher Höchstpreis bekannt.';
-  return `<p class="hint">Tschechien hat keine Preis-Meldepflicht. ${own ? `Dein eingetragener Preis: <b>${f2.format(own.kc)} Kč</b> (${new Date(own.t).toLocaleDateString('de-DE')}). ` : capTxt}${r.oh ? ` Öffnungszeiten laut OpenStreetMap: ${esc(r.oh)}.` : ''}</p>
+  return `<p class="hint">Tschechien hat keine Preis-Meldepflicht. ${own ? `Dein eingetragener Preis: <b>${f2.format(own.kc)} Kč</b> (${new Date(own.t).toLocaleDateString(LOC)}). ` : capTxt}${r.oh ? ` Öffnungszeiten laut OpenStreetMap: ${esc(r.oh)}.` : ''}</p>
     <div class="czf"><input id="czIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Preis an der Säule (Kč/l) für ${FUEL[f]}" aria-label="Preis in Kronen"><button type="button" class="btn" id="czSave">Speichern</button></div>`;
 }
 
@@ -2839,7 +2860,7 @@ function showCompare(aId, bId) {
 }
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
 const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
-const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['week', 'Wochenrückblick & Ersparnis'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
+const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['week', 'Wochenrückblick & Ersparnis']];
 let installEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2882,8 +2903,8 @@ const ARI = (c, p) => `<i class="sico" style="background:${c}"><svg viewBox="0 0
 function datenHTML() {
   const nSt = Object.keys(HIST.st).length, nPr = Object.values(HIST.st).reduce((a, x) => a + x.length, 0) + HIST.area.length, nFav = Object.keys(S.favs).length;
   const kb = ['tankradar', 'tankradar-hist', 'tankradar-hours', 'tankradar-last', 'tankradar-log', 'tankradar-osm'].reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0) / 1024;
-  const n0 = new Intl.NumberFormat('de-DE');
-  const bk = S.bkAt ? `Zuletzt ${new Date(S.bkAt).toLocaleDateString('de-DE', {day: 'numeric', month: 'long'})}` : 'Noch nie gesichert';
+  const n0 = new Intl.NumberFormat(LOC);
+  const bk = S.bkAt ? `Zuletzt ${new Date(S.bkAt).toLocaleDateString(LOC, {day: 'numeric', month: 'long'})}` : 'Noch nie gesichert';
   const old = !S.bkAt || Date.now() - S.bkAt > 30 * DAY;
   return `<div class="dstat">
       <div><b>${n0.format(nFav)}</b><span>Favoriten</span></div>
@@ -2909,7 +2930,7 @@ function datenHTML() {
 function landHTML() {
   const near = p => st.stations.filter(x => String(x.id).startsWith(p + '-') && x.dist <= S.rad).length;
   const nAt = near('at'), nCz = near('cz');
-  const cap = czCap(), kc = v => new Intl.NumberFormat('de-DE', {minimumFractionDigits: 2}).format(v);
+  const cap = czCap(), kc = v => new Intl.NumberFormat(LOC, {minimumFractionDigits: 2}).format(v);
   const czD = czDayLbl();
   const stat = (n, on, nearIt) => !on ? '<span class="lst off">Ausgeschaltet</span>' : n ? `<span class="lst ok">${n} in deinem Umkreis</span>` : `<span class="lst">${nearIt ? 'Keine in deinem Umkreis' : 'Erscheint in Grenznähe'}</span>`;
   const card = (fl, name, src, txt, k, on, extra = '') => `<div class="lcard${on ? '' : ' off'}">
@@ -3034,7 +3055,9 @@ function showSettings(pg) {
     <p class="note">Mindest-Ersparnis, damit eine weitere Tankstelle empfohlen wird.</p>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
-    <p class="sub-lbl" style="margin-top:4px">Design</p>
+    <p class="sub-lbl" style="margin-top:4px">Sprache · Language</p>
+    ${segH('langSeg', [['auto', 'Automatisch'], ['de', 'Deutsch'], ['en', 'English']], S.lang || 'auto')}
+    <p class="sub-lbl">Design</p>
     ${segH('themeSeg', [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']], S.theme)}
     <p class="sub-lbl">Akzentfarbe</p>
     <div class="acc" id="accRow">${Object.entries(ACCENTS).map(([k, c]) => `<button type="button" data-v="${k}" style="--c:${c || '#007aff'}" aria-label="${{blue: 'Blau', green: 'Grün', orange: 'Orange', pink: 'Pink', purple: 'Lila', teal: 'Türkis'}[k]}" aria-pressed="${(S.accent || 'blue') === k}"></button>`).join('')}</div>
@@ -3124,6 +3147,7 @@ function showSettings(pg) {
   seg('ruleSeg', v => { S.rule = v; });
   seg('navSeg', v => { S.nav = v; });
   seg('themeSeg', v => { S.theme = v; applyTheme(); });
+  seg('langSeg', v => { S.lang = v; save(); setTimeout(() => location.reload(), 250); });
   seg('startSeg', v => { S.startTab = v; });
   seg('rightSeg', v => { S.right = v; const n = $('rightSeg').nextElementSibling; if (n) n.textContent = {save: 'Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.', full: `Was ${f0.format(S.liters)} Liter dort kosten.`, diff: 'Cent unter oder über dem Durchschnitt.'}[v]; });
   seg('distSeg', v => { S.distMode = v; });
@@ -3164,7 +3188,7 @@ function showSettings(pg) {
   });
   $('orteBody').addEventListener('click', e => {
     const a = e.target.closest('[data-oset]'), d = e.target.closest('[data-odel]');
-    if (a && S.pos) { S.places = {...(S.places || {}), [a.dataset.oset]: {lat: S.pos.lat, lng: S.pos.lng, label: !S.pos.label || /^(Aktueller|Mein) Standort/.test(S.pos.label) ? `Standort vom ${new Date().toLocaleDateString('de-DE')}` : S.pos.label}}; toast(`${a.dataset.oset === 'home' ? 'Zuhause' : 'Arbeit'} gespeichert`); }
+    if (a && S.pos) { S.places = {...(S.places || {}), [a.dataset.oset]: {lat: S.pos.lat, lng: S.pos.lng, label: !S.pos.label || /^(Aktueller|Mein) Standort/.test(S.pos.label) ? `Standort vom ${new Date().toLocaleDateString(LOC)}` : S.pos.label}}; toast(`${a.dataset.oset === 'home' ? 'Zuhause' : 'Arbeit'} gespeichert`); }
     else if (d) { const P = {...(S.places || {})}; delete P[d.dataset.odel]; S.places = P; }
     else if (e.target.closest('#recDel')) { S.recent = []; toast('Suchverlauf gelöscht'); }
     else return;
@@ -3203,7 +3227,7 @@ async function restore(file) {
   try {
     const d = JSON.parse(await file.text());
     if (d?.app !== 'tankradar' || typeof d.settings !== 'object') throw 0;
-    if (!confirm(`Backup vom ${new Date(d.at).toLocaleDateString('de-DE')} laden? Deine aktuellen Daten auf diesem Gerät werden ersetzt.`)) return;
+    if (!confirm(`Backup vom ${new Date(d.at).toLocaleDateString(LOC)} laden? Deine aktuellen Daten auf diesem Gerät werden ersetzt.`)) return;
     store('tankradar', {...d.settings, onb: 1});
     store('tankradar-hist', d.hist || {st: {}, seen: {}, area: []});
     store('tankradar-hours', d.hours || {});
@@ -3339,9 +3363,9 @@ function renderFavPage() {
     const sv = r.missing || r.save == null ? '' : r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">+${eur(-r.save)}</span>`;
     return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}</div>${listAddr(r) ? `<div class="ad">${esc(listAddr(r))}</div>` : ''}
-      <div class="meta"><span>${wkm(r)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
-      ${S.notes[r.id] ? `<div class="nt">${esc(S.notes[r.id])}</div>` : ''}${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
-      <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${sv}</div></button></li>`;
+      <div class="meta"><span>${wkm(r)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}</div>
+      ${S.notes[r.id] ? `<div class="nt">${esc(S.notes[r.id])}</div>` : ''}</div>
+      <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${inR ? sv : r.missing ? '' : `<div class="ftr">${trend(r)}</div>`}</div></button></li>`;
   }).join('')}</ul>`;
 }
 function showMissingFav(id) {
@@ -3467,8 +3491,8 @@ function selPin(id, keep) {
   if (id) mapHide = false;
   document.querySelector(`#map .pin[data-id="${CSS.escape(String(id))}"]`)?.classList.add('sel');
   const tag = st.best && r.id === st.best.id ? 'Bester Deal' : r.p === st.cheap ? 'Günstigste' : r.isRef ? 'Nächste' : '';
-  c.innerHTML = `<div class="xhead"><span class="lbl">${tag ? tag + ' · ' : ''}${i + 1} von ${list.length}</span><span class="xnav"><button type="button" class="xpv" data-d="-1" aria-label="Vorherige" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" class="xpv" data-d="1" aria-label="Nächste" ${i === list.length - 1 ? 'disabled' : ''}>›</button><button type="button" class="xpv x" id="mcX" aria-label="Schließen">✕</button></span></div>
-    ${xMain(r)}${xBot(r, xSave(r), '<button type="button" class="xdet" id="mcD" aria-label="Details">Details</button>')}`;
+  c.innerHTML = `<div class="xhead"><span class="lbl">${tag ? tag + ' · ' : ''}${i + 1} von ${list.length}</span><span class="xnav"><span class="xcap"><button type="button" class="xpv" data-d="-1" aria-label="Vorherige" ${i === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i aria-hidden="true"></i><button type="button" class="xpv" data-d="1" aria-label="Nächste" ${i === list.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" class="xpv x" id="mcX" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
+    ${xMain(r).replace('</b>', '<i class="xchev" aria-hidden="true">›</i></b>')}${xBot(r, xSave(r))}`;
   c.hidden = false;
   declutter(); if (!keep) mapFocus(r);
 }
@@ -3541,12 +3565,8 @@ const segClick = (el, key, cast = v => v) => el.addEventListener('click', e => {
 segClick($('fuelSeg'), 'fuel');
 segClick($('sortSeg'), 'sort');
 segClick($('spanSeg'), 'span', Number);
-segClick($('ltSeg'), 'lspan', Number);
-$('ltBody').addEventListener('pointermove', e => ltHover(e));
-$('ltBody').addEventListener('pointerdown', e => ltHover(e));
-$('ltBody').addEventListener('pointerleave', () => ltHover(null));
 
-$('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 12; compute(); render(); });
+$('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.shown = 4; compute(); render(); });
 $('rad').addEventListener('change', () => loadStations());
 $('radChip').addEventListener('click', () => { const o = $('radP').hidden; $('radP').hidden = !o; $('radChip').setAttribute('aria-expanded', o); });
 $('open').addEventListener('change', e => { S.open = e.target.checked; save(); compute(); render(); });
@@ -3557,14 +3577,6 @@ $('btnBrands').addEventListener('click', showBrands);
 $('lvl').addEventListener('click', e => {
   if (e.target.closest('#btnRoute')) return showRoute();
   const b = e.target.closest('#lvlSeg button'); if (b) setLevel(+b.dataset.v);
-});
-$('bestT').addEventListener('click', e => {
-  const r = e.target.closest('.btr'), B = $('bestT')._b; if (!r || !B) return;
-  const x = r.dataset.b != null ? B.blocks[+r.dataset.b] : B.wds[+r.dataset.w];
-  $('bestT').querySelectorAll('.btr.sel').forEach(i => i.classList.remove('sel')); r.classList.add('sel');
-  const lbl = r.dataset.b != null ? `${x.name} ${x.from}–${x.to} Uhr` : x.name;
-  $('hmInfo').textContent = x.d == null ? `${lbl}: erst ${x.n} ${x.n === 1 ? 'Messung' : 'Messungen'} an ${x.days} ${x.days === 1 ? 'Tag' : 'Tagen'} – noch zu wenig für eine Aussage.`
-    : `${lbl}: ${Math.abs(x.d) < .0015 ? 'etwa wie üblich' : `${ctTxt(x.d)} ${x.d < 0 ? 'günstiger' : 'teurer'} als üblich`} · ${x.n} Messungen an ${x.days} Tagen`;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && driveOn) closeDrive(); });
 let dSw = null;
@@ -3658,7 +3670,7 @@ $('btnRef').addEventListener('click', () => (S.pos ? loadStations(true) : locate
 $('btnSet').addEventListener('click', showSettings);
 $('ftSrc').addEventListener('click', e => { e.preventDefault(); showSources(); });
 $('searchForm').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
-$('more').addEventListener('click', () => { st.shown += 20; render(); });
+$('more').addEventListener('click', () => { const all = st.shown < st.rows.length; st.shown = all ? st.rows.length : 4; render(); if (!all) $('list').scrollIntoView({block: 'nearest', behavior: S.calm ? 'auto' : 'smooth'}); });
 $('list').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) showDetail(b.dataset.id); });
 $('favs').addEventListener('click', e => {
   const b = e.target.closest('.fav'); if (!b) return;
