@@ -977,6 +977,69 @@ html.compact #list{gap:6px}
 .acc button{width:34px;height:34px;border-radius:50%;background:var(--c);position:relative;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .acc button:active{transform:scale(.88)}
 .acc button[aria-pressed=true]::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--c)}
+
+/* Neue Funktionen: Notiz, Getankt, Vergleich, Wochenrückblick, Karte */
+.st .nt,.favpage .nt{font-size:12.5px;color:var(--ink2);font-style:italic;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .nt::before,.favpage .nt::before{content:"✎ ";font-style:normal}
+.dvx{display:flex;gap:8px;margin-top:10px}
+.dvx .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvx .btn svg{flex:none;width:18px;height:18px}
+.dnote{width:100%;box-sizing:border-box;border:0;border-radius:14px;background:var(--glass2);color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;resize:none;min-height:48px}
+.dnote::placeholder{color:var(--ink2);opacity:.7}
+.fillf{margin-top:10px;border-radius:20px;background:var(--fill);padding:14px}
+.fillf label{font-weight:700;font-size:15px}
+.fillrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fillrow input{width:90px;height:44px;border:0;border-radius:14px;background:var(--glass2);color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center}
+.fillrow span{color:var(--ink2);font-weight:600}
+.fillrow .btn{margin-left:auto;height:44px;padding:0 18px;font-size:15px}
+.cmph{margin:4px 0 12px}
+.chs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}
+.ch{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.ch b{font-size:15px;line-height:1.2}
+.ch span{font-size:12.5px;color:var(--ink2);line-height:1.3}
+.vs{align-self:center;font-style:normal;font-size:12px;font-weight:800;color:var(--ink2);background:var(--fill);border-radius:12px;padding:4px 8px;margin-top:-20px}
+.cv{margin-top:14px;border-radius:18px;background:var(--fill);padding:12px 14px;text-align:center}
+.cv b{display:block;font-size:16px}
+.cv span{font-size:13px;color:var(--ink2)}
+.cv.good{background:var(--goodbg)}.cv.good b{color:var(--good)}
+.ct{margin-top:12px;border-radius:18px;background:var(--fill);padding:4px 12px}
+.cr{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--ink3)}
+.cr:last-child{border-bottom:0}
+.cr em{font-style:normal;font-size:12px;color:var(--ink2);text-align:center;font-weight:600;max-width:110px}
+.cr span{font-size:15px;font-variant-numeric:tabular-nums;text-align:center;border-radius:10px;padding:3px 4px}
+.cr span.win{color:var(--good);background:var(--goodbg);font-weight:700}
+.cbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cmpb{border:1.5px solid var(--accent)}
+.wk3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.wk3>div{background:var(--fill);border-radius:16px;padding:10px 10px 9px;min-width:0}
+.wk3 span,.wks span{display:block;font-size:11.5px;font-weight:600;color:var(--ink2)}
+.wk3 b{display:block;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk3 small,.wks small{display:block;font-size:11.5px;color:var(--ink2);margin-top:1px}
+.gd{color:var(--good)}.bd{color:var(--bad)}
+.wkt{font-size:14px;color:var(--ink2);margin:10px 2px 0;line-height:1.4}
+.wkt b{color:var(--ink)}
+.wks{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--fill);border-radius:16px;padding:12px}
+.wks b{display:block;font-size:24px;margin-top:2px}
+.fills{list-style:none;margin:10px 0 0;padding:0;border-radius:18px;background:var(--fill)}
+.fills li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:.5px solid var(--ink3)}
+.fills li:last-child{border-bottom:0}
+.fills li div{flex:1;min-width:0}
+.fills li b{display:block;font-size:15px}
+.fills li span{font-size:12.5px;color:var(--ink2)}
+.fills li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.fills .rm{width:30px;height:30px;border-radius:15px;background:var(--glass2);color:var(--ink2);font-size:13px}
+.pin.heat{background:var(--pc);color:#fff}
+.pin.heat::after{border-top-color:var(--pc)}
+.pin.mini.heat:not(.cheap):not(.best){background:var(--pc)}
+.mapleg{display:none}
+body.mapmode .mapleg:not([hidden]){display:flex;align-items:center;gap:6px;position:absolute;z-index:600;left:12px;top:calc(env(safe-area-inset-top) + 146px);padding:5px 10px;border-radius:14px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.mapleg i{width:44px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgb(22,163,74),rgb(202,138,4),rgb(220,38,38))}
+.mapleg .lr{color:#f59e0b}
+.mapleg i+span+.lr{margin-left:4px;padding-left:8px;border-left:1px solid var(--ink3)}
+.rlab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:#f59e0b;padding:3px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.drive .dtb .dvc2{color:rgba(255,255,255,.6);display:grid;place-items:center}
+.drive .dtb .dvc2.on{color:#fff;background:var(--accent)}
+.dtb .dvc2 svg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -1020,6 +1083,7 @@ html.compact #list{gap:6px}
     <div class="chips">
       <button type="button" class="chip" id="radChip" aria-expanded="false" aria-controls="radP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg><output id="radOut" for="rad">5 km</output></button>
       <label class="chip tg"><input type="checkbox" id="open" checked><span>Geöffnet</span></label>
+      <label class="chip tg"><input type="checkbox" id="h24"><span>24 h</span></label>
       <button type="button" class="chip" id="btnBrands"><span>Marken</span><span id="brSum">Alle</span></button>
     </div>
     <div class="radp" id="radP" hidden><input type="range" id="rad" min="1" max="50" step="1" value="5" aria-label="Umkreis"><div class="dayl"><span>1 km</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 km</span></div></div>
@@ -1040,7 +1104,7 @@ html.compact #list{gap:6px}
   </div>
 
   <div id="tMap" hidden>
-    <div class="mapc g"><div id="map"></div><div class="mapbar" id="mapBar"></div><div class="maprad g" id="mapRadP" hidden><div class="row"><label for="mapRad">Umkreis</label><output id="mapRadOut"></output></div><input type="range" id="mapRad" min="1" max="50" step="1"></div><button type="button" class="mapshow g" id="mapShow" hidden>Tankstellen zeigen</button><button type="button" class="mapq g" id="mapQ" hidden>In diesem Gebiet suchen</button><button type="button" class="maploc g" id="mapLoc" aria-label="Meinen Standort zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg></button></div>
+    <div class="mapc g"><div id="map"></div><div class="mapbar" id="mapBar"></div><div class="maprad g" id="mapRadP" hidden><div class="row"><label for="mapRad">Umkreis</label><output id="mapRadOut"></output></div><input type="range" id="mapRad" min="1" max="50" step="1"></div><button type="button" class="mapshow g" id="mapShow" hidden>Tankstellen zeigen</button><button type="button" class="mapq g" id="mapQ" hidden>In diesem Gebiet suchen</button><div class="mapleg g" id="mapLeg" hidden></div><button type="button" class="maploc g" id="mapLoc" aria-label="Meinen Standort zeigen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg></button></div>
     <p class="mapnote"><span class="k me"></span>Du <span class="k cheap"></span>Günstigste <span class="k best"></span>Bester Deal · Tippe auf einen Preis</p>
   </div>
 
@@ -1057,7 +1121,7 @@ html.compact #list{gap:6px}
       <i class="th" aria-hidden="true"></i>
       <button type="button" data-v="price">Preis</button>
       <button type="button" data-v="dist">Nähe</button>
-      <button type="button" data-v="value">Ersparnis</button>
+      <button type="button" data-v="value">Gesamt</button>
       <button type="button" data-v="name">A–Z</button>
     </div>
     </div>
@@ -1080,6 +1144,8 @@ html.compact #list{gap:6px}
     </div>
     <div id="flowBody"></div>
   </section>
+
+  <section class="card g" id="weekR" aria-label="Wochenrückblick" hidden></section>
 
   <section class="card g" id="bestT" aria-label="Wann tanken" hidden></section>
 
@@ -1121,7 +1187,7 @@ html.compact #list{gap:6px}
 
 <script>
 {
-const APP_VERSION = '2026-12-28.1';
+const APP_VERSION = '2026-12-28.2';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat('de-DE', {minimumFractionDigits: min, maximumFractionDigits: max});
 const f0 = nf(0, 0), f1 = nf(1, 1), f2 = nf(2, 2), f3 = nf(3, 3);
@@ -1136,7 +1202,7 @@ const OSRM = 'https://router.project-osrm.org/table/v1/driving/';
 const H = 3600e3, DAY = 24 * H;
 
 /* ---------- Einstellungen & Speicher ---------- */
-const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, nav: 'apple', theme: 'auto', sup: true, logos: true, startTab: 'last', cards: {}, at: true, cz: true, hrsAuto: true, warnKm: 80, driveDir: true, wake: true, onb: 0, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}, driveSort: 'save', favSort: 'price'};
+const DEF = {key: '', fuel: 'e5', rad: 5, sort: 'price', open: true, cons: 7, liters: 40, round: true, factor: 1.3, route: true, recent: [], places: {}, czp: {}, nav: 'apple', theme: 'auto', sup: true, logos: true, startTab: 'last', cards: {}, at: true, cz: true, hrsAuto: true, warnKm: 80, driveDir: true, wake: true, onb: 0, tank: 50, level: null, autoL: false, hideB: {}, likeB: {}, noBAB: false, pos: null, span: 7, rule: 'auto', favs: {}, tab: 'start', target: {}, driveSort: 'save', favSort: 'price', notes: {}, fills: [], mapCol: true, rangeC: true, voice: false, h24: false};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const FRESH = (() => { try { return !localStorage.getItem('tankradar'); } catch { return false; } })();
@@ -1842,9 +1908,28 @@ function enrich(s, ref) {
   }
   return r;
 }
+// 24 h geöffnet: aus den bekannten Öffnungszeiten, sonst aus OpenStreetMap (opening_hours=24/7)
+let O24 = {k: '', p: [], fail: 0};
+const is24 = s => {
+  const h = hrsOf(s);
+  if (h && h.ok) return !!(h.all || (h.w && h.w.every(d => d.some(x => x[0] <= 0 && x[1] >= 1440))));
+  return O24.p.some(p => Math.abs(p[0] - s.lat) < 8e-4 && Math.abs(p[1] - s.lng) < 1.2e-3);
+};
+async function load24() {
+  if (!S.pos || st.demo || Date.now() - O24.fail < 60e3) return;
+  const k = `${S.pos.lat.toFixed(2)},${S.pos.lng.toFixed(2)},${S.rad}`; if (O24.k === k) return; O24.k = k;
+  const q = `[out:json][timeout:20];nwr(around:${Math.round(S.rad * 1000 + 1500)},${S.pos.lat},${S.pos.lng})[amenity=fuel][opening_hours="24/7"];out center 1500;`;
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 22000);
+  try {
+    const res = await fetch('https://overpass-api.de/api/interpreter', {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: ac.signal});
+    if (!res.ok) throw 0;
+    O24.p = ((await res.json()).elements || []).map(e => [e.lat ?? e.center?.lat, e.lon ?? e.center?.lon]).filter(p => p[0]);
+  } catch { O24.k = ''; O24.fail = Date.now(); return; } finally { clearTimeout(to); }
+  if (S.h24) { compute(); render(); }
+}
 function compute() {
   const f = S.fuel;
-  let rows = st.stations.filter(s => okStation(s) && s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen)).map(s => enrich(s));
+  let rows = st.stations.filter(s => okStation(s) && s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen) && (!S.h24 || is24(s))).map(s => enrich(s));
   const ref = rows.reduce((a, b) => (!a || b.one < a.one ? b : a), null);
   rows = rows.map(r => enrich(r, ref));
   const by = {
@@ -2115,7 +2200,7 @@ function renderControls() {
   setSeg($('fuelSeg'), S.fuel); setSeg($('sortSeg'), S.sort);
   $('rad').value = S.rad; $('rad').style.setProperty('--p', ((S.rad - 1) / 49 * 100) + '%');
   $('radOut').textContent = S.rad + ' km';
-  $('open').checked = S.open;
+  $('open').checked = S.open; $('h24').checked = !!S.h24;
   const nh = Object.keys(S.hideB).length + (S.noBAB ? 1 : 0), nl = Object.keys(S.likeB).length;
   $('brSum').textContent = nh || nl ? [nh ? `−${nh}` : '', nl ? `${nl} ♥` : ''].filter(Boolean).join(' ') : 'Alle';
   $('btnBrands').classList.toggle('on', !!(nh || nl));
@@ -2191,6 +2276,45 @@ function bestTime() {
   return {blocks, wds, n: pts.length, days};
 }
 const ctTxt = d => `${(Math.round(Math.abs(d) * 1000) / 10).toLocaleString('de-DE')} ct`;
+function renderWeek() {
+  const el = $('weekR');
+  if (S.cards.week === false || !S.pos) { el.hidden = true; return; }
+  const now = Date.now(), k = FI[S.fuel] + 3;
+  const pts = st.demo ? [] : HIST.area.filter(a => a[k] > 0 && a[0] > now - 14 * DAY && hav(a[1], a[2], S.pos.lat, S.pos.lng) < 15).map(a => ({t: a[0], v: a[k]}));
+  const cur = pts.filter(p => p.t > now - 7 * DAY), prev = pts.filter(p => p.t <= now - 7 * DAY);
+  const days = new Set(cur.map(p => new Date(p.t).toDateString())).size;
+  const avg = a => a.reduce((x, p) => x + p.v, 0) / a.length;
+  const fl = (S.fills || []), fw = fl.filter(x => x.t > now - 7 * DAY), sv = x => (x.avg - x.p) * x.l;
+  const tot = fl.reduce((a, x) => a + sv(x), 0), totW = fw.reduce((a, x) => a + sv(x), 0);
+  if (days < 2 && !fl.length) { el.hidden = true; return; }
+  let body = '';
+  if (days >= 2) {
+    const mn = cur.reduce((a, b) => (b.v < a.v ? b : a)), mx = cur.reduce((a, b) => (b.v > a.v ? b : a));
+    const byD = {}; for (const p of cur) { const d = new Date(p.t), key = d.toDateString(); (byD[key] = byD[key] || {d, a: []}).a.push(p.v); }
+    const dd = Object.values(byD).filter(x => x.a.length >= 2).map(x => ({d: x.d, v: x.a.reduce((s, v) => s + v, 0) / x.a.length}));
+    const bd = dd.length >= 2 ? dd.reduce((a, b) => (b.v < a.v ? b : a)) : null;
+    const tr = prev.length >= 5 ? avg(cur) - avg(prev) : null;
+    const when = t => { const d = new Date(t); return `${WD[(d.getDay() + 6) % 7]} ${d.getHours()} Uhr`; };
+    body += `<div class="wk3">
+      <div><span>Tiefstwert</span><b>${price(mn.v)}</b><small>${when(mn.t)}</small></div>
+      <div><span>Höchstwert</span><b>${price(mx.v)}</b><small>${when(mx.t)}</small></div>
+      <div><span>ggü. Vorwoche</span><b class="${tr == null ? '' : tr < -.0005 ? 'gd' : tr > .0005 ? 'bd' : ''}">${tr == null ? '–' : (tr < 0 ? '−' : tr > 0 ? '+' : '±') + ctTxt(tr)}</b><small>${tr == null ? 'noch keine Daten' : tr < -.0005 ? 'günstiger' : tr > .0005 ? 'teurer' : 'gleich'}</small></div>
+    </div>
+    <p class="wkt">${bd ? `Am günstigsten war <b>${WDL[(bd.d.getDay() + 6) % 7]}</b>. ` : ''}Größter Unterschied: <b>${ctTxt(mx.v - mn.v)}</b> – bei ${f0.format(S.liters)} l sind das ${eur((mx.v - mn.v) * S.liters)}.</p>`;
+  } else body += `<p class="wkt">Noch zu wenig Preisdaten für diese Woche – öffne Tankradar ab und zu, dann füllt sich der Rückblick.</p>`;
+  body += `<div class="wks"><div><span>Mit Tankradar gespart</span><b class="${tot >= 0 ? 'gd' : 'bd'}">${tot < 0 ? '−' : ''}${eur(Math.abs(tot))}</b><small>${fl.length ? `${fl.length}× getankt${fw.length ? ` · diese Woche ${eur(totW)}` : ''} · ggü. Ø im Umkreis` : 'Tippe bei einer Tankstelle auf „Hier getankt“'}</small></div>${fl.length ? '<button type="button" class="pillbtn" id="fillsB">Verlauf</button>' : ''}</div>`;
+  el.innerHTML = `<p class="klbl">Deine Woche · ${FUEL[S.fuel]}</p>${body}`;
+  el.hidden = false;
+  if ($('fillsB')) $('fillsB').onclick = showFills;
+}
+function showFills() {
+  sheet.dataset.mode = 'fills';
+  const fl = [...(S.fills || [])].reverse(), sv = x => (x.avg - x.p) * x.l;
+  const tot = fl.reduce((a, x) => a + sv(x), 0);
+  openSheet(`<h2>Getankt</h2><p class="lead">Gespart gegenüber dem Durchschnitt im Umkreis: <b>${eur(tot)}</b></p>
+    <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString('de-DE', {day: 'numeric', month: 'short'})} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`, 'Getankt');
+  $('sheetBody').querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { S.fills = S.fills.filter(x => String(x.t) !== b.dataset.t); save(); render(); if (S.fills.length) showFills(); else closeSheet(); }));
+}
 function renderBest() {
   const el = $('bestT'), B = bestTime();
   el.hidden = !B;
@@ -2232,12 +2356,36 @@ let driveOn = false, wake = null;
 const bearing = (a, b, c, d) => { const r = x => x * Math.PI / 180, y = Math.sin(r(d - b)) * Math.cos(r(c)), x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; };
 const headingNow = () => (me && me.hd != null && !isNaN(me.hd) && (me.spd == null || me.spd > 1.5) ? me.hd : me && me.hd2 != null && Date.now() - (me.hd2t || 0) < 120e3 ? me.hd2 : null);
 async function keepAwake() { try { if (driveOn && S.wake !== false && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch {} }
+// Sprachansage (Web Speech): sagt die beste Tankstelle an und wenn du kurz davor bist
+let vLast = {id: null, t: 0}, vNear = '', vHold = 0;
+function speak(txt) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt); u.lang = 'de-DE'; u.rate = 1;
+    const v = speechSynthesis.getVoices().find(x => x.lang === 'de-DE' && /Anna|Helena|Petra|Markus/i.test(x.name)) || speechSynthesis.getVoices().find(x => x.lang.startsWith('de'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+const sayPrice = p => { const c = Math.round(p * 1000), e = Math.floor(c / 1000), ct = Math.floor((c % 1000) / 10), z = c % 10; return `${e} Euro ${ct}${z ? ' Komma ' + z : ''}`; };
+const sayWay = r => r.min != null ? `${Math.max(1, Math.round(r.min))} ${Math.round(r.min) <= 1 ? 'Minute' : 'Minuten'} entfernt` : `${f1.format(r.one)} Kilometer entfernt`;
+function voiceDrive(r, first) {
+  if (!S.voice || !r || !driveOn || Date.now() < vHold) return;
+  const near = me && hav(me.lat, me.lng, r.lat, r.lng) < .7;
+  if (near && vNear !== String(r.id)) { vNear = String(r.id); vLast = {id: r.id, t: Date.now()}; return speak(`Gleich da: ${tname(r)}, ${sayPrice(r.p)}.`); }
+  if (r.id === vLast.id || (!first && Date.now() - vLast.t < 60e3)) return;
+  vLast = {id: r.id, t: Date.now()};
+  speak(`${first ? 'Beste Wahl' : 'Neue beste Wahl'}: ${tname(r)}, ${FUEL[S.fuel]} ${sayPrice(r.p)}, ${sayWay(r)}${r.save > .05 ? `, spart ${f2.format(r.save).replace(',', ' Euro ')}` : ''}.`);
+}
 function openDrive() {
   driveOn = true; $('drive').hidden = false; document.body.classList.add('lock');
   const el = $('drive');
-  if (!$('dmap')) el.innerHTML = `<div id="dmap"></div><div class="dtb"><button type="button" class="dx" id="driveX" aria-label="Fahrmodus beenden">✕</button><div id="dTop"></div></div><div id="dWarn"></div><button type="button" class="dre" id="dRe" hidden>Zentrieren</button><div class="dcard2" id="dCard"></div>`;
+  if (!$('dmap')) el.innerHTML = `<div id="dmap"></div><div class="dtb"><button type="button" class="dx" id="driveX" aria-label="Fahrmodus beenden">✕</button><button type="button" class="dx dvc2" id="dVoice"></button><div id="dTop"></div></div><div id="dWarn"></div><button type="button" class="dre" id="dRe" hidden>Zentrieren</button><div class="dcard2" id="dCard"></div>`;
   dFollow = true; dFit = ''; dPins = ''; $('dRe').hidden = true;
   if (!S.pos || !S.pos.gps) locate(); else { stopWatch(); startWatch(true); }
+  vLast = {id: null, t: 0}; vNear = '';
+  if (S.voice) speak(' ');   // iOS: Sprache mit dem Tippen freischalten
   keepAwake(); renderDrive(); initDriveMap();
 }
 function closeDrive() {
@@ -2292,7 +2440,10 @@ function renderDrive() {
       ${n > 1 ? `<div class="dpg"><button type="button" class="dpv" data-d="-1" aria-label="Vorherige" ${i === 0 ? 'disabled' : ''}>‹</button><span class="dots">${top.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="dpv" data-d="1" aria-label="Nächste" ${i === n - 1 ? 'disabled' : ''}>›</button></div>` : ''}
       <p class="dfoot">${dirOn ? 'Nur Tankstellen in Fahrtrichtung' : 'Alle Richtungen'} · ${NAVS[S.nav] || 'Apple Karten'} · Karte © OpenStreetMap</p>`;
   }
+  const vb = $('dVoice');
+  if (vb && vb._v !== !!S.voice) { vb._v = !!S.voice; vb.classList.toggle('on', !!S.voice); vb.setAttribute('aria-label', S.voice ? 'Sprachansage aus' : 'Sprachansage an'); vb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.voice ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>'}</svg>`; vb.onclick = () => { S.voice = !S.voice; save(); if (S.voice) { vLast = {id: null, t: 0}; vHold = Date.now() + 1300; speak('Sprachansage an'); setTimeout(renderDrive, 1400); } else try { speechSynthesis.cancel(); } catch {} renderDrive(); }; }
   if (card !== dCardH) { $('dCard').innerHTML = card; dCardH = card; }
+  if (r && i === 0 && !st.loading) voiceDrive(r, vLast.id == null);
   $('dRe').style.bottom = `calc(env(safe-area-inset-bottom) + ${$('dCard').offsetHeight + 22}px)`;
   driveMap(top, r, hd);
 }
@@ -2436,6 +2587,7 @@ async function planRoute(dest) {
 
 // Was rechts unter dem Preis steht (Einstellung „Liste & Anzeige“)
 function rightVal(r) {
+  if (S.sort === 'value' && (S.right || 'save') === 'save') return `<span class="sv ${r.save > .005 ? 'good' : 'ref'}">${eur(r.total)} gesamt</span>`;
   if (S.right === 'full') return `<span class="sv ref">${eur(r.p * S.liters)}</span>`;
   if (S.right === 'diff' && st.avg) { const d = Math.round((r.p - st.avg) * 100); return `<span class="sv ${d < 0 ? 'good' : d > 0 ? 'bad' : 'ref'}">${d ? (d < 0 ? '−' : '+') + Math.abs(d) + ' ct' : 'Ø'}</span>`; }
   return r.isRef ? `<span class="sv ref">nächste</span>` : r.save > .005 ? `<span class="sv good">spart ${eur(r.save)}</span>` : `<span class="sv bad">+${eur(-r.save)}</span>`;
@@ -2446,7 +2598,9 @@ function render() {
   const B = [];
   if (st.err) B.push(`<div class="banner g err"><p>${esc(st.err)}</p></div>`);
   if (st.demo && !st.loading) B.push(`<div class="banner g"><div><b>Beispielpreise</b><p>Für echte Preise fehlt noch ein Key.</p></div><button type="button" class="pillbtn" data-act="settings">Key eintragen</button></div>`);
+  if (st.cmp && findRow(st.cmp)) B.push(`<div class="banner g cmpb"><div><b>Vergleichen mit ${esc(tname(findRow(st.cmp)))}</b><p>Tippe eine zweite Tankstelle an.</p></div><button type="button" class="pillbtn" id="cmpX">Abbrechen</button></div>`);
   $('banner').innerHTML = B.join('');
+  if ($('cmpX')) $('cmpX').onclick = () => { st.cmp = null; render(); };
 
   const rows = st.rows, ref = st.ref, hero = $('hero');
   $('btnRef').classList.toggle('busy', st.loading);
@@ -2455,7 +2609,7 @@ function render() {
   } else if (st.loading && !rows.length) {
     hero.innerHTML = `<p class="lbl">Suche Tankstellen…</p><div class="skel g" style="height:58px"></div>`;
   } else if (!rows.length) {
-    hero.innerHTML = `<p class="lbl">Keine Treffer</p><div class="who"><b>Nichts im Umkreis von ${S.rad} km</b><span>Vergrößere den Umkreis${S.open ? ' oder zeige auch geschlossene Tankstellen' : ''}.</span></div>`;
+    hero.innerHTML = `<p class="lbl">Keine Treffer</p><div class="who"><b>Nichts im Umkreis von ${S.rad} km</b><span>${S.h24 ? 'Keine, die rund um die Uhr offen ist. Vergrößere den Umkreis oder schalte „24 h“ aus.' : `Vergrößere den Umkreis${S.open ? ' oder zeige auch geschlossene Tankstellen' : ''}.`}</span></div>`;
   } else {
     const b = st.best || ref;
     const avg = rows.reduce((s, r) => s + r.p, 0) / rows.length;
@@ -2466,10 +2620,10 @@ function render() {
       ${msg ? `<p class="msg">${msg}</p>` : ''}`;
     st.avg = avg;
   }
-  for (const f of [renderLevel, renderFavs, renderBest, renderDrive, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
+  for (const f of [renderLevel, renderFavs, renderWeek, renderBest, renderDrive, renderLong]) { try { f(); } catch (e) { console.warn(e); } }
   $('tip').hidden = S.cards.tip === false || S.tab !== 'start'; $('lvl').hidden = S.cards.lvl === false; $('flow').hidden = true;
   if (S.cards.best === false) $('bestT').hidden = true;
-  if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); }
+  if (!st.loading) { setTimeout(loadRoutes, 0); setTimeout(queueHours, 400); if (S.h24) setTimeout(load24, 0); }
   if (S.tab === 'map') renderMap();
   if (S.tab === 'favs') renderFavPage();
 
@@ -2484,7 +2638,7 @@ function render() {
     const tags = (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') + (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') + (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') + (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
     return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div>${(a => (a ? `<div class="ad">${esc(a)}</div>` : ''))(listAddr(r))}
-      <div class="meta"><span>${distTxt(r)}</span>${ohSpan(r).replace('· ', '')}</div>${tags ? `<div class="tags">${tags}</div>` : ''}</div>
+      <div class="meta"><span>${distTxt(r)}</span>${ohSpan(r).replace('· ', '')}</div>${S.notes[r.id] ? `<div class="nt">${esc(S.notes[r.id])}</div>` : ''}${tags ? `<div class="tags">${tags}</div>` : ''}</div>
       <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('');
   const lk = rows.slice(0, 8).map(r => r.id).join() + S.fuel + S.sort;
@@ -2547,6 +2701,7 @@ function czInfo(r) {
 }
 
 function showDetail(id) {
+  if (st.cmp && st.cmp !== String(id) && findRow(st.cmp) && findRow(id)) return showCompare(st.cmp, id);
   const r = findRow(id); if (!r) return;
   const ref = st.ref;
   sheet.dataset.mode = 'detail'; sheet.dataset.id = r.id;
@@ -2592,12 +2747,15 @@ function showDetail(id) {
       <button type="button" class="ic" id="shareBtn" aria-label="Teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     </div>
     <p class="dvo">mit ${NAVS[k]} · oder ${Object.keys(NAVS).filter(x => x !== k).map(x => `<a href="${navUrl(r, x)}" target="_blank" rel="noopener">${NAVS[x]}</a>`).join(' · ')}</p>
+    <div class="dvx"><button type="button" class="btn" id="fillBtn">${FILLSVG}Hier getankt</button><button type="button" class="btn" id="cmpBtn">${CMPSVG}${st.cmp && st.cmp !== String(r.id) && findRow(st.cmp) ? 'Mit ' + esc(tname(findRow(st.cmp))) + ' vergleichen' : 'Vergleichen'}</button></div>
+    <div id="fillF" hidden></div>
     ${r.cz ? czInfo(r) : ''}
     ${ref ? `<section class="dvc"><h3>Lohnt sich die Fahrt?</h3>${verdict}
       <details class="dvd"><summary>Rechnung ansehen</summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
       <p class="hint">Mit ${f0.format(S.liters)} l, ${f1.format(S.cons)} l/100 km und echter Strecke gerechnet.</p></details></section>` : ''}
     <section class="dvc" id="dHoursC" ${hrs ? '' : 'hidden'}><h3>Öffnungszeiten</h3><div class="hours wk" id="dHours">${weekHTML(hrs)}</div></section>
     <section class="dvc" id="dAmC" hidden><h3>Ausstattung</h3><div class="amen" id="dAm"></div><p class="amsrc">Laut OpenStreetMap – kann unvollständig sein</p></section>
+    <section class="dvc"><h3>Notiz</h3><textarea id="dNote" class="dnote" rows="2" maxlength="300" placeholder="z. B. Waschanlage top, Kasse oft voll …" aria-label="Eigene Notiz zu dieser Tankstelle">${esc(S.notes[r.id] || '')}</textarea><p class="amsrc">Nur für dich, bleibt auf deinem Gerät</p></section>
     <section class="dvc"><h3>Preisverlauf · ${FUEL[S.fuel]}</h3><div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div></section>
     ${r.at ? `<p class="hint">Preis von E-Control. Österreich meldet nur Super 95 – gilt hier für E5 und E10.</p>` : ''}
     ${st.demo ? '<p class="hint">Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}`;
@@ -2609,6 +2767,27 @@ function showDetail(id) {
     $('dAm').innerHTML = a.map(k => `<span><i aria-hidden="true">${AMEN[k][0]}</i>${AMEN[k][1]}</span>`).join(''); $('dAmC').hidden = false;
   });
   $('shareBtn').addEventListener('click', () => share(r));
+  $('dNote').addEventListener('input', e => { clearTimeout(e.target._t); e.target._t = setTimeout(() => { const v = e.target.value.trim(); if (v) S.notes[r.id] = v; else delete S.notes[r.id]; save(); }, 400); });
+  $('dNote').addEventListener('blur', e => { const v = e.target.value.trim(); if (v) S.notes[r.id] = v; else delete S.notes[r.id]; save(); render(); });
+  $('cmpBtn').addEventListener('click', () => {
+    const o = st.cmp && st.cmp !== String(r.id) ? findRow(st.cmp) : null;
+    if (o) return showCompare(o.id, r.id);
+    st.cmp = String(r.id); closeSheet(); render(); toast('Tippe jetzt eine zweite Tankstelle an');
+  });
+  $('fillBtn').addEventListener('click', () => {
+    const f = $('fillF'); if (!f.hidden) { f.hidden = true; return; }
+    f.innerHTML = `<div class="fillf"><label for="fillL">Wie viel hast du getankt?</label><div class="fillrow"><input id="fillL" type="number" inputmode="decimal" min="1" max="200" step="0.1" value="${f0.format(S.liters)}"><span>Liter</span><button type="button" class="btn pri" id="fillOk">Speichern</button></div><p class="amsrc">Tankradar merkt sich, wie viel du gegenüber dem Durchschnitt im Umkreis gespart hast.</p></div>`;
+    f.hidden = false; $('fillL').focus(); $('fillL').select();
+    $('fillOk').addEventListener('click', () => {
+      const l = parseFloat(String($('fillL').value).replace(',', '.'));
+      if (!(l > 0 && l < 250)) { toast('Bitte die Liter eingeben, z. B. 40'); return; }
+      const avg = st.avg || st.ref?.p || r.p;
+      S.fills = [...(S.fills || []), {t: Date.now(), id: String(r.id), n: tname(r), p: r.p, l, avg, f: S.fuel}].slice(-200); save();
+      const sv = (avg - r.p) * l;
+      f.hidden = true; render();
+      toast(sv > .005 ? `Gespeichert – ${eur(sv)} gespart ggü. Ø` : 'Gespeichert');
+    });
+  });
   $('sheetBody').querySelectorAll('.dvp [data-f]').forEach(b => b.addEventListener('click', () => { S.fuel = b.dataset.f; save(); compute(); render(); showDetail(r.id); }));
   if (r.cz && $('czSave')) $('czSave').addEventListener('click', () => {
     const v = parseFloat(String($('czIn').value).replace(',', '.'));
@@ -2626,9 +2805,41 @@ function showDetail(id) {
   });
 }
 
+const FILLSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
+const CMPSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg>';
+// Zwei Tankstellen nebeneinander
+function showCompare(aId, bId) {
+  const a = findRow(aId), b = findRow(bId); if (!a || !b) return;
+  st.cmp = null; sheet.dataset.mode = 'cmp';
+  const k = NAVS[S.nav] ? S.nav : 'apple';
+  const way = S.round ? 'hin & zurück' : 'einfach';
+  const tripA = a.trip, tripB = b.trip;
+  const rowC = (lbl, va, vb, ta, tb, lowWins = true) => {
+    const w = ta == null || tb == null || Math.abs(ta - tb) < 1e-6 ? 0 : (ta < tb) === lowWins ? 1 : 2;
+    return `<div class="cr"><span class="${w === 1 ? 'win' : ''}">${va}</span><em>${lbl}</em><span class="${w === 2 ? 'win' : ''}">${vb}</span></div>`;
+  };
+  const oa = openInfo(a), ob = openInfo(b), oTxt = o => (o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : '–');
+  const d = b.total - a.total, cheaper = d > .005 ? a : d < -.005 ? b : null;
+  const head = x => `<div class="ch">${logo(title(x), 'lg')}<b>${esc(title(x))}</b><span>${esc(listAddr(x) || placeOf(x) || '')}</span></div>`;
+  const html = `<h2 class="cmph">Vergleich</h2>
+    <div class="cmp">
+      <div class="chs">${head(a)}<i class="vs">vs</i>${head(b)}</div>
+      <div class="cv ${cheaper ? 'good' : ''}">${cheaper ? `<b>${esc(tname(cheaper))} ist ${eur(Math.abs(d))} günstiger</b><span>bei ${f0.format(S.liters)} l, Anfahrt ${way} eingerechnet</span>` : '<b>Unterm Strich gleich teuer</b><span>Anfahrt eingerechnet</span>'}</div>
+      <div class="ct">
+        ${rowC(FUEL[S.fuel], price(a.p), price(b.p), a.p, b.p)}
+        ${rowC('Weg', distTxt(a), distTxt(b), a.one, b.one)}
+        ${rowC(`${f0.format(S.liters)} l tanken`, eur(a.fill), eur(b.fill), a.fill, b.fill)}
+        ${rowC(`Anfahrt (${way})`, eur(tripA), eur(tripB), tripA, tripB)}
+        ${rowC('Gesamt', `<b>${eur(a.total)}</b>`, `<b>${eur(b.total)}</b>`, a.total, b.total)}
+        ${rowC('Öffnungszeiten', oTxt(oa), oTxt(ob))}
+      </div>
+      <div class="cbtn"><a class="btn pri" href="${navUrl(a, k)}" target="_blank" rel="noopener">Route</a><a class="btn pri" href="${navUrl(b, k)}" target="_blank" rel="noopener">Route</a></div>
+    </div>`;
+  openSheet(html, 'Vergleich');
+}
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
 const tgl = (k, label, sub, on, attr = 'data-k') => `<div><label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
-const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
+const CARDS = [['tip', 'Tank-Tipp'], ['lvl', 'Tankstand & Reichweite'], ['week', 'Wochenrückblick & Ersparnis'], ['best', 'Wann tanken? (deine Daten)'], ['long', 'Preisentwicklung (Jahre)']];
 let installEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2833,6 +3044,11 @@ function showSettings(pg) {
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
       ${tgl('osmA', 'Ausstattung anzeigen', 'Shop, Waschanlage & Co. aus OpenStreetMap', S.osmA !== false)}
     </div>
+    <p class="sub-lbl">Karte</p>
+    <div class="set">
+      ${tgl('mapCol', 'Preis-Farben', 'Grün = günstig, Rot = teuer', S.mapCol !== false)}
+      ${tgl('rangeC', 'Reichweite zeigen', 'Kreis, wie weit dein Tank noch reicht', S.rangeC !== false)}
+    </div>
     <p class="sub-lbl">Navigation</p>
     ${segH('navSeg', [['apple', 'Apple Karten'], ['google', 'Google Maps']], NAVS[S.nav] ? S.nav : 'apple')}
     <p class="note">Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.</p>
@@ -2863,6 +3079,7 @@ function showSettings(pg) {
         <input id="sWarn" type="range" min="20" max="200" step="10" value="${S.warnKm}" style="--p:${(S.warnKm - 20) / 180 * 100}%"></div>
       ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
       ${tgl('wake', 'Bildschirm anlassen', 'Das Display bleibt im Fahrmodus an', S.wake !== false)}
+      ${tgl('voice', 'Sprachansage', 'Sagt dir die beste Tankstelle an – auch mit 🔊 im Fahrmodus', !!S.voice)}
     </div>
     </div>
     <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Standort & Orte</h2><p class="lead">Zuhause und Arbeit – mit einem Tipp dort.</p>
@@ -3123,7 +3340,7 @@ function renderFavPage() {
     return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}</div>${listAddr(r) ? `<div class="ad">${esc(listAddr(r))}</div>` : ''}
       <div class="meta"><span>${wkm(r)}</span>${r.missing ? `<span class="${r.closed ? 'cl' : ''}">${missTxt(r)}</span>${r.last ? `<span>${lastTxt(r)}</span>` : ''}` : ohSpan(r).replace('· ', '')}${inR || r.missing ? '' : '<span class="tr far">außerhalb Umkreis</span>'}</div>
-      ${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
+      ${S.notes[r.id] ? `<div class="nt">${esc(S.notes[r.id])}</div>` : ''}${r.missing ? '' : `<div class="fsp">${trend(r)}</div>`}</div>
       <div class="rt"><div class="pr">${r.missing ? missPrice(r) : priceTag(r)}</div>${sv}</div></button></li>`;
   }).join('')}</ul>`;
 }
@@ -3168,6 +3385,10 @@ function renderMapBar() {
   if ($('mapBar')._h !== h) { $('mapBar').innerHTML = h; $('mapBar')._h = h; }
   $('mapRad').value = S.rad; $('mapRad').style.setProperty('--p', ((S.rad - 1) / 49 * 100) + '%'); $('mapRadOut').textContent = S.rad + ' km';
 }
+const heatCol = t => {
+  const S3 = [[22, 163, 74], [202, 138, 4], [220, 38, 38]], x = Math.max(0, Math.min(1, t)) * 2, i = Math.min(1, Math.floor(x)), f = x - i;
+  return `rgb(${S3[i].map((c, j) => Math.round(c + (S3[i + 1][j] - c) * f)).join(',')})`;
+};
 async function renderMap() {
   renderMapBar();
   try { await loadLeaflet(); } catch { $('map').innerHTML = '<p class="chempty" style="margin:16px">Die Karte konnte nicht geladen werden. Bist du online?</p>'; return; }
@@ -3194,11 +3415,24 @@ async function renderMap() {
   if (k !== mapKey || !map._loaded) { map.fitBounds(L.latLng(S.pos.lat, S.pos.lng).toBounds(S.rad * 2000), {paddingTopLeft: [16, 150], paddingBottomRight: [16, 330]}); mapKey = k; mapDragged = false; $('mapQ').hidden = true; }
   L.circle([S.pos.lat, S.pos.lng], {radius: S.rad * 1000, color: '#007aff', weight: 1.5, fillOpacity: .05, interactive: false}).addTo(mapLayer);
   if (!S.pos.gps) L.marker([S.pos.lat, S.pos.lng], {icon: L.divIcon({className: 'pinw', html: '<div class="ctr"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false, title: 'Suchort'}).addTo(mapLayer);
+  // Reichweite: wie weit der Tank noch reicht (Straße ≈ Luftlinie × 1,3)
+  const R = rangeKm(), rc = me || S.pos;
+  if (R != null && S.rangeC !== false && rc) {
+    const rr = R / S.factor * 1000;
+    L.circle([rc.lat, rc.lng], {radius: rr, color: '#f59e0b', weight: 2.5, dashArray: '2 8', lineCap: 'round', fill: false, interactive: false}).addTo(mapLayer);
+    L.marker([rc.lat + rr / 111320, rc.lng], {icon: L.divIcon({className: 'pinw', html: `<div class="rlab">Reichweite ≈ ${f0.format(R)} km</div>`, iconSize: [0, 0]}), interactive: false, keyboard: false}).addTo(mapLayer);
+  }
   drawMe();
+  // Preis-Farben: grün = günstig, rot = teuer (relativ zu allen im Umkreis)
+  const ps = st.rows.map(r => r.p), lo = Math.min(...ps), hi = Math.max(...ps), col = S.mapCol !== false && hi - lo >= .005;
+  const lg = $('mapLeg');
+  const rTxt = R != null && S.rangeC !== false ? `<span class="lr">Reichweite ≈ ${f0.format(R)} km</span>` : '';
+  if (lg) { lg.hidden = !col && !rTxt; lg.innerHTML = (col ? `<span>${price(lo)}</span><i aria-hidden="true"></i><span>${price(hi)}</span>` : '') + rTxt; }
   // teure zuerst, damit die günstigen oben liegen
   for (const r of [...st.rows].sort((a, b) => b.p - a.p)) {
     const cls = r.p === st.cheap ? 'cheap' : st.best && r.id === st.best.id ? 'best' : r.isOpen ? '' : 'shut';
-    const html = `<div class="pin ${cls} ${r.id === mapSel ? 'sel' : ''}" data-id="${esc(r.id)}">${logo(title(r), 'xs')}<span>${price(r.p)}</span>${S.favs[r.id] ? '<b class="fs">★</b>' : ''}</div>`;
+    const heat = col && cls !== 'cheap' && cls !== 'best' ? ` heat" style="--pc:${heatCol((r.p - lo) / (hi - lo))}` : '';
+    const html = `<div class="pin ${cls} ${r.id === mapSel ? 'sel' : ''}${heat}" data-id="${esc(r.id)}">${logo(title(r), 'xs')}<span>${price(r.p)}</span>${S.favs[r.id] ? '<b class="fs">★</b>' : ''}</div>`;
     const m = L.marker([r.lat, r.lng], {icon: L.divIcon({className: 'pinw', html, iconSize: [0, 0]}), zIndexOffset: cls === 'cheap' || cls === 'best' ? 1000 : 0, title: `${title(r)} ${f3.format(r.p)} €${(o => (o ? ' · ' + o.txt : ''))(openInfo(r))}`})
       .on('click', e => { L.DomEvent.stopPropagation(e); selPin(r.id); }).addTo(mapLayer);
     mapPins.push({m, r, pri: cls === 'cheap' ? 0 : cls === 'best' ? 1 : S.favs[r.id] ? 2 : 3});
@@ -3316,6 +3550,7 @@ $('rad').addEventListener('input', e => { S.rad = +e.target.value; save(); st.sh
 $('rad').addEventListener('change', () => loadStations());
 $('radChip').addEventListener('click', () => { const o = $('radP').hidden; $('radP').hidden = !o; $('radChip').setAttribute('aria-expanded', o); });
 $('open').addEventListener('change', e => { S.open = e.target.checked; save(); compute(); render(); });
+$('h24').addEventListener('change', e => { S.h24 = e.target.checked; save(); compute(); render(); if (S.h24) { load24(); if (!st.rows.length) toast('Suche Tankstellen, die rund um die Uhr offen sind …'); } });
 $('btnLoc').addEventListener('click', () => locate());
 $('btnDrive').addEventListener('click', openDrive);
 $('btnBrands').addEventListener('click', showBrands);
