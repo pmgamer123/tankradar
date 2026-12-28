@@ -1399,13 +1399,12 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 
 /* ---------- Startseite: luftiger und ruhiger ---------- */
 .wrap>.card,#tStart>.card,#tStart>section,#tStart>div{margin-top:16px}
-/* Filter ohne eigenen Kasten */
-#tCtl>section.card{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin-top:18px;border-radius:0}
-#tCtl>section.card::before,#tCtl>section.card::after{display:none}
-#tCtl #fuelSeg{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--stroke)}
-#tCtl .chips{gap:8px;margin-top:10px}
-#tCtl .chip{height:36px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px var(--stroke)}
-#tCtl .chip.on,#tCtl .chip[aria-expanded=true],#tCtl .chip.tg:has(input:checked){background:color-mix(in srgb,var(--accent) 18%,var(--glass))}
+/* Sorte und Filter in einer Blase */
+#tCtl>section.card{padding:8px;margin-top:16px;border-radius:28px}
+#tCtl #fuelSeg{background:var(--fill)}
+#tCtl .chips{gap:6px;margin-top:6px}
+#tCtl .chip{height:38px;background:var(--fill)}
+#tCtl .chip.on,#tCtl .chip[aria-expanded=true],#tCtl .chip.tg:has(input:checked){background:color-mix(in srgb,var(--accent) 18%,transparent)}
 /* Bester Deal */
 .hero{padding:16px 18px 18px}
 .hero.one .htabs{display:none}
@@ -1558,7 +1557,7 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 
 <script>
 {
-const APP_VERSION = '2026-12-28.17';
+const APP_VERSION = '2026-12-28.18';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -2369,7 +2368,7 @@ function advice() {
   const lv = L[hr] ?? .5;
   let state = cheap(hr) ? 'go' : lv >= .6 ? 'wait' : 'mid';
   let head = {go: 'Jetzt tanken', wait: 'Besser warten', mid: 'Später günstiger'}[state];
-  const chip = k === 0 ? (eH ? `bis ${eH} Uhr` : 'bis 24 Uhr') : `${tomorrow ? 'morgen ' : ''}ab ${sH} Uhr`;
+  const chip = k === 0 ? (eH ? `bis ${eH} Uhr` : 'bis 24 Uhr') : (+sH === 0 ? 'ab Mitternacht' : `${tomorrow ? 'morgen ' : ''}ab ${sH} Uhr`);
   let text;
   if (own) text = {go: `Deine Daten zeigen: Gerade ist die günstigste Zeit des Tages – <strong>${win}</strong>.`, wait: `Gerade ist es bei dir eher teuer. Günstiger wird’s <strong>${win}</strong>.`, mid: `Geht schon – am günstigsten war es bei dir bisher <strong>${win}</strong>.`}[state];
   else if (reg === 'r12') {
