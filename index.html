@@ -1396,6 +1396,35 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 .chl [aria-checked=true] i{animation:pop .36s cubic-bezier(.32,.72,0,1)}
 .lkm .scr{transition:box-shadow .3s,transform .25s,background .3s}
 .dvx button i,.czh>i{transition:transform .2s}.dvx button:active i{transform:scale(.88)}
+
+/* ---------- Startseite: luftiger und ruhiger ---------- */
+.wrap>.card,#tStart>.card,#tStart>section,#tStart>div{margin-top:16px}
+/* Filter ohne eigenen Kasten */
+#tCtl>section.card{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin-top:18px;border-radius:0}
+#tCtl>section.card::before,#tCtl>section.card::after{display:none}
+#tCtl #fuelSeg{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--stroke)}
+#tCtl .chips{gap:8px;margin-top:10px}
+#tCtl .chip{height:36px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px var(--stroke)}
+#tCtl .chip.on,#tCtl .chip[aria-expanded=true],#tCtl .chip.tg:has(input:checked){background:color-mix(in srgb,var(--accent) 18%,var(--glass))}
+/* Bester Deal */
+.hero{padding:16px 18px 18px}
+.hero.one .htabs{display:none}
+.htabs{margin:0 0 16px}
+.hero .xmain .lg,.hero .xmain .logo{transform:scale(.9);transform-origin:left center}
+.hero .xbot{margin-top:16px}
+.hero .xsv{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:10px;background:var(--goodbg);font-size:14px}
+.hero .xsv.ref,.hero .xsv.bad{background:var(--fill)}
+.hero .hmsg{margin:16px -18px 0;padding:12px 18px 0;border-top:.5px solid color-mix(in srgb,var(--ink3) 30%,transparent);gap:6px 8px}
+.hero .hn{font-size:12.5px;color:var(--ink3);line-height:1.4}
+.hero .hn b{color:var(--ink2);font-weight:600}
+.hero .hpill{height:22px;font-size:12px}
+/* Tank-Tipp */
+.tip .tt2 em{font-size:13px;line-height:1.35}
+/* Abschnitts-Überschriften */
+.sec{margin:28px 4px 10px}
+.lh{margin:28px 4px 10px}
+#tMore .sec:only-child,#tMore:not(:has(#flow:not([hidden]))):not(:has(#weekR:not([hidden]))) .sec{display:none}
+.favs{gap:12px}
 </style>
 </head>
 <body>
@@ -1529,7 +1558,7 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 
 <script>
 {
-const APP_VERSION = '2026-12-28.16';
+const APP_VERSION = '2026-12-28.17';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -2978,6 +3007,7 @@ function heroRender(hero, rows, b, ref, avg) {
   const P = heroPicks(rows, b, ref);
   const ix = Math.min(st.heroI || 0, P.length - 1);
   hero.dataset.id = P[ix].r.id;
+  hero.classList.toggle('one', P.length < 2);
   hero.innerHTML = `<div class="htabs" role="tablist">${P.map((x, i) => `<button type="button" role="tab" class="${i === ix ? 'on' : ''}" data-i="${i}" aria-selected="${i === ix}">${HK[x.k]}</button>`).join('')}<i class="hind"></i></div>
     <div class="hsc" id="hsc">${P.map(x => `<div class="hsl" data-id="${esc(x.r.id)}">${xMain(x.r)}${xBot(x.r, x.k === 'top' ? '<span class="xsv ref">nächste Tankstelle</span>' : xSave(x.r))}<p class="msg hmsg">${heroMsg(x, b, ref, avg)}</p></div>`).join('')}</div>`;
   const sc = $('hsc'), tabs = hero.querySelectorAll('.htabs button'), ind = hero.querySelector('.hind');
