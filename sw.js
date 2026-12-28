@@ -1,5 +1,5 @@
 // Tankradar: App offline verfügbar machen, Marken-Logos zwischenspeichern
-const C = 'tankradar-v66';
+const C = 'tankradar-v67';
 const CORE = ['./', 'index.html', 'i18n-en.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -33,4 +33,10 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'www.google.com' && u.pathname.startsWith('/s2/favicons')) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(C).then(x => x.put(e.request, c)); } return res; })));
   }
+});
+// Preis-Wecker: Tippen auf die Mitteilung öffnet die Tankstelle
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const id = e.notification.data?.id, url = id ? `./?st=${encodeURIComponent(id)}` : './';
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => { for (const c of cs) { if ('focus' in c) { c.postMessage({open: id}); return c.focus(); } } return self.clients.openWindow(url); }));
 });
