@@ -41,7 +41,6 @@ Es gibt kein Konto, kein Tracking und keinen eigenen Server. Einstellungen, Favo
 | Preise Deutschland | [Tankerkönig](https://creativecommons.tankerkoenig.de), Quelle MTS-K | CC BY 4.0 |
 | Preise Österreich | [E-Control Spritpreisrechner](https://www.e-control.at) | |
 | Höchstpreise Tschechien | Finanzministerium ČR, Wechselkurs der EZB | |
-| Langzeit-Preise | Weekly Oil Bulletin der EU-Kommission | |
 | Karte, Orte, Tankstellen CZ | © OpenStreetMap-Mitwirkende | ODbL |
 | Routen | [OSRM](https://project-osrm.org) | |
 | Kartenbibliothek | [Leaflet](https://leafletjs.com), liegt unter `vendor/leaflet` | BSD-2 |
@@ -59,12 +58,12 @@ app.js              die App: Laden der Preise, Liste, Karte, Detailseite, Einste
 i18n-en.js          englische Übersetzung, wird nur bei Englisch geladen
 sw.js               Service Worker für den Offline-Betrieb
 docs/               Bildschirmfotos für diese README
-data/               Daten für Tschechien und die EU-Preise (von GitHub Actions aktualisiert)
+data/               Daten für Tschechien (von GitHub Actions aktualisiert)
 logos/              Logos der Tankstellen-Marken
 scripts/            Python-Skripte, die data/ und logos/ erzeugen
 ```
 
-Die Skripte in `scripts/` laufen als GitHub Actions (`.github/workflows/`): Tschechien täglich, EU-Preise wöchentlich, Logos bei Bedarf.
+Die Skripte in `scripts/` laufen als GitHub Actions (`.github/workflows/`): Tschechien täglich, Logos bei Bedarf.
 
 ### Lokal starten
 
