@@ -6,36 +6,66 @@ Günstig tanken in deiner Nähe – als Web-App fürs Handy, ohne Konto und ohne
 
 Auf dem iPhone in Safari öffnen, auf **Teilen** und dann **Zum Home-Bildschirm** tippen. Auf Android im Chrome-Menü **App installieren** wählen. Danach startet Tankradar wie eine eigene App.
 
-## Live-Preise
-
-Echte Preise für Deutschland kommen von [Tankerkönig](https://creativecommons.tankerkoenig.de). Die App bringt einen Standard-Key mit, man muss also nichts eintragen. Wer einen eigenen, kostenlosen Key hat ([onboarding.tankerkoenig.de](https://onboarding.tankerkoenig.de)), kann ihn in den Einstellungen einfügen – dann wird der eigene genutzt.
-
 ## Funktionen
 
-- Günstigste Tankstelle im Umkreis von 1–50 km, für Super E5, E10 und Diesel
-- Lohnt sich der Umweg? Mit eigenem Verbrauch, eigener Tankmenge und echter Fahrstrecke (OpenStreetMap-Routing)
-- Öffnungszeiten überall: „geöffnet bis 22:00“, „schließt bald“, „öffnet morgen 6:00“ und Wochenübersicht (Deutschland über Tankerkönig, Österreich über E-Control, Tschechien aus OpenStreetMap)
-- Live-Standort: Ort und Entfernungen wandern unterwegs mit, Preise werden ab 2 km neu geladen
-- Tschechien: Tankstellen mit dem amtlichen Höchstpreis (täglich per GitHub Action aktualisiert), eigener Preis in Kč eintragbar
-- Tanken auf der Strecke: günstigste Tankstellen an der Route, mit Umweg, Fahrtkosten und Google-Maps-Zwischenstopp
-- Tankstand und Reichweite, mit einstellbarer Warnung
-- Fahrmodus: große Anzeige der besten Tankstellen in Fahrtrichtung, Bildschirm bleibt an
-- Tank-Tipp: jetzt tanken oder warten (12-Uhr-Regel bis Ende 2026, danach eigener Verlauf)
-- Preisverlauf, Zielpreis und „Wann tanken?“: günstigste Tageszeit aus den eigenen gespeicherten Preisen
-- Favoriten mit Preistrend, Marken-Filter, Autobahn-Tankstellen ausblendbar
+- Günstigste Tankstelle im Umkreis von 1–50 km, für Super 95, E10 und Diesel
+- **Lohnt sich die Fahrt?** Ersparnis gegenüber der nächsten Tankstelle, mit eigenem Verbrauch, Tankmenge und echter Fahrstrecke
+- Öffnungszeiten: „geöffnet bis 22:00“, „schließt bald“, „öffnet morgen 6:00“
+- Österreich (E-Control) und Tschechien (amtlicher Höchstpreis) gleich mit dabei
+- Preis-Radar: Prognose für die nächsten 24 Stunden und Rückblick auf die letzte Woche
+- Preisverlauf und beste Uhrzeit pro Tankstelle, aus den eigenen gespeicherten Preisen
+- Tanken auf der Strecke: günstige Tankstellen entlang der Route, mit Umweg und Fahrtkosten
+- Tankstand und Reichweite, Fahrmodus mit großer Anzeige
+- Favoriten, Filter nach Marke und Ausstattung (Waschanlage, Shop …)
 - Karte mit Preisen, Navigation mit Apple Karten oder Google Maps
-- Einstellungen für Design (hell/dunkel), Startseite, Länder, Fahrmodus und mehr
-- Backup sichern und laden, z. B. für einen Handywechsel
-- Funktioniert offline mit den zuletzt geladenen Preisen
+- Hell und dunkel, Deutsch und Englisch
+- Backup sichern und laden, funktioniert offline mit den zuletzt geladenen Preisen
 
 ## Datenschutz
 
-Es gibt kein Konto, kein Tracking und keinen eigenen Server. Einstellungen, Favoriten und Verlauf bleiben im Browser-Speicher des Geräts. Das Gerät fragt die Dienste direkt ab: Tankerkönig, E-Control, OpenStreetMap (Nominatim, Kartenkacheln), OSRM-Routing und – abschaltbar – Google für die Marken-Logos. Details stehen in der App unter Einstellungen › Datenschutz.
+Es gibt kein Konto, kein Tracking und keinen eigenen Server. Einstellungen, Favoriten und Verlauf bleiben im Browser-Speicher des Geräts. Das Gerät fragt die Dienste direkt ab: Tankerkönig, E-Control, OpenStreetMap (Nominatim, Overpass, Kartenkacheln) und OSRM für Routen. Details stehen in der App unter Einstellungen › Datenschutz.
 
 ## Datenquellen
 
-Preise Deutschland: Tankerkönig, CC BY 4.0, Quelle MTS-K · Österreich: E-Control · Tschechien: Höchstpreise vom Finanzministerium ČR, Wechselkurs der EZB · Karten, Orte, tschechische Tankstellen und Routen: © OpenStreetMap-Mitwirkende (ODbL), OSRM · Karte: Leaflet (BSD-2, liegt unter `vendor/leaflet`). Alle Angaben ohne Gewähr.
+| Was | Quelle | Lizenz |
+| --- | --- | --- |
+| Preise Deutschland | [Tankerkönig](https://creativecommons.tankerkoenig.de), Quelle MTS-K | CC BY 4.0 |
+| Preise Österreich | [E-Control Spritpreisrechner](https://www.e-control.at) | |
+| Höchstpreise Tschechien | Finanzministerium ČR, Wechselkurs der EZB | |
+| Langzeit-Preise | Weekly Oil Bulletin der EU-Kommission | |
+| Karte, Orte, Tankstellen CZ | © OpenStreetMap-Mitwirkende | ODbL |
+| Routen | [OSRM](https://project-osrm.org) | |
+| Kartenbibliothek | [Leaflet](https://leafletjs.com), liegt unter `vendor/leaflet` | BSD-2 |
 
-## Technik
+Alle Angaben ohne Gewähr.
 
-Eine einzige `index.html` ohne Build-Schritt, dazu `sw.js` für den Offline-Betrieb. Die tschechischen Daten erzeugt `scripts/cz_data.py` (läuft als GitHub Action, siehe `.github/workflows/cz-data.yml`).
+## Aufbau
+
+Kein Framework, kein Build-Schritt – die Dateien werden so ausgeliefert, wie sie im Repo liegen (GitHub Pages).
+
+```
+index.html          Grundgerüst der Seite
+style.css           komplettes Aussehen (Glas-Look, hell/dunkel)
+app.js              die App: Laden der Preise, Liste, Karte, Detailseite, Einstellungen
+i18n-en.js          englische Übersetzung, wird nur bei Englisch geladen
+sw.js               Service Worker für den Offline-Betrieb
+data/               Daten für Tschechien und die EU-Preise (von GitHub Actions aktualisiert)
+logos/              Logos der Tankstellen-Marken
+scripts/            Python-Skripte, die data/ und logos/ erzeugen
+```
+
+Die Skripte in `scripts/` laufen als GitHub Actions (`.github/workflows/`): Tschechien täglich, EU-Preise wöchentlich, Logos bei Bedarf.
+
+### Lokal starten
+
+Ein beliebiger statischer Webserver reicht, z. B.
+
+```sh
+python3 -m http.server 8000
+```
+
+und dann http://localhost:8000 öffnen. Formatiert wird mit [Prettier](https://prettier.io) (`npx prettier --write app.js style.css`).
+
+### Tankerkönig-Key
+
+Die App bringt einen API-Key für Tankerkönig mit (`KEY0` in `app.js`). Bei einer reinen Web-App ist der Key ohnehin im Browser sichtbar. Wer am Code weiterbaut, holt sich bitte einen eigenen, kostenlosen Key unter [onboarding.tankerkoenig.de](https://onboarding.tankerkoenig.de).

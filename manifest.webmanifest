@@ -11,11 +11,7 @@
   "theme_color": "#eef2f9",
   "lang": "de",
   "dir": "ltr",
-  "categories": [
-    "travel",
-    "navigation",
-    "utilities"
-  ],
+  "categories": ["travel", "navigation", "utilities"],
   "icons": [
     {
       "src": "icon-192.png",

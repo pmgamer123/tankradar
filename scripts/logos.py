@@ -184,8 +184,9 @@ def save(im, file):
 
 def brands():
     """Marken mit allen Namen, unter denen sie vorkommen."""
-    src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    doms = dict(re.findall(r"'?([\w\u00c0-\u017f]+)'?: '([^']+)'", re.search(r'const DOMAINS = (\{.*?\});', src).group(1)))
+    src = open(os.path.join(ROOT, 'app.js'), encoding='utf-8').read()
+    m = re.search(r'const DOMAINS = (\{.*?\});', src, re.S)
+    doms = dict(re.findall(r"'?([\w\u00c0-\u017f]+)'?: '([^']+)'", m.group(1))) if m else {}
     out = {}   # slug -> {names, q, web}
     def add(name, q=None, web=None, more=()):
         k = slug(name)
@@ -206,7 +207,7 @@ def brands():
             hit['web'] = hit['web'] or 'https://www.' + OVERRIDE.get(k, d) + '/'; hit['names'].add(norm(k))
         else:
             add(k, None, 'https://www.' + OVERRIDE.get(k, d) + '/')
-    for m in re.findall(r"'([^']+)'", re.search(r'const AT_BRANDS = \[(.*?)\];', src).group(1)):
+    for m in re.findall(r"'([^']+)'", re.search(r'const AT_BRANDS = \[(.*?)\];', src, re.S).group(1)):
         if not any(norm(m) in b['names'] for b in out.values()):
             add(m)
     try:   # Marken aus den tschechischen Daten, die mindestens zweimal vorkommen
