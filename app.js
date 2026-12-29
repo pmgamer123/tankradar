@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-29.26';
+  const APP_VERSION = '2026-12-29.27';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -1353,7 +1353,7 @@
     const F = fcastData();
     if (!F) return null;
     if (F.few)
-      return `<p class="fcn">Für die Prognose sammelt Tankradar noch Daten (${F.days} von 3 Tagen). Öffne die App ab und zu zu verschiedenen Uhrzeiten.</p>`;
+      return `<p class="fcn">Für die Prognose sammelt Tankradar noch Daten (${F.days} von 3 Tagen). Öffne die App ab und an zu verschiedenen Uhrzeiten.</p>`;
     const today = new Date().toDateString(),
       when = x => `${new Date(x.t).toDateString() === today ? 'heute' : 'morgen'} ${x.h} Uhr`;
     const best = F.next.reduce((a, b) => (b.v < a.v - 1e-6 ? b : a)),
@@ -1406,7 +1406,7 @@
       ok: false,
       message:
         res.status === 429 || res.status === 503
-          ? 'Zu viele Abfragen – bitte kurz warten'
+          ? 'Zu viele Abfragen auf einmal – warte einen Moment'
           : 'Antwort ' + res.status + ' von Tankerkönig',
     }));
     if (!j.ok) throw new Error(j.message || 'Unbekannter Fehler');
@@ -1694,7 +1694,7 @@
         if (y0 == null) return;
         y0 = null;
         if (dy >= 90 && st.lastFetch && Date.now() - st.lastFetch.t < 30e3) {
-          toast('Preise sind gerade erst aktualisiert');
+          toast('Die Preise sind schon aktuell');
           ind.classList.remove('on', 'arm');
           ind.style.setProperty('--y', '0px');
         } else if (dy >= 90) {
@@ -1729,7 +1729,7 @@
   }
   function locate(quiet) {
     if (!navigator.geolocation) {
-      st.err = 'Dein Browser gibt keinen Standort frei. Suche oben nach einem Ort.';
+      st.err = 'Dein Browser gibt keinen Standort frei. Such oben nach einem Ort.';
       st.errAct = 'search';
       render();
       return;
@@ -1779,7 +1779,7 @@
             ? isIOS
               ? 'Kein Standortzugriff. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste – oder such oben nach einem Ort.'
               : 'Kein Standortzugriff. Erlaube ihn im Browser – oder such oben nach einem Ort.'
-            : 'Standort konnte nicht ermittelt werden. Suche oben nach einem Ort.';
+            : 'Dein Standort ließ sich nicht bestimmen. Such oben nach einem Ort.';
         renderLoc();
         if (S.pos) loadStations();
         else render();
@@ -1986,12 +1986,12 @@
       `<h2>Filter</h2>
     <h3>Ausstattung</h3>
     <div class="amfs" id="amfs">${Object.keys(AMF).map(am).join('')}</div>
-    <p class="note">Laut OpenStreetMap – nicht jede Tankstelle ist dort vollständig eingetragen. Gezeigt werden nur Tankstellen, bei denen es sicher eingetragen ist.</p>
+    <p class="note">Laut OpenStreetMap. Dort ist nicht jede Tankstelle vollständig eingetragen – gezeigt werden nur sichere Treffer.</p>
     <h3>Marken</h3>
-    <p class="note">Antippen: <b>1×</b> ♥ Lieblingsmarke · <b>2×</b> ausblenden · <b>3×</b> normal. Die Zahl = Tankstellen in der Nähe.</p>
+    <p class="note">Einmal tippen: <b>♥ Lieblingsmarke</b> · zweimal: <b>ausblenden</b> · dreimal: wieder normal. Die Zahl zeigt, wie viele es in der Nähe gibt.</p>
     <div class="chips" id="brChips">${L.length ? L.map(([k, v]) => chip(k, v)).join('') : '<p class="note">Noch keine Tankstellen geladen.</p>'}</div>
     <h3>Autobahn</h3>
-    <div class="set"><div><label for="sBAB">Autobahn-Tankstellen ausblenden<small>Raststätten sind meist deutlich teurer</small></label><input id="sBAB" type="checkbox" class="sw" ${S.noBAB ? 'checked' : ''}></div></div>
+    <div class="set"><div><label for="sBAB">Autobahn-Tankstellen ausblenden<small>An der Autobahn ist Sprit meist deutlich teurer</small></label><input id="sBAB" type="checkbox" class="sw" ${S.noBAB ? 'checked' : ''}></div></div>
     <button type="button" class="btn wbtn" id="brReset">Alle Filter zurücksetzen</button>`,
       'Filter'
     );
@@ -2173,7 +2173,7 @@
       store('tankradar-osmarea', { k, f: F, w: W, s: Sh });
     } catch {
       OAM.fail = Date.now();
-      toast('Ausstattung gerade nicht abrufbar – versuch es gleich nochmal');
+      toast('Ausstattung gerade nicht abrufbar. Versuch es gleich noch mal.');
     } finally {
       clearTimeout(to);
       OAM.busy = false;
@@ -2415,9 +2415,11 @@
     const sub =
       a.state === 'go'
         ? a.nowCheap
-          ? [tag, `günstig ${a.chip}`].filter(Boolean).join(' · ')
+          ? tag
+            ? `${tag} · günstig ${a.chip}`
+            : `Günstig ${a.chip}`
           : 'Günstigster Preis der Woche'
-        : `günstiger ${a.chip}`;
+        : `Am günstigsten ${a.chip}`;
     const el = $('tip');
     el.className =
       'card g tip ' +
@@ -2645,7 +2647,7 @@
   }
   /* ---------- Kachel-Ansicht der Startseite ---------- */
   // Lade-Skelette: Platzhalter in der Form der echten Karten, mit Schimmer
-  const SKHERO = `<div class="skh" aria-label="Suche Tankstellen …" role="status"><div class="skt"><i class="sk"></i><i class="sk"></i></div>
+  const SKHERO = `<div class="skh" aria-label="Tankstellen werden gesucht …" role="status"><div class="skt"><i class="sk"></i><i class="sk"></i></div>
   <div class="skn"><i class="sk sklg"></i><div><i class="sk" style="width:58%;height:20px"></i><i class="sk" style="width:38%"></i></div></div>
   <div class="skp"><div><i class="sk" style="width:28%;height:11px"></i><i class="sk" style="width:62%;height:44px;border-radius:12px"></i><i class="sk" style="width:40%;height:24px;border-radius:12px"></i></div><i class="sk skgo"></i></div>
   <div class="ski"><i class="sk" style="width:36px;height:36px;border-radius:11px;flex:none"></i><div style="flex:1"><i class="sk" style="width:64%"></i><i class="sk" style="width:84%;height:10px"></i></div></div></div>`;
@@ -2671,7 +2673,7 @@
       col = v == null ? '#8e8e93' : v < 0.2 ? '#ff3b30' : v < 0.4 ? '#ff9500' : '#34c759',
       C = 2 * Math.PI * 22;
     T.push(
-      `<button type="button" class="tl tl-lvl" data-t="lvl" style="--c:${col}"><span class="tlk">Tankstand</span><svg class="tlr" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22"/><circle cx="27" cy="27" r="22" class="f" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - (v ?? 0))}"/></svg><b>${v == null ? '–' : Math.round(v * 100) + ' %'}</b><small>${R != null ? `≈ ${f0.format(R)} km` : 'antippen zum Eintragen'}</small></button>`
+      `<button type="button" class="tl tl-lvl" data-t="lvl" style="--c:${col}"><span class="tlk">Tankstand</span><svg class="tlr" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22"/><circle cx="27" cy="27" r="22" class="f" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - (v ?? 0))}"/></svg><b>${v == null ? '–' : Math.round(v * 100) + ' %'}</b><small>${R != null ? `≈ ${f0.format(R)} km` : 'Zum Eintragen antippen'}</small></button>`
     );
     const fl = S.fills || [],
       tot = fl.reduce((a, x) => a + fillSave(x), 0);
@@ -2914,7 +2916,7 @@
     <p class="wkt">${bd ? `Am günstigsten war <b>${WDL[(bd.d.getDay() + 6) % 7]}</b>. ` : ''}Größter Unterschied: <b>${ctTxt(mx.v - mn.v)}</b> – bei ${f0.format(S.liters)} l sind das ${eur((mx.v - mn.v) * S.liters)}.</p>`;
     } else
       wk += `<p class="wkt">Noch zu wenig Preisdaten für diese Woche – öffne Tankradar ab und zu, dann füllt sich der Rückblick.</p>`;
-    body += `<div class="wks"><div><span>Mit Tankradar gespart</span><b class="${tot >= 0 ? 'gd' : 'bd'}">${tot < 0 ? '−' : ''}${eur(Math.abs(tot))}</b><small>${fl.length ? `${fl.length}× getankt${fw.length ? ` · diese Woche ${eur(totW)}` : ''} · ggü. Ø im Umkreis` : 'Tippe bei einer Tankstelle auf „Hier getankt“'}</small></div>${fl.length ? '<button type="button" class="pillbtn" id="fillsB">Verlauf</button>' : ''}</div>`;
+    body += `<div class="wks"><div><span>Mit Tankradar gespart</span><b class="${tot >= 0 ? 'gd' : 'bd'}">${tot < 0 ? '−' : ''}${eur(Math.abs(tot))}</b><small>${fl.length ? `${fl.length}× getankt${fw.length ? ` · diese Woche ${eur(totW)}` : ''} · gegenüber dem Schnitt im Umkreis` : 'Tippe bei einer Tankstelle auf „Hier getankt“'}</small></div>${fl.length ? '<button type="button" class="pillbtn" id="fillsB">Verlauf</button>' : ''}</div>`;
     const RM = new Date().getDate() <= 7 ? monthStats(1) : null;
     if (RM && RM.fl.length)
       body += `<button type="button" class="wmr" id="mrB"><span>${ARI('#ff9f0a', '<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>')}</span><div><b>Dein ${RM.name}-Rückblick ist da</b><small>${eur(Math.max(0, RM.sv))} gespart · ${RM.fl.length}× getankt</small></div><i class="chev" aria-hidden="true">›</i></button>`;
@@ -3176,7 +3178,7 @@
     const tot = fl.reduce((a, x) => a + sv(x), 0);
     const M = recapPick();
     openSheet(
-      `<h2>Deine Ersparnis</h2><p class="lead">Gespart gegenüber dem Durchschnitt im Umkreis: <b>${eur(tot)}</b></p>${M ? recapHTML(M) : ''}
+      `<h2>Deine Ersparnis</h2><p class="lead">Gegenüber dem Schnitt im Umkreis hast du <b>${eur(tot)}</b> gespart.</p>${M ? recapHTML(M) : ''}
     <div class="pvc fgoal">${goalRing(96)}<div><span>Spar-Ziel ${new Date().getFullYear()}</span><b>${eur(Math.max(0, yearSave()))}</b><small>von ${eur(S.saveGoal || 100)} · ${yearSave() >= (S.saveGoal || 100) ? 'geschafft 🎉' : `noch ${eur((S.saveGoal || 100) - Math.max(0, yearSave()))}`}</small></div></div>
     <div class="ocard"><div class="ohd">${ARI('#34c759', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')}<b>Jahresziel</b></div>${segH(
       'goalSeg',
@@ -3394,7 +3396,7 @@
     if (!r)
       card =
         head +
-        `<p class="dempty">${st.loading ? 'Suche Tankstellen …' : `Keine Tankstelle ${dirOn ? 'in Fahrtrichtung ' : ''}im Umkreis von ${S.rad} km.`}</p>`;
+        `<p class="dempty">${st.loading ? 'Tankstellen werden gesucht …' : `Keine Tankstelle ${dirOn ? 'in Fahrtrichtung ' : ''}im Umkreis von ${S.rad} km.`}</p>`;
     else {
       const o = openInfo(r);
       const sv = !reach(r)
@@ -3712,7 +3714,7 @@
       const X = k => Math.max(1.5, Math.min(98.5, (k / total) * 100));
       const lvQ =
         R == null
-          ? `<div class="rlv"><span>Wie voll ist dein Tank? Dann sage ich dir, wo du spätestens tanken musst.</span><div>${LV.map(([l, x]) => `<button type="button" data-rlv="${x}">${l}</button>`).join('')}</div></div>`
+          ? `<div class="rlv"><span>Wie voll ist dein Tank? Dann zeigt dir Tankradar, wo du spätestens tanken musst.</span><div>${LV.map(([l, x]) => `<button type="button" data-rlv="${x}">${l}</button>`).join('')}</div></div>`
           : '';
       const plan = `<div class="rplan g"><span class="rpk">Unser Vorschlag</span>
       <div class="rpm">${logo(title(rec), 'lg')}<div><b>${esc(tname(rec))}</b><small>bei km ${f0.format(rec.rk)} von ${f0.format(total)} · ${rec.det ? `+${f0.format(Math.round(rec.mins))} Min Umweg` : 'direkt an der Strecke'}</small></div><em>${priceTag({ ...rec, cap: rec.cap })}</em></div>
@@ -3752,7 +3754,7 @@
         e.offline
           ? 'Keine Internetverbindung.'
           : e.name === 'AbortError'
-            ? 'Der Routen-Dienst antwortet gerade nicht. Bitte gleich noch mal versuchen.'
+            ? 'Der Routen-Dienst antwortet gerade nicht. Versuch es gleich noch mal.'
             : e.message || 'Route konnte nicht berechnet werden.'
       );
     }
@@ -3813,7 +3815,7 @@
       st.rows.find(q => q.isRef),
       st.avg
     );
-    return `<div class="hbx"><div class="hbl"><span class="hfl">${FUEL[S.fuel]}${isCap(r) ? ' · amtl. Höchstpreis' : r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span><div class="hpr">${price(r.p)}</div>${sv}</div>
+    return `<div class="hbx"><div class="hbl"><span class="hfl">${FUEL[S.fuel]}${isCap(r) ? ' · Amtlicher Höchstpreis' : r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span><div class="hpr">${price(r.p)}</div>${sv}</div>
     <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
     <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div></div>`;
   }
@@ -3823,7 +3825,7 @@
     const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
     if (x.k === 'best')
       return `<b>Gerechnet gegen ${esc(title(ref))}</b><span>die nächste Tankstelle · ${wkm(ref)} · ${f0.format(S.liters)} l inkl. Anfahrt</span>${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
-    if (x.k === 'top') return 'Weiter fahren lohnt sich hier nicht – die nächste ist auch die beste Wahl.';
+    if (x.k === 'top') return 'Weiter fahren lohnt sich nicht – die nächste ist schon die beste Wahl.';
     if (x.k === 'cheap') {
       const d = avg - r.p;
       return `Der niedrigste Preis im Umkreis${d > 0.0005 ? ` – ${ct(d)} unter dem Schnitt` : ''}${b && r.id !== b.id && b.save != null && r.save != null && b.save - r.save > 0.005 ? `. Mit der Anfahrt sparst du bei ${esc(tname(b))} aber mehr.` : '.'}`;
@@ -3834,7 +3836,7 @@
         ? `Am schnellsten erreicht – ${ct(d)} teurer als ${esc(tname(b))}.`
         : 'Am schnellsten erreicht.';
     }
-    return `Die zweitbeste Wahl mit Anfahrt – falls die erste nicht passt.`;
+    return `Die zweitbeste Wahl, Anfahrt eingerechnet – falls die erste nicht passt.`;
   }
   function heroRender(hero, rows, b, ref, avg) {
     const P = heroPicks(rows, b, ref);
@@ -3915,7 +3917,7 @@
   function emptyHero() {
     const btn = (act, txt) => `<button type="button" class="pillbtn" data-hact="${act}">${txt}</button>`;
     if (st.err && !st.stations.length)
-      return `<p class="lbl">Gerade keine Preise</p><div class="who"><b>Preise konnten nicht geladen werden</b><span>${esc(st.err)}</span></div><div class="hacts">${btn('retry', 'Nochmal versuchen')}</div>`;
+      return `<p class="lbl">Gerade keine Preise</p><div class="who"><b>Preise konnten nicht geladen werden</b><span>${esc(st.err)}</span></div><div class="hacts">${btn('retry', 'Noch mal versuchen')}</div>`;
     const amen = (S.amen || []).length,
       next = [10, 25, 50].find(r => r > S.rad);
     const why = amen
@@ -3924,7 +3926,7 @@
         ? 'Keine, die rund um die Uhr offen ist.'
         : S.open
           ? 'Gerade hat keine geöffnet.'
-          : 'Hier gibt es keine Tankstelle mit Preis.';
+          : 'Hier meldet gerade keine Tankstelle einen Preis.';
     const acts = [
       next ? btn('rad' + next, `Umkreis ${next} km`) : '',
       amen
@@ -3953,7 +3955,7 @@
     // Ohne geladene Tankstellen erklärt die Startkarte den Fehler selbst
     const errInHero = st.err && S.pos && !st.stations.length && !st.loading;
     if (st.err && !errInHero) {
-      const act = { retry: 'Nochmal', search: 'Ort suchen' }[st.errAct];
+      const act = { retry: 'Noch mal', search: 'Ort suchen' }[st.errAct];
       B.push(
         `<div class="banner g err"><p>${esc(st.err)}</p>${act ? `<button type="button" class="pillbtn" data-act="${st.errAct}">${act}</button>` : ''}</div>`
       );
@@ -3978,7 +3980,7 @@
       hero = $('hero');
     $('btnRef').classList.toggle('busy', st.loading);
     if (!S.pos) {
-      hero.innerHTML = `<p class="lbl">Los geht's</p><div class="who"><b>Wo bist du?</b><span>Tippe auf den Pfeil oben, um deinen Standort zu verwenden, oder suche nach einem Ort.</span></div>`;
+      hero.innerHTML = `<p class="lbl">Los geht's</p><div class="who"><b>Wo bist du?</b><span>Tippe oben auf den Pfeil für deinen Standort – oder such nach einem Ort.</span></div>`;
     } else if (st.loading && !rows.length) {
       hero.innerHTML = SKHERO;
       hero.dataset.id = '';
@@ -4265,7 +4267,7 @@
   function renderList(rows) {
     $('count').textContent =
       S.pos && st.loading && !rows.length
-        ? 'Suche Tankstellen …'
+        ? 'Tankstellen werden gesucht …'
         : S.pos
           ? `${rows.length} ${rows.length === 1 ? 'Tankstelle' : 'Tankstellen'}`
           : 'Tankstellen';
@@ -4278,7 +4280,7 @@
     else if (!rows.length)
       list.innerHTML =
         S.pos && !st.loading && !(st.err && !st.stations.length)
-          ? `<li class="empty g">Keine passenden Tankstellen gefunden.</li>`
+          ? `<li class="empty g">Keine Tankstelle passt zu deinen Filtern.</li>`
           : '';
     else
       list.innerHTML = rows
@@ -4431,7 +4433,7 @@
     <div class="dhero"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills dmeta">${open}<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-5.5h7.4l1.8 5.5"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg>${way2}</span></div>
     <div class="dvp dprice">
-      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>amtl. Höchstpreis</em>' : tr ? `${tr} zuletzt` : st.at ? `Stand ${ago(st.at)}` : ''}</small></div>
+      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? `${tr} zuletzt` : st.at ? `Stand ${ago(st.at)}` : ''}</small></div>
       <div class="oth">${others.map(f => `<button type="button" data-f="${f}" ${r[f] ? '' : 'disabled'}><span>${FUEL[f]}</span><b>${r[f] ? capP(f) : '–'}</b><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div>
     </div>
     <div class="dva">
@@ -4511,7 +4513,7 @@
         render();
         haptic('ok');
         checkBadges?.();
-        toast(sv > 0.005 ? `Gespeichert – ${eur(sv)} gespart ggü. Ø` : 'Gespeichert');
+        toast(sv > 0.005 ? `Gespeichert – ${eur(sv)} gespart gegenüber dem Schnitt` : 'Gespeichert');
       });
     });
     tripWire(r);
@@ -4581,7 +4583,7 @@
     if (!ok)
       return {
         sub,
-        html: `<p class="dhn">Noch zu wenig Daten. Öffne Tankradar ab und zu zu verschiedenen Uhrzeiten – nach ein paar Tagen siehst du hier, wann genau diese Tankstelle am günstigsten ist.</p>`,
+        html: `<p class="dhn">Noch zu wenig Daten. Öffne Tankradar ab und an zu verschiedenen Uhrzeiten – nach ein paar Tagen siehst du hier, wann genau diese Tankstelle am günstigsten ist.</p>`,
       };
     const vals = P.avg.filter(x => x != null),
       lo = Math.min(...vals),
@@ -4693,7 +4695,7 @@
         ? `Gerade <b>${ctTxt(-d)} günstiger</b> als hier üblich – lohnt sich, voll zu machen.`
         : d >= 0.025
           ? `Gerade <b>${ctTxt(d)} teurer</b> als hier üblich – tank nur so viel wie nötig.`
-          : 'Preis ist normal – tank so viel, wie du brauchst.';
+          : 'Normaler Preis – tank so viel, wie du brauchst.';
     return { lv, opts, tip: opts.find(o => o.to === rec) || opts[opts.length - 1], why };
   }
   function tripBody(r, L, P) {
@@ -5039,7 +5041,7 @@
     )}
   </div>
   <p class="scap">Öffnungszeiten</p>
-  <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland – wird 3 Wochen gemerkt', S.hrsAuto !== false)}</div>`;
+  <div class="set">${tgl('hrsAuto', 'Automatisch laden', 'Für Tankstellen in Deutschland, drei Wochen lang gespeichert', S.hrsAuto !== false)}</div>`;
   }
   // Orte: Zuhause, Arbeit, Suchverlauf
   function orteHTML() {
@@ -5136,7 +5138,7 @@
     <p class="scap">Anzeige</p>
     <div class="sgrp">
       ${row('look', 'Darstellung & Navi', { auto: 'System', light: 'Hell', dark: 'Dunkel' }[S.theme] || 'System')}
-      ${row('liste', 'Liste & Anzeige', { save: 'Ersparnis', full: 'Tankfüllung', diff: 'ggü. Ø' }[S.right || 'save'])}
+      ${row('liste', 'Liste & Anzeige', { save: 'Ersparnis', full: 'Tankfüllung', diff: 'Zum Schnitt' }[S.right || 'save'])}
       ${row('start', 'Startseite', `${nc} von ${CARDS.length} Karten`)}
     </div>
     <p class="scap">Unterwegs</p>
@@ -5229,7 +5231,7 @@
         `<span class="och${P[k] ? ' on' : ''}"><i style="background:${c}"></i>${n}${P[k] ? ' ✓' : ''}</span>`;
     el.innerHTML = `<div class="orh"><i class="opin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></i>
     <div><span>${S.pos?.gps ? 'Dein Standort · per GPS' : S.pos ? 'Gesuchter Ort' : 'Noch kein Standort'}</span><b>${S.pos?.label ? esc(S.pos.label) : '–'}</b></div></div>
-    <div class="ochs">${chip('home', 'Zuhause', '#ff9500')}${chip('work', 'Arbeit', '#5856d6')}<span class="och">${S.locMode === 'tap' ? 'Orten auf Tippen' : 'Orten automatisch'}</span></div>`;
+    <div class="ochs">${chip('home', 'Zuhause', '#ff9500')}${chip('work', 'Arbeit', '#5856d6')}<span class="och">${S.locMode === 'tap' ? 'Orten auf Tippen' : 'Automatisch orten'}</span></div>`;
   }
   function setPrevs() {
     lookPrev();
@@ -5389,7 +5391,9 @@
     <div class="carx"><div><b>${eur(S.liters * p)}</b><span>pro Tankfüllung</span></div><div><b>${eur(km100)}</b><span>pro 100 km</span></div></div>`;
     const n = $('aNote');
     if (n)
-      n.textContent = `Gerechnet mit ${f3.format(p)} € pro Liter ${FUEL[S.fuel]}${st.avg ? ' – dem Schnitt in deiner Nähe' : ''}.${S.autoL ? ' Die Tankmenge folgt deinem Tankstand.' : ''}`;
+      n.textContent = EN
+        ? `Based on ${f3.format(p)} € per litre of ${FUEL[S.fuel]}${st.avg ? ' – the average near you' : ''}.${S.autoL ? ' The fill amount follows your tank level.' : ''}`
+        : `Gerechnet mit ${f3.format(p)} € pro Liter ${FUEL[S.fuel]}${st.avg ? ' – dem Schnitt in deiner Nähe' : ''}.${S.autoL ? ' Die Tankmenge folgt deinem Tankstand.' : ''}`;
   }
 
   // Überschrift + Leiste + Erklärung werden zu einer gemeinsamen Karte mit Symbol
@@ -5504,13 +5508,13 @@
       ruleSeg: {
         auto: [
           'Automatisch',
-          'Bis 31.12.2026 mit 12-Uhr-Regel, danach ohne. Mit genug eigenen Daten nach deinen echten Preisen.',
+          'Bis 31.12.2026 nach der 12-Uhr-Regel, danach ohne. Sobald genug eigene Daten da sind, nach deinen echten Preisen.',
         ],
         r12: ['12-Uhr-Regel', 'Preise dürfen nur um 12 Uhr steigen – am günstigsten kurz davor.'],
         free: ['Ohne Regel', 'Typischer Tagesverlauf: abends meist am günstigsten.'],
       },
       rightSeg: {
-        save: ['Ersparnis', 'Was du ggü. der nächsten Tankstelle sparst – Anfahrt abgezogen'],
+        save: ['Ersparnis', 'Was du gegenüber der nächsten Tankstelle sparst, Anfahrt schon abgezogen'],
         full: ['Tankfüllung', `Was ${f0.format(S.liters)} Liter dort kosten`],
         diff: ['Abstand zum Schnitt', 'Cent unter oder über dem Schnitt im Umkreis'],
       },
@@ -5520,7 +5524,7 @@
       },
       locSeg: {
         auto: ['Automatisch', 'Beim Öffnen sucht Tankradar deinen Standort'],
-        tap: ['Nur auf Tippen', 'Nimmt deinen letzten Ort – neu orten mit dem Pfeil in der Suche'],
+        tap: ['Nur auf Tippen', 'Nimmt deinen letzten Ort. Neu orten: Pfeil in der Suchleiste'],
       },
     };
     for (const [id, m] of Object.entries(L)) {
@@ -5557,7 +5561,7 @@
     sheet._mainY = 0;
     const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
-    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Für Umweg-Rechnung und Reichweite.</p>
+    <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Damit rechnet Tankradar Umweg und Reichweite.</p>
     <div class="cars" id="carBar"></div>
     <div class="car" id="aSum"></div>
     <button type="button" class="linkrow costlnk" id="costBtn">${ARI('#34c759', '<path d="M4 17h16M6 17l2-6h8l2 6M9 11V8h6v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>')}<span><b>Fahrtkosten berechnen</b><small>Was kostet die Fahrt nach …?</small></span><i class="chev" aria-hidden="true">›</i></button>
@@ -5568,7 +5572,7 @@
         [
           'sCons',
           'Verbrauch',
-          'Dein Schnitt laut Bordcomputer',
+          'Dein Verbrauch laut Bordcomputer',
           'l/100 km',
           S.cons,
           0.1,
@@ -5592,7 +5596,7 @@
         [
           'sLit',
           'Tankmenge',
-          'So viel tankst du normalerweise',
+          'So viel tankst du meistens',
           'Liter',
           S.liters,
           1,
@@ -5633,7 +5637,7 @@
       ],
       String(S.minSave || 0)
     )}
-    <p class="note">So viel musst du mindestens sparen, damit eine weitere Tankstelle empfohlen wird.</p>
+    <p class="note">So viel musst du mindestens sparen, damit Tankradar eine weiter entfernte Tankstelle empfiehlt.</p>
     <p class="sub-lbl">Höchstens so viel Umweg</p>
     ${segH(
       'detSeg',
@@ -5645,7 +5649,7 @@
       ],
       String(S.maxDet || 0)
     )}
-    <p class="note">Weiter entfernte Tankstellen werden nie als „Bester Deal“ empfohlen – gezählt wird der Mehrweg gegenüber der nächsten Tankstelle.</p>
+    <p class="note">Was weiter weg liegt, wird nie als „Bester Deal“ empfohlen. Gezählt wird nur der Mehrweg gegenüber der nächsten Tankstelle.</p>
     <p class="sub-lbl">Kosten pro Kilometer</p>
     ${segH(
       'kmSeg',
@@ -5691,7 +5695,7 @@
       ],
       NAVS[S.nav] ? S.nav : 'apple'
     )}
-    <p class="note">Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.</p>
+    <p class="note">Damit startet die Navigation, wenn du auf „Los“ oder „Route“ tippst.</p>
     <p class="sub-lbl">App-Symbol</p>
     <div class="icr" id="icRow">${Object.entries(APPIC)
       .map(
@@ -5699,19 +5703,19 @@
           `<button type="button" data-v="${k}" aria-pressed="${(S.icon || 'std') === k}"><img src="${icoSrc(k, 180)}" alt="" width="60" height="60"><span>${n}</span></button>`
       )
       .join('')}</div>
-    <p class="note">iPhone übernimmt das Symbol, wenn du Tankradar neu zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Das alte Symbol vorher löschen.</p>
+    <p class="note">Dein iPhone übernimmt das neue Symbol, wenn du Tankradar noch einmal zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Lösch vorher das alte.</p>
     <p class="sub-lbl">Anzeige & Karte</p>
     <div class="set">
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
       ${tgl('osmA', 'Ausstattung anzeigen', 'Shop, Waschanlage & Co. aus OpenStreetMap', S.osmA !== false)}
       ${tgl('mapCol', 'Preis-Farben', 'Grün = günstig, Rot = teuer', S.mapCol !== false)}
-      ${tgl('rangeC', 'Reichweite zeigen', 'Kreis, wie weit dein Tank noch reicht', S.rangeC !== false)}
+      ${tgl('rangeC', 'Reichweite zeigen', 'Ein Kreis zeigt, wie weit dein Tank noch reicht', S.rangeC !== false)}
     </div>
     <p class="sub-lbl">Bedienung</p>
     <div class="set">
-      ${tgl('haptic', 'Haptik', 'Leichtes Tippen beim Umschalten und Speichern', S.haptic !== false)}
-      ${tgl('sound', 'Töne', 'Leiser Klick bei Aktionen', !!S.sound)}
-      ${tgl('calm', 'Weniger Bewegung', 'Schaltet Animationen ab', !!S.calm)}
+      ${tgl('haptic', 'Haptik', 'Kurzes Vibrieren beim Umschalten und Speichern', S.haptic !== false)}
+      ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen', !!S.sound)}
+      ${tgl('calm', 'Weniger Bewegung', 'Ruhiger, ohne Animationen', !!S.calm)}
     </div>
     </div>
     <div class="spg" data-pg="liste" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Liste & Anzeige</h2><p class="lead">So zeigt Tankradar die Tankstellen in der Liste.</p>
@@ -5722,11 +5726,11 @@
       [
         ['save', 'Ersparnis'],
         ['full', 'Tankfüllung'],
-        ['diff', 'ggü. Ø'],
+        ['diff', 'Zum Schnitt'],
       ],
       S.right || 'save'
     )}
-    <p class="note">${{ save: 'Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.', full: `Was ${f0.format(S.liters)} Liter dort kosten.`, diff: 'Cent unter oder über dem Durchschnitt.' }[S.right || 'save']}</p>
+    <p class="note">${{ save: 'Ersparnis gegenüber der nächsten Tankstelle, Anfahrt schon abgezogen.', full: `Was ${f0.format(S.liters)} Liter dort kosten.`, diff: 'Cent unter oder über dem Durchschnitt.' }[S.right || 'save']}</p>
     <p class="sub-lbl">Entfernung</p>
     ${segH(
       'distSeg',
@@ -5739,10 +5743,10 @@
     )}
     <p class="sub-lbl">Liste</p>
     <div class="set">
-      ${tgl('open', 'Nur geöffnete Tankstellen', 'Geschlossene werden ausgeblendet', S.open !== false)}
-      ${tgl('favTop', 'Favoriten zuerst', 'Deine Favoriten stehen oben in der Liste', !!S.favTop)}
+      ${tgl('open', 'Nur geöffnete Tankstellen', 'Blendet geschlossene Tankstellen aus', S.open !== false)}
+      ${tgl('favTop', 'Favoriten zuerst', 'Deine Favoriten stehen ganz oben', !!S.favTop)}
       ${tgl('compact', 'Kompakte Liste', 'Kleinere Zeilen – mehr Tankstellen auf einen Blick', !!S.compact)}
-      ${tgl('hideNoP', 'Ohne Preis ausblenden', 'Favoriten, die gerade keinen Preis melden, werden nicht angezeigt', !!S.hideNoP)}
+      ${tgl('hideNoP', 'Ohne Preis ausblenden', 'Blendet Favoriten aus, die gerade keinen Preis melden', !!S.hideNoP)}
     </div>
     <p class="sub-lbl">Beim Start: Sorte & Umkreis</p>
     ${segH(
@@ -5757,7 +5761,7 @@
     <div class="set rng1"><div class="rng"><div class="row"><label for="sRad">Umkreis</label><output id="sRadOut">${S.rad} km</output></div>
       <input id="sRad" type="range" min="1" max="50" step="1" value="${S.rad}" style="--p:${((S.rad - 1) / 49) * 100}%"></div></div>
     </div>
-    <div class="spg" data-pg="start" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Startseite</h2><p class="lead">So ist deine Startseite aufgebaut – von oben nach unten.</p>
+    <div class="spg" data-pg="start" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Startseite</h2><p class="lead">Wähle, was auf deiner Startseite steht und in welcher Reihenfolge.</p>
     ${startPrev()}
     <div class="set" style="margin-top:18px">${tgl('tiles', 'Kachel-Ansicht', 'Tank-Tipp, Tankstand, Ersparnis und Favoriten als kompakte Kacheln', !!S.tiles)}${tgl('mini', 'Als Widget starten', 'Beim Öffnen nur der beste Preis auf einen Blick – „Ganze App öffnen“ führt weiter', !!S.mini)}</div>
     <p class="note">Bereiche mit „Immer da“ lassen sich nicht ausblenden. „Sorte & Filter“ steht immer über deinen Karten – nur der Tank-Tipp darf darüber.</p>
@@ -5771,10 +5775,10 @@
       <div class="rng"><div class="row"><label for="sWarn">Reichweiten-Warnung ab</label><output id="sWarnOut">${S.warnKm} km</output></div>
         <input id="sWarn" type="range" min="20" max="200" step="10" value="${S.warnKm}" style="--p:${((S.warnKm - 20) / 180) * 100}%"></div>
       ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
-      ${tgl('wake', 'Bildschirm anlassen', 'Das Display bleibt im Fahrmodus an', S.wake !== false)}
+      ${tgl('wake', 'Bildschirm anlassen', 'Im Fahrmodus geht das Display nicht aus', S.wake !== false)}
     </div>
     </div>
-    <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Standort & Orte</h2><p class="lead">Zuhause und Arbeit – mit einem Tipp dort.</p>
+    <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Standort & Orte</h2><p class="lead">Zuhause und Arbeit speichern – mit einem Tipp bist du dort.</p>
     <div class="pvc" id="ortPrev"></div>
     <p class="sub-lbl">Standort beim Öffnen</p>
     ${segH(
@@ -5965,7 +5969,7 @@
       const n = $('rightSeg').nextElementSibling;
       if (n)
         n.textContent = {
-          save: 'Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.',
+          save: 'Ersparnis gegenüber der nächsten Tankstelle, Anfahrt schon abgezogen.',
           full: `Was ${f0.format(S.liters)} Liter dort kosten.`,
           diff: 'Cent unter oder über dem Durchschnitt.',
         }[v];
@@ -6433,7 +6437,7 @@
     if (state === 'denied') {
       if (S.pos) loadStations();
       else {
-        st.err = 'Kein Standortzugriff – such oben nach einem Ort.';
+        st.err = 'Kein Zugriff auf deinen Standort – such oben einfach nach einem Ort.';
         st.errAct = 'search';
         render();
       }
@@ -6793,7 +6797,7 @@
     <p class="sub-lbl">Marke hinzufügen</p>
     ${sug.length ? `<div class="dsug">${sug.map(n => `<button type="button" data-da="${esc(n)}">${logo(n, 'xs')}${esc(n)}</button>`).join('')}</div>` : ''}
     <form class="czf" id="discF"><input id="discQ" type="text" placeholder="Andere Marke, z. B. Aral" autocomplete="off" aria-label="Marke"><button class="btn pri" type="submit">Hinzufügen</button></form>
-    <p class="note">Gilt für alle Sorten und auch für die Strecken-Planung. Der Rabatt steht in der Detailansicht beim Preis dabei.</p>`,
+    <p class="note">Gilt für alle Sorten und auch beim Planen einer Strecke. In der Detailansicht steht der Rabatt direkt beim Preis.</p>`,
       'Tankkarten & Rabatte'
     );
     const upd = () => {
@@ -6974,11 +6978,7 @@
           : mood === 'hi'
             ? `${FUEL[S.fuel]} ist gerade <b>${ctTxt(d)} teurer</b> als im Wochenschnitt${h < 18 ? ' – abends wird’s oft günstiger' : ''}.`
             : `${FUEL[S.fuel]} kostet gerade so viel wie üblich.`;
-    } else
-      txt =
-        h < 17
-          ? `Tipp: Abends zwischen 18 und 22 Uhr ist Sprit meist am günstigsten.`
-          : `Gerade ist eine gute Zeit zum Tanken – abends ist Sprit meist günstiger.`;
+    } else txt = `Hier sind die günstigsten Tankstellen in deiner Nähe.`;
     const ico =
       h >= 5 && h < 11
         ? '<circle cx="12" cy="15" r="4"/><path d="M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 15h2M19 15h2M3 19h18"/>'
@@ -7111,8 +7111,8 @@
   }
   function recapHTML(M) {
     return `<div class="mrc" id="mrc"><div class="mrh"><span>Dein ${M.name}</span><button type="button" class="mrs" id="mrShare">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>'}Als Bild teilen</button></div>
-    <div class="mrb"><b class="${M.sv >= 0 ? 'gd' : 'bd'}">${M.sv < 0 ? '−' : ''}${eur(Math.abs(M.sv))}</b><small>gespart ggü. Ø im Umkreis</small></div>
-    <div class="mrt"><div><b>${M.fl.length}×</b><span>getankt</span></div><div><b>${f0.format(M.l)} l</b><span>Sprit</span></div><div><b>${f0.format(M.eur)} €</b><span>ausgegeben</span></div></div>
+    <div class="mrb"><b class="${M.sv >= 0 ? 'gd' : 'bd'}">${M.sv < 0 ? '−' : ''}${eur(Math.abs(M.sv))}</b><small>gespart gegenüber dem Schnitt im Umkreis</small></div>
+    <div class="mrt"><div><b>${M.fl.length}×</b><span>getankt</span></div><div><b>${f0.format(M.l)} l</b><span>Sprit</span></div><div><b>${f0.format(M.eur)} €</b><span>bezahlt</span></div></div>
     ${M.best ? `<p class="mrp">Bester Preis: <b>${f3.format(M.best.p)} €</b> bei ${esc(M.best.n)} am ${new Date(M.best.t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}</p>` : ''}</div>`;
   }
   async function recapCard(M) {
@@ -7177,7 +7177,7 @@
     const tiles = [
       [`${M.fl.length}×`, 'getankt'],
       [`${f0.format(M.l)} l`, 'Sprit'],
-      [`${f0.format(M.eur)} €`, 'ausgegeben'],
+      [`${f0.format(M.eur)} €`, 'bezahlt'],
     ];
     const tw = (W - 168 - 48) / 3;
     tiles.forEach((t, i) => {
@@ -8869,7 +8869,7 @@
         const b = document.createElement('div');
         b.className = 'banner g';
         b.innerHTML =
-          '<div><b>Neue Version verfügbar</b><p>Tippe, um Tankradar zu aktualisieren.</p></div><button type="button" class="pillbtn">Aktualisieren</button>';
+          '<div><b>Neue Version verfügbar</b><p>Tippe hier, um Tankradar zu aktualisieren.</p></div><button type="button" class="pillbtn">Aktualisieren</button>';
         b.querySelector('button').addEventListener('click', async e => {
           const btn = e.currentTarget;
           btn.disabled = true;

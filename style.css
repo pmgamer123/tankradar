@@ -5,8 +5,8 @@
 :root {
   color-scheme: light dark;
   --ink: #0b1220;
-  --ink2: rgba(11, 18, 32, 0.58);
-  --ink3: rgba(11, 18, 32, 0.38);
+  --ink2: rgba(11, 18, 32, 0.62);
+  --ink3: rgba(11, 18, 32, 0.47);
   --glass: rgba(255, 255, 255, 0.44);
   --glass2: rgba(255, 255, 255, 0.72);
   --stroke: rgba(255, 255, 255, 0.75);
@@ -22,8 +22,8 @@
 @media (prefers-color-scheme: dark) {
   html:not(.light) {
     --ink: #f3f5fa;
-    --ink2: rgba(243, 245, 250, 0.62);
-    --ink3: rgba(243, 245, 250, 0.38);
+    --ink2: rgba(243, 245, 250, 0.68);
+    --ink3: rgba(243, 245, 250, 0.5);
     --glass: rgba(28, 32, 46, 0.42);
     --glass2: rgba(34, 38, 54, 0.78);
     --stroke: rgba(255, 255, 255, 0.14);
@@ -39,8 +39,8 @@
 }
 html.dark {
   --ink: #f3f5fa;
-  --ink2: rgba(243, 245, 250, 0.62);
-  --ink3: rgba(243, 245, 250, 0.38);
+  --ink2: rgba(243, 245, 250, 0.68);
+  --ink3: rgba(243, 245, 250, 0.5);
   --glass: rgba(28, 32, 46, 0.42);
   --glass2: rgba(34, 38, 54, 0.78);
   --stroke: rgba(255, 255, 255, 0.14);
@@ -11853,4 +11853,41 @@ a.srcr:active {
 }
 .ocard .rng1 .rng {
   padding: 0 2px;
+}
+
+/* Kleine Texte besser lesbar: kräftigere Grautöne (oben), ruhige Zeilenumbrüche,
+   Hinweise einheitlich groß */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+p,
+.note,
+.hint,
+.snote,
+.lead {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+.ohd b {
+  text-wrap: balance;
+}
+.spg .note,
+.ocard .note,
+.hint,
+.snote {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.spg .lead {
+  line-height: 1.4;
+}
+
+/* Kartenlegende darf nicht unter den Standort-Knopf rutschen */
+body.mapmode .mapleg:not([hidden]) {
+  flex-wrap: wrap;
+  row-gap: 3px;
+  max-width: calc(100% - 84px);
 }

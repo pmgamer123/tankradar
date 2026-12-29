@@ -130,7 +130,7 @@
     'Tippe auf den Pfeil oben, um deinen Standort zu verwenden, oder suche nach einem Ort.':
       'Tap the arrow above to use your location, or search for a place.',
     'Suche Tankstellen…': 'Searching for stations…',
-    'Suche Tankstellen …': 'Searching for stations …',
+    'Tankstellen werden gesucht …': 'Looking for stations …',
     'Keine Treffer': 'No results',
     'Nichts im Umkreis von # km': 'Nothing within # km',
     'Nichts im Umkreis von': 'Nothing within',
@@ -142,7 +142,7 @@
     'Keine, die rund um die Uhr offen ist. Vergrößere den Umkreis oder schalte „# h“ aus.':
       'None open around the clock. Increase the radius or switch off “# h”.',
     'Suche Tankstellen, die rund um die Uhr offen sind …': 'Looking for stations open around the clock …',
-    'Keine passenden Tankstellen gefunden.': 'No matching stations found.',
+    'Keine Tankstelle passt zu deinen Filtern.': 'No station matches your filters.',
     'Bester Deal': 'Best deal',
     Günstigste: 'Cheapest',
     '♥ Lieblingsmarke': '♥ Favourite brand',
@@ -170,6 +170,64 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Preise dürfen nur um # steigen – am günstigsten kurz davor.': 'Prices may only rise at # – cheapest just before.',
+    'Bereiche mit „Immer da“ lassen sich nicht ausblenden. „Sorte & Filter“ steht immer über deinen Karten – nur der Tank-Tipp darf darüber.':
+      "Sections marked “Always on” can't be hidden. “Fuel & filters” always sits above your cards – only the fuel tip may go above it.",
+    'Beim Öffnen nur der beste Preis auf einen Blick – „Ganze App öffnen“ führt weiter':
+      'On launch, just the best price at a glance – “Open full app” takes you further',
+    '◂ # km kürzer': '◂ # km shorter',
+    'Du sparst # € – das ist dein „Bester Deal“': "You save # € – that's your “Best deal”",
+    '# von # Ländern an': '# of # countries on',
+    'Öffnet Google Maps · auch in': 'Opens Google Maps · also in',
+    'Öffnet Apple Karten · auch in': 'Opens Apple Maps · also in',
+    'gespart.': 'in total.',
+    'Gegenüber dem Schnitt im Umkreis hast du': 'Compared with the local average you saved',
+    bezahlt: 'paid',
+    'Für Tankstellen in Deutschland, drei Wochen lang gespeichert': 'For stations in Germany, kept for three weeks',
+    'Bis 31.12.2026 nach der 12-Uhr-Regel, danach ohne. Sobald genug eigene Daten da sind, nach deinen echten Preisen.':
+      "Until 31 Dec 2026 by the 12 o'clock rule, then without. Once there is enough data of your own, by your real prices.",
+    'Zuhause und Arbeit speichern – mit einem Tipp bist du dort.': "Save home and work – one tap and you're there.",
+    'Automatisch orten': 'Locate automatically',
+    'Die zweitbeste Wahl, Anfahrt eingerechnet – falls die erste nicht passt.':
+      "The second-best choice, drive included – in case the first doesn't suit you.",
+    'Weiter fahren lohnt sich nicht – die nächste ist schon die beste Wahl.':
+      "Driving further doesn't pay off – the nearest one is already the best choice.",
+    '· dreimal: wieder normal. Die Zahl zeigt, wie viele es in der Nähe gibt.':
+      '· three times: back to normal. The number shows how many are nearby.',
+    ausblenden: 'hide',
+    '· zweimal:': '· twice:',
+    'Einmal tippen:': 'Tap once:',
+    'gegenüber dem Schnitt im Umkreis': 'compared with the local average',
+    'Hier sind die günstigsten Tankstellen in deiner Nähe.': 'Here are the cheapest stations near you.',
+    Günstig: 'Cheap',
+    'Am günstigsten': 'Cheapest',
+    'Nimmt deinen letzten Ort. Neu orten: Pfeil in der Suchleiste':
+      'Uses your last place. To locate again: arrow in the search bar',
+    'Was du gegenüber der nächsten Tankstelle sparst, Anfahrt schon abgezogen':
+      'What you save compared with the nearest station, with the drive already deducted',
+    'Was weiter weg liegt, wird nie als „Bester Deal“ empfohlen. Gezählt wird nur der Mehrweg gegenüber der nächsten Tankstelle.':
+      'Anything further away is never recommended as “Best deal”. Only the extra distance compared with the nearest station counts.',
+    'So viel musst du mindestens sparen, damit Tankradar eine weiter entfernte Tankstelle empfiehlt.':
+      'You need to save at least this much for Tankradar to recommend a station further away.',
+    'Blendet Favoriten aus, die gerade keinen Preis melden': "Hides favourites that aren't reporting a price right now",
+    'Gilt für alle Sorten und auch beim Planen einer Strecke. In der Detailansicht steht der Rabatt direkt beim Preis.':
+      'Applies to all fuels and to route planning. In the details the discount is shown right next to the price.',
+    'Dein iPhone übernimmt das neue Symbol, wenn du Tankradar noch einmal zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Lösch vorher das alte.':
+      'Your iPhone uses the new icon once you add Tankradar to the Home Screen again (Share → Add to Home Screen). Delete the old one first.',
+    'Wie voll ist dein Tank? Dann zeigt dir Tankradar, wo du spätestens tanken musst.':
+      'How full is your tank? Then Tankradar shows where you need to fill up at the latest.',
+    'Laut OpenStreetMap. Dort ist nicht jede Tankstelle vollständig eingetragen – gezeigt werden nur sichere Treffer.':
+      'According to OpenStreetMap. Not every station is fully listed there – only sure matches are shown.',
+    'Tippe oben auf den Pfeil für deinen Standort – oder such nach einem Ort.':
+      'Tap the arrow above to use your location – or search for a place.',
+    'Dein Browser gibt keinen Standort frei. Such oben nach einem Ort.':
+      "Your browser doesn't share a location. Search for a place above.",
+    'Dein Standort ließ sich nicht bestimmen. Such oben nach einem Ort.':
+      "Couldn't find your location. Search for a place above.",
+    'Der Routen-Dienst antwortet gerade nicht. Versuch es gleich noch mal.':
+      "The routing service isn't responding. Try again shortly.",
+    'Ausstattung gerade nicht abrufbar. Versuch es gleich noch mal.':
+      'Amenities unavailable right now. Try again shortly.',
     'Beim Start: Sorte & Umkreis': 'On start: fuel & radius',
     'Anzeige & Karte': 'Display & map',
     Liste: 'List',
@@ -179,14 +237,14 @@
     'Guten Abend.': 'Good evening.',
     'Gute Nacht.': 'Good night.',
     'Günstigster Preis der Woche': 'Lowest price this week',
-    Nochmal: 'Retry',
+    'Noch mal': 'Try again',
     'Ort suchen': 'Search place',
     'Echte Preise sind gerade nicht verfügbar.': 'Live prices are not available right now.',
     'Gerade keine Preise': 'No prices right now',
     'Preise konnten nicht geladen werden': 'Prices could not be loaded',
-    'Nochmal versuchen': 'Try again',
+    'Noch mal versuchen': 'Try again',
     'Gerade hat keine geöffnet.': 'None is open right now.',
-    'Hier gibt es keine Tankstelle mit Preis.': 'There is no station with a price here.',
+    'Hier meldet gerade keine Tankstelle einen Preis.': 'No station here is reporting a price right now.',
     'Umkreis # km': 'Radius # km',
     'Filter entfernen': 'Remove filter',
     '„# h“ aus': 'Turn off “# h”',
@@ -311,7 +369,7 @@
     'als jetzt.': 'than now.',
     'Schätzung aus deinem Preisverlauf der letzten # Tage – keine Garantie.':
       'Estimate from your price history of the last # days – no guarantee.',
-    'Für die Prognose sammelt Tankradar noch Daten (# von # Tagen). Öffne die App ab und zu zu verschiedenen Uhrzeiten.':
+    'Für die Prognose sammelt Tankradar noch Daten (# von # Tagen). Öffne die App ab und an zu verschiedenen Uhrzeiten.':
       'Tankradar is still collecting data for the forecast (# of # days). Open the app now and then at different times.',
     Filter: 'Filter',
     'Autowäsche an oder direkt neben der Tankstelle': 'Car wash at or right next to the station',
@@ -334,7 +392,7 @@
     'Beste Uhrzeit hier': 'Best time here',
     'aus # Tagen an dieser Tankstelle': 'from # days at this station',
     'aus # Tag an dieser Tankstelle': 'from # day at this station',
-    'Noch zu wenig Daten. Öffne Tankradar ab und zu zu verschiedenen Uhrzeiten – nach ein paar Tagen siehst du hier, wann genau diese Tankstelle am günstigsten ist.':
+    'Noch zu wenig Daten. Öffne Tankradar ab und an zu verschiedenen Uhrzeiten – nach ein paar Tagen siehst du hier, wann genau diese Tankstelle am günstigsten ist.':
       "Not enough data yet. Open Tankradar now and then at different times – after a few days you'll see here when exactly this station is cheapest.",
     'meist am günstigsten': 'usually cheapest',
     'kaum Unterschied': 'hardly any difference',
@@ -350,7 +408,7 @@
     'als hier üblich – lohnt sich, voll zu machen.': 'than usual here – worth filling up.',
     'als hier üblich – tank nur so viel wie nötig und den Rest später.':
       'than usual here – only fill what you need and the rest later.',
-    'Preis ist normal – tank so viel, wie du brauchst.': 'Price is normal – fill as much as you need.',
+    'Normaler Preis – tank so viel, wie du brauchst.': 'Normal price – fill up as much as you need.',
     Tipp: 'Tip',
     'bis ½': 'to ½',
     'bis ¾': 'to ¾',
@@ -359,7 +417,7 @@
     'Kachel-Ansicht': 'Tile view',
     'Tank-Tipp, Tankstand, Ersparnis und Favoriten als kompakte Kacheln':
       'Fuel tip, fuel level, savings and favourites as compact tiles',
-    'antippen zum Eintragen': 'tap to set',
+    'Zum Eintragen antippen': 'Tap to enter',
     '#× getankt': 'filled up #×',
     'noch nichts getankt': 'nothing filled yet',
     gespeichert: 'saved',
@@ -412,7 +470,7 @@
     'Gerade ist eine gute Zeit zum Tanken – abends ist Sprit meist günstiger.':
       'Now is a good time to fill up – fuel is usually cheaper in the evening.',
     'Als Bild teilen': 'Share as image',
-    'gespart ggü. Ø im Umkreis': 'saved vs. local average',
+    'gespart gegenüber dem Schnitt im Umkreis': 'saved compared with the local average',
     getankt: 'fill-ups',
     ausgegeben: 'spent',
     '★ Zu Favoriten hinzugefügt': '★ Added to favourites',
@@ -423,7 +481,7 @@
     Braun: 'Brown',
     'App-Symbol gewählt – jetzt neu zum Home-Bildschirm hinzufügen':
       'Icon chosen – now add it to the Home Screen again',
-    'amtl. Höchstpreis': 'official max. price',
+    'Amtlicher Höchstpreis': 'Official maximum price',
     'Preis-Wecker': 'Price alarm',
     'Sag Bescheid, wenn es günstig wird': 'Let me know when it gets cheap',
     'gerade erreicht': 'reached right now',
@@ -454,9 +512,9 @@
     'Zwei Autos angelegt': 'Two cars added',
     '10 ct unter dem Schnitt getankt': 'Filled up 10 ct below average',
     Haptik: 'Haptics',
-    'Leichtes Tippen beim Umschalten und Speichern': 'Light taps when switching and saving',
+    'Kurzes Vibrieren beim Umschalten und Speichern': 'A short vibration when switching and saving',
     Töne: 'Sounds',
-    'Leiser Klick bei Aktionen': 'Soft click on actions',
+    'Leises Klicken beim Tippen': 'A soft click when you tap',
     'Als Widget starten': 'Start as widget',
     'Ganze App öffnen': 'Open full app',
     Name: 'Name',
@@ -550,7 +608,8 @@
     'Preis an der Säule gesehen?': 'Seen the price at the pump?',
     'Dein Preis an der Säule': 'Your price at the pump',
     'Weiß / Schwarz': 'White / Black',
-    'So ist deine Startseite aufgebaut – von oben nach unten.': 'This is your start page – from top to bottom.',
+    'Wähle, was auf deiner Startseite steht und in welcher Reihenfolge.':
+      "Choose what's on your home screen and in which order.",
     'Immer da': 'Always on',
     'Sorte & Filter': 'Fuel & filters',
     'Super, Diesel, Umkreis, Geöffnet, Marken': 'Petrol, diesel, radius, open, brands',
@@ -886,7 +945,7 @@
     'Tankradar merkt sich, wie viel du gegenüber dem Durchschnitt im Umkreis gespart hast.':
       'Tankradar keeps track of how much you saved compared with the local average.',
     Gespeichert: 'Saved',
-    'Gespeichert – # € gespart ggü. Ø': 'Saved – # € saved vs. average',
+    'Gespeichert – # € gespart gegenüber dem Schnitt': 'Saved – # € saved compared with the average',
     'Gespeichert –': 'Saved –',
     'gespart ggü. Ø': 'saved vs. average',
     'Bitte die Liter eingeben, z. B. #': 'Please enter the litres, e.g. #',
@@ -1085,10 +1144,11 @@
     'Keine Internetverbindung. Prüfe WLAN oder mobile Daten.': 'No internet connection. Check Wi-Fi or mobile data.',
     'Offline – du siehst die zuletzt geladenen Preise': "Offline – you're seeing the last loaded prices",
     'Unbekannter Fehler': 'Unknown error',
-    'Zu viele Abfragen – bitte kurz warten': 'Too many requests – please wait a moment',
-    'Preise sind gerade erst aktualisiert': 'Prices were just updated',
+    'Zu viele Abfragen auf einmal – warte einen Moment': 'Too many requests at once – wait a moment',
+    'Die Preise sind schon aktuell': 'Prices are already up to date',
     'Preise werden aktualisiert': 'Updating prices',
-    'Kein Standortzugriff – such oben nach einem Ort.': 'No location access – search for a place above.',
+    'Kein Zugriff auf deinen Standort – such oben einfach nach einem Ort.':
+      'No access to your location – just search for a place above.',
     'Kein Standortzugriff – bitte in den iPhone-Einstellungen erlauben':
       'No location access – please allow it in the iPhone settings',
     'Kein Standortzugriff. Erlaube ihn unter Einstellungen › Datenschutz › Ortungsdienste – oder such oben nach einem Ort.':
@@ -1118,7 +1178,7 @@
     'In die Zwischenablage kopiert': 'Copied to clipboard',
     'Zum Bestätigen noch mal tippen': 'Tap again to confirm',
     'Neue Version verfügbar': 'New version available',
-    'Tippe, um Tankradar zu aktualisieren.': 'Tap to update Tankradar.',
+    'Tippe hier, um Tankradar zu aktualisieren.': 'Tap here to update Tankradar.',
     'Noch keine Tankstellen geladen.': 'No stations loaded yet.',
 
     // ---------- Willkommen & Standort
@@ -1232,16 +1292,18 @@
     'Preis-Farben': 'Price colours',
     'Grün = günstig, Rot = teuer': 'Green = cheap, red = expensive',
     'Reichweite zeigen': 'Show range',
-    'Kreis, wie weit dein Tank noch reicht': 'Circle showing how far your tank will go',
+    'Ein Kreis zeigt, wie weit dein Tank noch reicht': 'A circle shows how far your tank will take you',
     Navigation: 'Navigation',
-    'Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.': 'This app opens when you tap “Go” or “Route”.',
+    'Damit startet die Navigation, wenn du auf „Los“ oder „Route“ tippst.':
+      'Navigation starts in this app when you tap “Go” or “Route”.',
 
     // ---------- Liste & Anzeige
     'So zeigt Tankradar die Tankstellen in der Liste.': 'How Tankradar shows the stations in the list.',
     'Rechts unter dem Preis': 'Right below the price',
     Tankfüllung: 'Fill-up',
-    'ggü. Ø': 'vs. avg',
-    'Ersparnis ggü. der nächsten Tankstelle, Anfahrt abgezogen.': 'Savings vs. the nearest station, trip deducted.',
+    'Zum Schnitt': 'vs. average',
+    'Ersparnis gegenüber der nächsten Tankstelle, Anfahrt schon abgezogen.':
+      'Savings compared with the nearest station, with the drive already deducted.',
     'Was # Liter dort kosten.': 'What # litres cost there.',
     Was: 'What',
     'Liter dort kosten.': 'litres cost there.',
@@ -1253,11 +1315,11 @@
     'Kompakte Liste': 'Compact list',
     'Kleinere Zeilen – mehr Tankstellen auf einen Blick': 'Smaller rows – more stations at a glance',
     'Weniger Bewegung': 'Reduce motion',
-    'Schaltet Animationen ab': 'Turns off animations',
+    'Ruhiger, ohne Animationen': 'Calmer, without animations',
     'Nur geöffnete Tankstellen': 'Open stations only',
-    'Geschlossene werden ausgeblendet': 'Closed ones are hidden',
+    'Blendet geschlossene Tankstellen aus': 'Hides closed stations',
     'Favoriten zuerst': 'Favourites first',
-    'Deine Favoriten stehen oben in der Liste': 'Your favourites are at the top of the list',
+    'Deine Favoriten stehen ganz oben': 'Your favourites come first',
     'Beim Start': 'On start',
 
     // ---------- Startseite-Karten
@@ -1275,7 +1337,7 @@
     'Nur in Fahrtrichtung': 'Only ahead',
     'Blendet Tankstellen hinter dir aus': 'Hides stations behind you',
     'Bildschirm anlassen': 'Keep screen on',
-    'Das Display bleibt im Fahrmodus an': 'The display stays on in drive mode',
+    'Im Fahrmodus geht das Display nicht aus': 'The screen stays on in driving mode',
     'Sagt dir die beste Tankstelle an – auch mit 🔊 im Fahrmodus':
       'Announces the best station – also via 🔊 in drive mode',
 
@@ -1310,12 +1372,12 @@
 
     // ---------- Auto & Umweg
     Verbrauch: 'Consumption',
-    'Dein Schnitt laut Bordcomputer': 'Your average from the on-board computer',
+    'Dein Verbrauch laut Bordcomputer': 'Your consumption per the trip computer',
     Tankgröße: 'Tank size',
     'So viel passt in den Tank': 'This much fits in the tank',
     Tankmenge: 'Fill-up amount',
-    'So viel tankst du normalerweise': 'This much you usually fill up',
-    'Für Umweg-Rechnung und Reichweite.': 'For the detour calculation and range.',
+    'So viel tankst du meistens': 'What you usually fill up',
+    'Damit rechnet Tankradar Umweg und Reichweite.': 'Tankradar uses this for detours and range.',
     'So rechnet Tankradar, ob sich die Fahrt lohnt.': 'How Tankradar works out whether the trip is worth it.',
     'Hin- und Rückfahrt': 'Round trip',
     'Zählt den Rückweg mit – aus = nur der Hinweg': 'Counts the way back too – off = one way only',
@@ -1331,7 +1393,7 @@
     // ---------- Marken & Autobahn
     Autobahn: 'Motorway',
     'Autobahn-Tankstellen ausblenden': 'Hide motorway stations',
-    'Raststätten sind meist deutlich teurer': 'Service areas are usually much more expensive',
+    'An der Autobahn ist Sprit meist deutlich teurer': 'Fuel on the motorway is usually much more expensive',
     'Antippen:': 'Tap:',
     'normal. Die Zahl = Tankstellen in der Nähe.': 'normal. The number = stations nearby.',
     'ausblenden ·': 'hide ·',
