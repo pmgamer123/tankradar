@@ -1892,6 +1892,62 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 /* Kartenlegende */
 .mapleg:not([hidden]){padding:6px 12px!important}
 .leaflet-layer.tdk{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55)}
+
+/* Vergleich neu */
+.cpx{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cpc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0;padding:18px 10px 14px;border-radius:26px;background:var(--fill);box-shadow:inset 0 0 0 .5px var(--stroke);transition:transform .3s;animation:cardUp .45s cubic-bezier(.32,.72,0,1) both}
+.cpc+.cpvs+.cpc,.cpx>.cpc:last-child{animation-delay:.06s}
+.cpc.win{background:linear-gradient(170deg,rgba(52,199,89,.26),rgba(52,199,89,.06));box-shadow:inset 0 0 0 1.5px rgba(52,199,89,.7),0 10px 26px rgba(52,199,89,.16)}
+.cpc.lose{opacity:.88}
+.cpc .lg{margin-bottom:6px}
+.cpc>b{font-size:17px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpc>small{font-size:12.5px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpp{margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.cpp .mx{font-size:12px;margin-right:3px}
+.cpc.win .cpp{color:var(--good)}
+.cpd{font-size:12px;color:var(--ink3);font-weight:600}
+.cpw{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:12px;background:#34c759;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.02em;box-shadow:0 4px 12px rgba(52,199,89,.4);white-space:nowrap;animation:pop .5s .35s both}
+.cpvs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:var(--ink);background:var(--glass2);box-shadow:0 0 0 4px var(--sheetbg,var(--glass)),0 4px 12px rgba(0,0,0,.25)}
+.cpv{margin-top:14px;padding:16px;border-radius:24px;background:linear-gradient(140deg,rgba(52,199,89,.22),rgba(48,176,199,.08));box-shadow:inset 0 0 0 .5px var(--stroke);animation:cardUp .5s .1s cubic-bezier(.32,.72,0,1) both}
+.cpv.tie{background:var(--fill)}
+.cpk{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.cpbig{display:flex;align-items:center;gap:14px;margin-top:4px}
+.cpbig b{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--good);line-height:1.05}
+.cpv.tie .cpbig b{color:var(--ink)}
+.cpbig span{font-size:14px;color:var(--ink2);line-height:1.3}.cpbig strong{color:var(--ink);font-size:16px}
+.cpsplit{display:flex;gap:3px;height:10px;margin-top:14px}
+.cpsplit i{border-radius:5px;background:var(--ink3);opacity:.5;transform-origin:left;animation:cpGrow .7s .25s cubic-bezier(.32,.72,0,1) both}
+.cpsplit i+i{transform-origin:right}
+.cpsplit i.w{background:#34c759;opacity:1}
+@keyframes cpGrow{from{transform:scaleX(0)}}
+.cpst{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px}
+.cpst span{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cpst small{font-size:11.5px;color:var(--ink3);text-align:center}
+.cpt{margin-top:12px;padding:4px 14px;border-radius:24px;background:var(--fill)}
+.cpr{padding:12px 0;border-bottom:.5px solid var(--stroke)}.cpr:last-child{border-bottom:0}
+.cph{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px}
+.cph span{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.cph em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--good);background:var(--goodbg);padding:2px 8px;border-radius:9px}
+.cph em.eq{color:var(--ink3);background:var(--glass2)}
+.cpbar{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cpbar>div{display:flex;align-items:center;gap:8px;min-width:0}
+.cpbar .l{flex-direction:row}.cpbar .r{flex-direction:row}
+.cpbar b{flex:none;white-space:nowrap;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2);min-width:64px}
+.cpbar .l b{text-align:left}.cpbar .r b{text-align:right}
+.cpbar i{flex:1;height:10px;border-radius:5px;background:var(--glass2);position:relative;overflow:hidden}
+.cpbar i::after{content:"";position:absolute;top:0;bottom:0;width:var(--w);border-radius:5px;background:var(--ink3);animation:cpGrow .7s .2s cubic-bezier(.32,.72,0,1) both}
+.cpbar .l i::after{right:0;transform-origin:right}.cpbar .r i::after{left:0;transform-origin:left}
+.cpbar .w b{color:var(--good)}
+.cpbar .w i::after{background:linear-gradient(90deg,#34c759,#30d158)}
+.cpoh{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px;padding:12px 14px;border-radius:20px;background:var(--fill)}
+.cpoh em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink3)}
+.cpoh>div:last-child{text-align:right}
+.cpo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.25}
+.cpo i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--goodbg)}
+.cpo.no i{background:var(--bad);box-shadow:0 0 0 3px rgba(255,59,48,.15)}.cpo.soon i{background:#ff9f0a;box-shadow:0 0 0 3px rgba(255,159,10,.15)}
+.cpgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.cpgo .btn{display:flex!important;align-items:center;justify-content:center;gap:7px;height:52px;padding:0 12px;min-width:0}
+.cpgo .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpgo svg{flex:none;width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -2029,7 +2085,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.5';
+const APP_VERSION = '2026-12-29.6';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -2833,7 +2889,7 @@ function compute() {
   const ref = rows.reduce((a, b) => (!a || b.one < a.one ? b : a), null);
   rows = rows.map(r => enrich(r, ref));
   const by = {
-    price: (a, b) => a.p - b.p || a.dist - b.dist,
+    price: (a, b) => (Math.abs(a.p - b.p) > 1e-9 ? a.p - b.p : 0) || (b.save || 0) - (a.save || 0) || a.one - b.one,
     dist: (a, b) => a.one - b.one,
     value: (a, b) => b.save - a.save || a.dist - b.dist,
     name: (a, b) => title(a).localeCompare(title(b), 'de') || a.dist - b.dist
@@ -3873,28 +3929,32 @@ function showCompare(aId, bId) {
   st.cmp = null; sheet.dataset.mode = 'cmp';
   const k = NAVS[S.nav] ? S.nav : 'apple';
   const way = S.round ? 'hin & zurück' : 'einfach';
-  const tripA = a.trip, tripB = b.trip;
-  const rowC = (lbl, va, vb, ta, tb, lowWins = true) => {
-    const w = ta == null || tb == null || Math.abs(ta - tb) < 1e-6 ? 0 : (ta < tb) === lowWins ? 1 : 2;
-    return `<div class="cr"><span class="${w === 1 ? 'win' : ''}">${va}</span><em>${lbl}</em><span class="${w === 2 ? 'win' : ''}">${vb}</span></div>`;
+  const d = b.total - a.total, win = d > .005 ? 'a' : d < -.005 ? 'b' : '', W = win === 'a' ? a : win === 'b' ? b : null, Lr = win === 'a' ? b : a;
+  const oa = openInfo(a), ob = openInfo(b);
+  const card = (x, side) => `<div class="cpc ${win === side ? 'win' : win ? 'lose' : ''}">${win === side ? '<span class="cpw">Günstiger</span>' : ''}${logo(title(x), 'lg')}<b>${esc(tname(x))}</b><small>${esc(placeOf(x) || listAddr(x) || '')}${x.cz ? ' · CZ' : x.at ? ' · AT' : ''}</small><div class="cpp">${priceTag(x)}</div><span class="cpd">${distTxt(x)}</span></div>`;
+  // Schmetterlings-Balken: links A, rechts B, der bessere Wert leuchtet grün
+  const bar = (lbl, va, vb, ta, tb, fmtD, word) => {
+    const mx = Math.max(ta, tb) || 1, df = Math.abs(ta - tb), w = df < 1e-6 ? 0 : ta < tb ? 1 : 2;
+    const lw = Math.max(28, Math.min(90, 100 - df / mx * 400)); // der schlechtere Balken ist kürzer
+    const L = w === 2 ? lw : 100, R = w === 1 ? lw : 100;
+    return `<div class="cpr"><div class="cph"><span>${lbl}</span>${w ? `<em>${w === 1 ? '◂ ' : ''}${fmtD(df)} ${word}${w === 2 ? ' ▸' : ''}</em>` : '<em class="eq">gleich</em>'}</div>
+      <div class="cpbar"><div class="l ${w === 1 ? 'w' : ''}"><b>${va}</b><i style="--w:${L}%"></i></div><div class="r ${w === 2 ? 'w' : ''}"><i style="--w:${R}%"></i><b>${vb}</b></div></div></div>`;
   };
-  const oa = openInfo(a), ob = openInfo(b), oTxt = o => (o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : '–');
-  const d = b.total - a.total, cheaper = d > .005 ? a : d < -.005 ? b : null;
-  const head = x => `<div class="ch">${logo(title(x), 'lg')}<b>${esc(title(x))}</b><span>${esc(listAddr(x) || placeOf(x) || '')}</span></div>`;
+  const ohC = o => !o ? '<span class="cpo">–</span>' : `<span class="cpo ${o.s}"><i></i>${esc(o.txt.charAt(0).toUpperCase() + o.txt.slice(1))}</span>`;
+  const pa = Math.round(a.total / (a.total + b.total) * 100);
   const html = `<h2 class="cmph">Vergleich</h2>
-    <div class="cmp">
-      <div class="chs">${head(a)}<i class="vs">vs</i>${head(b)}</div>
-      <div class="cv ${cheaper ? 'good' : ''}">${cheaper ? `<b>${esc(tname(cheaper))} ist ${eur(Math.abs(d))} günstiger</b><span>bei ${f0.format(S.liters)} l, Anfahrt ${way} eingerechnet</span>` : '<b>Unterm Strich gleich teuer</b><span>Anfahrt eingerechnet</span>'}</div>
-      <div class="ct">
-        ${rowC(FUEL[S.fuel], price(a.p), price(b.p), a.p, b.p)}
-        ${rowC('Weg', distTxt(a), distTxt(b), a.one, b.one)}
-        ${rowC(`${f0.format(S.liters)} l tanken`, eur(a.fill), eur(b.fill), a.fill, b.fill)}
-        ${rowC(`Anfahrt (${way})`, eur(tripA), eur(tripB), tripA, tripB)}
-        ${rowC('Gesamt', `<b>${eur(a.total)}</b>`, `<b>${eur(b.total)}</b>`, a.total, b.total)}
-        ${rowC('Öffnungszeiten', oTxt(oa), oTxt(ob))}
-      </div>
-      <div class="cbtn"><a class="btn pri" href="${navUrl(a, k)}" target="_blank" rel="noopener">Route</a><a class="btn pri" href="${navUrl(b, k)}" target="_blank" rel="noopener">Route</a></div>
-    </div>`;
+    <div class="cpx">${card(a, 'a')}<i class="cpvs">VS</i>${card(b, 'b')}</div>
+    <div class="cpv ${W ? '' : 'tie'}">${W ? `<span class="cpk">Unterm Strich</span><div class="cpbig"><b>${eur(Math.abs(d))}</b><span>sparst du bei<br><strong>${esc(tname(W))}</strong></span></div>` : '<span class="cpk">Unterm Strich</span><div class="cpbig"><b>±0 €</b><span>beide gleich teuer</span></div>'}
+      <div class="cpsplit" aria-hidden="true"><i class="${win === 'a' ? 'w' : ''}" style="flex:${pa}"></i><i class="${win === 'b' ? 'w' : ''}" style="flex:${100 - pa}"></i></div>
+      <div class="cpst"><span>${eur(a.total)}</span><small>Gesamt bei ${f0.format(S.liters)} l, Anfahrt ${way}</small><span>${eur(b.total)}</span></div></div>
+    <div class="cpt">
+      ${bar(FUEL[S.fuel], price(a.p), price(b.p), a.p, b.p, v => ctTxt(v), 'günstiger')}
+      ${bar(a.road != null && b.road != null ? 'Weg (Straße)' : 'Weg', `${f1.format(a.one)} km`, `${f1.format(b.one)} km`, a.one, b.one, v => `${f1.format(v)} km`, 'kürzer')}
+      ${bar(`${f0.format(S.liters)} l tanken`, eur(a.fill), eur(b.fill), a.fill, b.fill, v => eur(v), 'günstiger')}
+      ${bar(`Anfahrt (${way})`, eur(a.trip), eur(b.trip), a.trip, b.trip, v => eur(v), 'günstiger')}
+    </div>
+    <div class="cpoh"><div>${ohC(oa)}</div><em>Öffnungszeiten</em><div>${ohC(ob)}</div></div>
+    <div class="cpgo"><a class="btn ${win === 'a' ? 'pri' : ''}" href="${navUrl(a, k)}" target="_blank" rel="noopener">${GOSVG}<span>${esc(tname(a))}</span></a><a class="btn ${win === 'b' ? 'pri' : ''}" href="${navUrl(b, k)}" target="_blank" rel="noopener">${GOSVG}<span>${esc(tname(b))}</span></a></div>`;
   openSheet(html, 'Vergleich');
 }
 const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.length};--i:${Math.max(0, opts.findIndex(o => o[0] === v))}"><i class="th" aria-hidden="true"></i>${opts.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${k === v}">${l}</button>`).join('')}</div>`;
