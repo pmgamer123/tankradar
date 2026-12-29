@@ -1399,15 +1399,13 @@
         throw e;
       }
     }
-    const j = await res
-      .json()
-      .catch(() => ({
-        ok: false,
-        message:
-          res.status === 429 || res.status === 503
-            ? 'Zu viele Abfragen – bitte kurz warten'
-            : 'Antwort ' + res.status + ' von Tankerkönig',
-      }));
+    const j = await res.json().catch(() => ({
+      ok: false,
+      message:
+        res.status === 429 || res.status === 503
+          ? 'Zu viele Abfragen – bitte kurz warten'
+          : 'Antwort ' + res.status + ' von Tankerkönig',
+    }));
     if (!j.ok) throw new Error(j.message || 'Unbekannter Fehler');
     return j;
   }
