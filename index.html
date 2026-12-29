@@ -432,9 +432,6 @@ footer a{color:inherit}
 .sugg .sl button{color:var(--accent);font-weight:600;font-size:13px}
 .mx{font-size:11px;font-weight:700;color:var(--ink2);margin-right:3px;vertical-align:.45em;letter-spacing:0}
 .big .mx{font-size:13px}
-.czf{display:flex;gap:8px;align-items:center;margin-top:10px}
-.czf input{flex:1;min-width:0;height:44px;border-radius:14px;background:var(--fill);border:0;padding:0 14px;font-size:17px}
-.czf .btn{height:44px;padding:0 16px;font-size:15px}
 .hdb{display:flex;gap:8px}
 
 
@@ -1200,26 +1197,6 @@ html.acc-mono .spvh .lnk,html.acc-mono .spreset{color:var(--ink)}
 .dvx span{min-width:0}
 .dvx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dvx small{display:block;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.czc{background-image:radial-gradient(120% 120% at 0% 0%,rgba(10,132,255,.14),transparent 60%)}
-.czh{display:flex;align-items:center;gap:12px}
-.czh>i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-size:22px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke)}
-.czh b{display:block;font-size:17px}
-.czh span{display:block;font-size:13px;color:var(--ink3)}
-.czcap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.czcap>div,.czown{border-radius:16px;padding:10px 12px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke)}
-.czcap>div.on{box-shadow:inset 0 0 0 1.5px var(--accent)}
-.czcap span,.czown span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink3)}
-.czcap b,.czown b{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}
-.czcap small,.czown small{display:block;font-size:12px;color:var(--ink2)}
-.czown{margin-top:14px}
-.czc .hint{margin:10px 2px 0;font-size:13px;line-height:1.45;color:var(--ink2)}
-.czq{margin:16px 2px 8px;font-size:14px;font-weight:600}
-.czf{margin-top:0}
-.czin{flex:1;min-width:0;display:flex;align-items:center;height:46px;border-radius:15px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke);padding:0 14px;gap:8px}
-.czin input{flex:1;min-width:0;height:100%;background:none!important;border:0;padding:0!important;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);outline:none}
-.czin span{flex:none;font-size:12.5px;color:var(--ink3);white-space:nowrap}
-.czf .btn{height:46px;border-radius:15px;padding:0 18px}
-.czoh{margin:12px 2px 0;font-size:12.5px;color:var(--ink3)}
 
 /* Dein Auto */
 .car{border-radius:22px;padding:18px 18px 16px;background:var(--fill);background-image:radial-gradient(120% 110% at 50% 0%,rgba(255,149,0,.2),transparent 65%);text-align:center}
@@ -1321,7 +1298,7 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 .tg>.sico,.tg .sico,.tg .lfl{animation:pop .42s cubic-bezier(.32,.72,0,1)}
 .chl [aria-checked=true] i{animation:pop .36s cubic-bezier(.32,.72,0,1)}
 .lkm .scr{transition:box-shadow .3s,transform .25s,background .3s}
-.dvx button i,.czh>i{transition:transform .2s}.dvx button:active i{transform:scale(.88)}
+.dvx button i{transition:transform .2s}.dvx button:active i{transform:scale(.88)}
 
 /* ---------- Startseite: luftiger und ruhiger ---------- */
 .wrap>.card,#tStart>.card,#tStart>section,#tStart>div{margin-top:16px}
@@ -1638,13 +1615,12 @@ html.dark .lpr .r .sv{color:#4cd964}@media (prefers-color-scheme:dark){html:not(
 html.dark .fsv::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 @media (prefers-color-scheme:dark){html:not(.light) .fsv::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}}
 .flag .fsv{width:15px;height:15px;margin-left:3px;vertical-align:-2px}
-.lfl .fsv,.lfb .fsv,.flst i .fsv,.czh>i .fsv{width:100%;height:100%}
+.lfl .fsv,.lfb .fsv,.flst i .fsv{width:100%;height:100%}
 .lfl:has(.fsv){background:none;box-shadow:0 3px 10px rgba(0,0,0,.18);border-radius:50%;padding:0}
 .lcard .lfl:has(.fsv){width:40px;height:40px}
 .lfl.sm:has(.fsv){width:30px;height:30px}
 .lfb:has(.fsv){padding:0;overflow:visible}
 .lfb .fsv{width:42px;height:42px}
-.czh>i:has(.fsv){background:none!important;padding:0;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .pill .fsv{width:15px;height:15px;margin-right:6px;vertical-align:-3px}
 /* Länder-Umschalter: runde Flaggen neben der Sortierung */
 #sortRow:has(#ctyRow:not([hidden])){display:flex;align-items:center;gap:8px}
@@ -2096,6 +2072,60 @@ a.srcr:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .srcn>svg{flex:none;width:22px;height:22px;color:var(--accent);margin-top:1px}
 .srcn p{margin:0;font-size:13.5px;line-height:1.42;color:var(--ink2)}
 .srcn b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+
+/* Preis aus Tschechien */
+.czc{background-image:radial-gradient(130% 90% at 0% 0%,rgba(17,69,126,.28),transparent 62%),radial-gradient(90% 70% at 100% 100%,rgba(215,20,26,.12),transparent 60%)}
+.czh{display:flex;align-items:center;gap:12px}
+.czh>i{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.15)}
+.czh>i .fsv{display:block;width:100%;height:100%}
+.czh b{display:block;font-size:17px;letter-spacing:-.01em}
+.czh span{display:block;font-size:13px;color:var(--ink3)}
+.czown{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:18px;background:var(--goodbg,rgba(52,199,89,.14));box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--good) 35%,transparent)}
+.czown>svg{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;background:var(--good);color:#fff;stroke-width:3}
+.czown span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--good)}
+.czown b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.czown b small{font-size:13px;font-weight:600;color:var(--ink2)}
+.czown em{display:block;font-style:normal;font-size:12px;color:var(--ink3)}
+.czcap{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:14px}
+.czcap>div{border-radius:20px;padding:13px 14px 12px;min-width:0}
+.czm{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 26%,var(--glass2)),var(--glass2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 8px 22px color-mix(in srgb,var(--accent) 18%,transparent)}
+.czo{background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke);display:flex;flex-direction:column;justify-content:center}
+.czl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.czm .czl{color:var(--accent)}
+.czcap b{display:block;margin-top:3px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.czm b{font-size:30px;line-height:1.1}.czo b{font-size:20px}
+.czcap b small{font-size:.5em;font-weight:700;color:var(--ink2);letter-spacing:0}
+.cze{display:block;margin-top:2px;font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.czchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.czc .czchips>span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:11px;font-size:12px;font-weight:600;color:var(--ink2);background:var(--fill)}
+.czc .czchips svg{width:13px;height:13px;color:var(--ink3)}
+.czinfo{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0;font-size:13px;line-height:1.42;color:var(--ink2)}
+.czinfo svg{flex:none;width:16px;height:16px;margin-top:1px;color:var(--ink3)}
+.czbox{margin-top:14px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--ink) 4%,transparent);box-shadow:inset 0 0 0 .5px var(--stroke)}
+.czq{margin:0 0 10px}
+.czq b{display:block;font-size:15px}
+.czq span{display:block;margin-top:2px;font-size:12.5px;line-height:1.38;color:var(--ink3)}
+.czf{display:flex;gap:8px;align-items:center}
+.czin{flex:1;min-width:0;display:flex;align-items:center;height:48px;border-radius:16px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke);padding:0 14px;gap:8px;transition:box-shadow .2s}
+.czin:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.czin input{flex:1;min-width:0;height:100%;background:none!important;border:0;padding:0!important;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);outline:none}
+.czin input::placeholder{color:var(--ink3);font-weight:500}
+.czin span{flex:none;font-size:12.5px;color:var(--ink3);white-space:nowrap;transition:color .2s}
+.czin span.on{color:var(--good);font-weight:700}
+.czf .btn{height:48px;border-radius:16px;padding:0 18px;font-size:15.5px}
+
+/* Fahrt + Tankmenge */
+.dlohn .dtq{margin:14px 2px 0;font-size:14px;font-weight:700}
+.dlohn .dpo{margin-top:16px}
+.dlohn .dpo>button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px 12px;border-radius:18px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke);color:var(--ink);transition:transform .15s,background .25s,box-shadow .25s}
+.dlohn .dpo>button:active{transform:scale(.96)}
+.dlohn .dpo>button.on{background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dlohn .dpo .dpr{background:#ff9500}
+.dlohn .dpw{margin-top:10px}
+.dlohn .dkp{margin-top:12px}
+#dTripB{overflow:hidden}
+.dflash{animation:dFlash .45s cubic-bezier(.32,.72,0,1)}
+@keyframes dFlash{from{opacity:.35;transform:translateY(3px)}}
 </style>
 </head>
 <body>
@@ -2234,7 +2264,7 @@ a.srcr:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.15';
+const APP_VERSION = '2026-12-29.17';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -4103,18 +4133,20 @@ function toggleFav(r) {
 }
 
 function czInfo(r) {
-  const cap = czCap(), f = S.fuel, own = r.own && r.own[f];
-  const vd = czDayLbl() ? ` (${czDayLbl()})` : '';
-  const capTxt = cap ? `Gezeigt wird der amtliche Höchstpreis${vd}: Benzin ${f2.format(cap.benzin)} Kč, Diesel ${f2.format(cap.nafta)} Kč pro Liter, umgerechnet mit ${f2.format(CZ.rate)} Kč = 1 € (EZB). Teurer darf keine Tankstelle sein, oft ist es etwas günstiger.` : 'Für heute ist kein amtlicher Höchstpreis bekannt.';
-  void capTxt;
+  const cap = czCap(), f = S.fuel, own = r.own && r.own[f], dz = f === 'diesel';
+  const vd = czDayLbl() || 'heute';
   const eu = kc => f3.format(kc / CZ.rate) + ' €';
-  return `<section class="dvc czc"><div class="czh"><i aria-hidden="true">🇨🇿</i><div><b>Preis aus Tschechien</b><span>Dort gibt es keine Preis-Meldepflicht</span></div></div>
-    ${own ? `<div class="czown"><span>Dein Preis an der Säule</span><b>${f2.format(own.kc)} Kč</b><small>≈ ${eu(own.kc)} · eingetragen am ${new Date(own.t).toLocaleDateString(LOC)}</small></div>` : ''}
-    ${cap ? `<div class="czcap"><div class="${f === 'diesel' ? '' : 'on'}"><span>Benzin max.</span><b>${f2.format(cap.benzin)} Kč</b><small>≈ ${eu(cap.benzin)}</small></div><div class="${f === 'diesel' ? 'on' : ''}"><span>Diesel max.</span><b>${f2.format(cap.nafta)} Kč</b><small>≈ ${eu(cap.nafta)}</small></div></div>
-    <p class="hint">Amtlicher Höchstpreis${vd} – teurer darf keine Tankstelle sein, oft ist es etwas günstiger. Umgerechnet mit ${f2.format(CZ.rate)} Kč = 1 € (EZB).</p>` : '<p class="hint">Für heute ist kein amtlicher Höchstpreis bekannt.</p>'}
-    <p class="czq">Preis an der Säule gesehen?</p>
-    <div class="czf"><label class="czin"><input id="czIn" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 38,90" aria-label="Preis in Kronen für ${FUEL[f]}"><span>Kč/l · ${FUEL[f]}</span></label><button type="button" class="btn pri" id="czSave">Speichern</button></div>
-    ${r.oh ? `<p class="czoh">Öffnungszeiten laut OpenStreetMap: ${esc(r.oh)}</p>` : ''}</section>`;
+  const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const main = cap && (dz ? ['Diesel', cap.nafta] : ['Benzin', cap.benzin]), oth = cap && (dz ? ['Benzin', cap.benzin] : ['Diesel', cap.nafta]);
+  return `<section class="dvc czc"><div class="czh"><i>${FLG('cz')}</i><div><b>Preis aus Tschechien</b><span>Dort gibt es keine Preis-Meldepflicht</span></div></div>
+    ${own ? `<div class="czown">${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}<div><span>Dein Preis an der Säule</span><b>${f2.format(own.kc)} Kč <small>≈ ${eu(own.kc)}</small></b><em>eingetragen am ${new Date(own.t).toLocaleDateString(LOC)}</em></div></div>` : ''}
+    ${cap ? `<div class="czcap">
+      <div class="czm"><span class="czl">${main[0]} · Höchstpreis</span><b>${f2.format(main[1])}<small> Kč</small></b><span class="cze">≈ ${eu(main[1])} pro Liter</span></div>
+      <div class="czo"><span class="czl">${oth[0]}</span><b>${f2.format(oth[1])}<small> Kč</small></b><span class="cze">≈ ${eu(oth[1])}</span></div></div>
+    <div class="czchips"><span>${I('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')}${esc(vd)}</span><span>${I('<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>')}1 € = ${f2.format(CZ.rate)} Kč</span>${r.oh ? `<span>${I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>')}${esc(r.oh)}</span>` : ''}</div>
+    <p class="czinfo">${I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>')}<span>Amtlicher Höchstpreis: Teurer darf keine Tankstelle sein, oft ist es an der Säule etwas günstiger. Kurs der EZB.</span></p>` : `<p class="czinfo">${I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>')}<span>Für heute ist kein amtlicher Höchstpreis bekannt.</span></p>${r.oh ? `<div class="czchips"><span>${I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>')}${esc(r.oh)}</span></div>` : ''}`}
+    <div class="czbox"><p class="czq"><b>${own ? `Neuer ${FUEL[f]}-Preis an der Säule?` : `${FUEL[f]}-Preis an der Säule gesehen?`}</b><span>Trag ihn ein – dann rechnet Tankradar hier mit dem echten Preis.</span></p>
+      <div class="czf"><label class="czin"><input id="czIn" type="text" inputmode="decimal" autocomplete="off" placeholder="${cap ? f2.format(Math.floor((dz ? cap.nafta : cap.benzin) * 10 - 3) / 10) : '38,90'}" aria-label="Preis in Kronen für ${FUEL[f]}"><span id="czEu">Kč/l</span></label><button type="button" class="btn pri" id="czSave">Speichern</button></div></div></section>`;
 }
 
 function showDetail(id) {
@@ -4122,27 +4154,7 @@ function showDetail(id) {
   const r = findRow(id); if (!r) return;
   const ref = st.ref;
   sheet.dataset.mode = 'detail'; sheet.dataset.id = r.id;
-  let verdict = '', hint = '', calc = '';
   const way = S.round ? 'hin & zurück' : 'einfache Strecke';
-  if (ref) {
-    const ic = k => `<i class="vi">${k === 'good' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : k === 'meh' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 7v6M12 17v.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 4 11l7 2 2 7z"/></svg>'}</i>`;
-    if (r.isRef) verdict = `<div class="verdict ref">${ic('ref')}<div><b>Nächste Tankstelle</b><span>Mit ihr werden alle anderen verglichen.</span></div></div>`;
-    else if (r.save > .005) verdict = `<div class="verdict good">${ic('good')}<div><b>Lohnt sich – ${eur(r.save)} gespart</b><span>gegenüber ${esc(tname(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
-    else verdict = `<div class="verdict meh">${ic('meh')}<div><b>${eur(-r.save)} teurer als die nächste</b><span>${esc(tname(ref))} · ${distTxt(ref)} · Anfahrt eingerechnet</span></div></div>`;
-    if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
-      const minL = Math.ceil((r.trip - ref.trip) / (ref.p - r.p));
-      hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
-    } else if (!r.isRef && r.p >= ref.p) hint = `Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.`;
-    calc = `<div class="calc">
-      <div><span>Tanken: ${f0.format(S.liters)} l × ${f3.format(r.p)} €</span><span>${eur(r.fill)}</span></div>
-      <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.fuelT)}</span></div>${S.kmCost ? `
-      <div><span>Abnutzung: ${f1.format(r.tripKm)} km × ${S.kmCost} ct</span><span>${eur(r.wear)}</span></div>` : ''}
-      <div class="tot"><span>Gesamtkosten</span><span>${eur(r.total)}</span></div>
-      <div><span>Effektiver Literpreis</span><span>${f3.format(r.total / S.liters)} €</span></div>
-      ${r.isRef ? '' : `<div><span>Nächste: ${esc(tname(ref))} (${f3.format(ref.p)} €)</span><span>${eur(ref.total)}</span></div>`}
-      ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
-    </div>`;
-  }
   const fav = !!S.favs[r.id];
   const pts = stationSeries(r);
   const o = openInfo(r), hrs = hrsOf(r);
@@ -4168,10 +4180,7 @@ function showDetail(id) {
     <div class="dvx"><button type="button" id="fillBtn"><i class="g1">${FILLSVG}</i><span><b>Hier getankt</b><small>Ersparnis zählen</small></span></button><button type="button" id="cmpBtn"><i class="g2">${CMPSVG}</i><span><b>${st.cmp && st.cmp !== String(r.id) && findRow(st.cmp) ? 'Jetzt vergleichen' : 'Vergleichen'}</b><small>${st.cmp && st.cmp !== String(r.id) && findRow(st.cmp) ? 'mit ' + esc(tname(findRow(st.cmp))) : 'mit einer zweiten'}</small></span></button></div>
     <div id="fillF" hidden></div>
     ${r.cz ? czInfo(r) : ''}
-    ${ref ? `<section class="dvc dlohn"><h3 class="dsh">${ARI('#34c759', '<path d="M4 17l5-5 4 4 7-8"/><path d="M14 8h6v6"/>')}<span>Lohnt sich die Fahrt?</span></h3>${verdict}${r.total != null ? `<div class="dkp"><div><small>Gesamt für ${f0.format(S.liters)} l</small><b>${eur(r.total)}</b></div><div><small>Effektiv pro Liter</small><b>${f3.format(r.total / S.liters)} €</b></div><div><small>Anfahrt</small><b>${eur(r.trip ?? r.fuelT ?? 0)}</b></div></div>` : ''}
-      <details class="dvd"><summary>Rechnung ansehen</summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
-      <p class="hint">Mit ${f0.format(S.liters)} l, ${f1.format(S.cons)} l/100 km und echter Strecke gerechnet.</p></details></section>` : ''}
-    ${planCard(r)}
+    ${tripCard(r)}
     <section class="dvc" id="dAmC" hidden><h3 class="dsh">${ARI('#5856d6', '<path d="M4 7h16M4 12h16M4 17h10"/>')}<span>Ausstattung</span></h3><div class="amen" id="dAm"></div><p class="amsrc">Laut OpenStreetMap – kann unvollständig sein</p></section>
     <section class="dvc dflow"><h3 class="dsh">${ARI('#007aff', '<path d="M4 18l5-6 4 3 7-9"/>')}<span>Preisverlauf<small>${FUEL[S.fuel]} · letzte 7 Tage</small></span></h3><div id="dFlow">${flowHTML(pts, 7, 'dieser Tankstelle')}</div></section>
     ${hourCard(r)}
@@ -4205,7 +4214,9 @@ function showDetail(id) {
       toast(sv > .005 ? `Gespeichert – ${eur(sv)} gespart ggü. Ø` : 'Gespeichert');
     });
   });
+  tripWire(r);
   $('sheetBody').querySelectorAll('.dvp [data-f]').forEach(b => b.addEventListener('click', () => { S.fuel = b.dataset.f; save(); compute(); render(); showDetail(r.id); }));
+  if (r.cz && $('czIn')) $('czIn').addEventListener('input', e => { const v = parseFloat(String(e.target.value).replace(',', '.')); $('czEu').textContent = v > 15 && v < 80 ? `≈ ${f3.format(v / CZ.rate)} €` : 'Kč/l'; $('czEu').classList.toggle('on', v > 15 && v < 80); });
   if (r.cz && $('czSave')) $('czSave').addEventListener('click', () => {
     const v = parseFloat(String($('czIn').value).replace(',', '.'));
     if (!(v > 15 && v < 80)) { toast('Bitte den Literpreis in Kč eingeben, z. B. 38,90'); return; }
@@ -4253,20 +4264,64 @@ function hourCard(r) {
     ${sp >= .005 ? `<p class="dhn">Am teuersten ist es hier meist gegen <b>${ex} Uhr</b>. Bei ${f0.format(S.liters)} l sparst du im günstigen Fenster rund <b>${eur((P.avg[ex] - bw.m) * S.liters)}</b>.</p>` : ''}</section>`;
 }
 /* ---------- Tankfüllung planen: voll oder nur halb? ---------- */
-function planCard(r) {
+// Lohnt sich die Fahrt? + Wie viel tanken? in einer Karte: die gewählte Menge rechnet Ersparnis und Kosten neu
+function planOpts(r) {
   const lv = levelNow(), tank = S.tank || 50, p = r.p;
   const own = (HIST.st[r.id] || []).filter(e => e[0] > Date.now() - 14 * DAY).map(e => e[FI[S.fuel]]).filter(v => v > 0);
   const avg = own.length >= 3 ? own.reduce((a, b) => a + b, 0) / own.length - (r.dc || 0) : st.avg;
-  const d = avg ? p - avg : 0;
-  const rec = d <= -.015 ? 1 : d >= .025 ? .5 : .75;
-  const opts = [[.5, '½'], [.75, '¾'], [1, 'Voll']].map(([to, l]) => { const L = Math.max(0, tank * (to - (lv ?? 0))); return {to, l, L, c: L * p}; }).filter(o => o.L >= 3);
-  if (!opts.length) return '';
-  const rr = opts.find(o => o.to === rec) || opts[opts.length - 1];
-  const why = d <= -.015 ? `Gerade <b>${ctTxt(-d)} günstiger</b> als hier üblich – lohnt sich, voll zu machen.` : d >= .025 ? `Gerade <b>${ctTxt(d)} teurer</b> als hier üblich – tank nur so viel wie nötig und den Rest später.` : 'Preis ist normal – tank so viel, wie du brauchst.';
-  return `<section class="dvc dplan"><h3 class="dsh">${ARI('#ff9500', '<path d="M4 21V5.5A2.5 2.5 0 0 1 6.5 3h5A2.5 2.5 0 0 1 14 5.5V21M2.5 21h13M14 10h1.5a2 2 0 0 1 2 2v4.5a1.5 1.5 0 0 0 3 0V8.2"/>')}<span>Wie viel tanken?<small>${lv == null ? 'Tankstand unbekannt – gerechnet ab leer' : `Tank gerade bei ${Math.round(lv * 100)} %`}</small></span></h3>
-    <p class="dpw">${why}</p>
-    <div class="dpo">${opts.map(o => `<div class="${o === rr ? 'on' : ''}">${o === rr ? '<span class="dpr">Tipp</span>' : ''}<b>bis ${o.l}</b><strong>${f0.format(o.L)} l</strong><small>${eur(o.c)}</small></div>`).join('')}</div></section>`;
+  const d = avg ? p - avg : 0, rec = d <= -.015 ? 1 : d >= .025 ? .5 : .75;
+  const opts = [[.5, '½'], [.75, '¾'], [1, 'Voll']].map(([to, l]) => ({to, l, L: Math.round(Math.max(0, tank * (to - (lv ?? 0))))})).filter(o => o.L >= 3);
+  const why = d <= -.015 ? `Gerade <b>${ctTxt(-d)} günstiger</b> als hier üblich – lohnt sich, voll zu machen.` : d >= .025 ? `Gerade <b>${ctTxt(d)} teurer</b> als hier üblich – tank nur so viel wie nötig.` : 'Preis ist normal – tank so viel, wie du brauchst.';
+  return {lv, opts, tip: opts.find(o => o.to === rec) || opts[opts.length - 1], why};
 }
+const vIc = k => `<i class="vi">${k === 'good' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : k === 'meh' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 7v6M12 17v.5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 4 11l7 2 2 7z"/></svg>'}</i>`;
+function tripBody(r, L, P) {
+  const ref = st.ref, way = S.round ? 'hin & zurück' : 'einfache Strecke';
+  const fill = r.p * L, tot = fill + r.trip, rtot = ref ? ref.p * L + ref.trip : 0, save = rtot - tot;
+  let verdict = '', hint = '';
+  if (ref) {
+    if (r.isRef) verdict = `<div class="verdict ref">${vIc('ref')}<div><b>Nächste Tankstelle</b><span>Mit ihr werden alle anderen verglichen.</span></div></div>`;
+    else if (save > .005) verdict = `<div class="verdict good">${vIc('good')}<div><b>Lohnt sich – ${eur(save)} gespart</b><span>bei ${f0.format(L)} l gegenüber ${esc(tname(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div></div>`;
+    else verdict = `<div class="verdict meh">${vIc('meh')}<div><b>${eur(-save)} teurer als die nächste</b><span>bei ${f0.format(L)} l · ${esc(tname(ref))} · ${distTxt(ref)} · Anfahrt eingerechnet</span></div></div>`;
+    if (!r.isRef && r.p < ref.p && isFinite(r.be)) {
+      const minL = Math.ceil((r.trip - ref.trip) / (ref.p - r.p));
+      hint = `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` + (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
+    } else if (!r.isRef && r.p >= ref.p) hint = 'Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.';
+  }
+  const tiles = P.opts.length > 1 || (P.opts.length && P.opts[0].L !== L) ? `<p class="dtq">Wie viel tankst du?</p>
+    <div class="dpo" role="radiogroup" aria-label="Tankmenge">${P.opts.map(o => `<button type="button" role="radio" aria-checked="${o.L === L}" data-l="${o.L}" class="${o.L === L ? 'on' : ''}">${o === P.tip ? '<span class="dpr">Tipp</span>' : ''}<b>bis ${o.l}</b><strong>${f0.format(o.L)} l</strong><small>${eur(o.L * r.p)}</small></button>`).join('')}</div>
+    <p class="dpw">${P.why}</p>` : '';
+  const calc = `<div class="calc">
+      <div><span>Tanken: ${f0.format(L)} l × ${f3.format(r.p)} €</span><span>${eur(fill)}</span></div>
+      <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.fuelT)}</span></div>${S.kmCost ? `
+      <div><span>Abnutzung: ${f1.format(r.tripKm)} km × ${S.kmCost} ct</span><span>${eur(r.wear)}</span></div>` : ''}
+      <div class="tot"><span>Gesamtkosten</span><span>${eur(tot)}</span></div>
+      <div><span>Effektiver Literpreis</span><span>${f3.format(tot / L)} €</span></div>
+      ${!ref || r.isRef ? '' : `<div><span>Nächste: ${esc(tname(ref))} (${f3.format(ref.p)} €)</span><span>${eur(rtot)}</span></div>`}
+      ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
+    </div>`;
+  return `${verdict}${tiles}
+    <div class="dkp"><div><small>Gesamt für ${f0.format(L)} l</small><b>${eur(tot)}</b></div><div><small>Effektiv pro Liter</small><b>${f3.format(tot / L)} €</b></div><div><small>Anfahrt</small><b>${eur(r.trip ?? 0)}</b></div></div>
+    <details class="dvd"${tripBody.open ? ' open' : ''}><summary>Rechnung ansehen</summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
+      <p class="hint">Mit ${f0.format(L)} l, ${f1.format(S.cons)} l/100 km und echter Strecke gerechnet.</p></details>`;
+}
+function tripCard(r) {
+  const P = planOpts(r), L = P.tip ? P.tip.L : S.liters;
+  if (!st.ref && !P.opts.length) return '';
+  return `<section class="dvc dlohn" id="dTrip"><h3 class="dsh">${ARI('#34c759', '<path d="M4 17l5-5 4 4 7-8"/><path d="M14 8h6v6"/>')}<span>Lohnt sich die Fahrt?<small>${P.lv == null ? 'Tankstand unbekannt – gerechnet ab leer' : `Tank gerade bei ${Math.round(P.lv * 100)} %`}</small></span></h3>
+    <div id="dTripB">${tripBody(r, L, P)}</div></section>`;
+}
+function tripWire(r) {
+  const box = $('dTripB'); if (!box) return;
+  const P = planOpts(r);
+  box.addEventListener('toggle', e => { if (e.target.matches?.('.dvd')) tripBody.open = e.target.open; }, true);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.dpo [data-l]'); if (!b || b.classList.contains('on')) return;
+    haptic(); const h = box.offsetHeight; box.innerHTML = tripBody(r, +b.dataset.l, P);
+    if (motionOK()) { box.querySelectorAll('.verdict, .dkp b').forEach(x => { x.classList.remove('dflash'); void x.offsetWidth; x.classList.add('dflash'); }); box.animate([{height: h + 'px'}, {height: box.offsetHeight + 'px'}], {duration: 260, easing: 'cubic-bezier(.32,.72,0,1)'}); }
+  });
+}
+
 function showCompare(aId, bId) {
   const a = findRow(aId), b = findRow(bId); if (!a || !b) return;
   st.cmp = null; sheet.dataset.mode = 'cmp';

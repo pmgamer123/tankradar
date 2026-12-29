@@ -51,6 +51,15 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Tschechien-Karte neu, Fahrt + Tankmenge
+"Wie viel tankst du?": "How much are you filling?", "bei # l": "at # l", "Tankmenge": "Amount",
+"#-Preis an der Säule gesehen?": "Seen the # price at the pump?", "Neuer #-Preis an der Säule?": "New # price at the pump?",
+"Super 95-Preis an der Säule gesehen?": "Seen the Super 95 price at the pump?", "E10-Preis an der Säule gesehen?": "Seen the E10 price at the pump?", "Diesel-Preis an der Säule gesehen?": "Seen the Diesel price at the pump?",
+"Neuer Super 95-Preis an der Säule?": "New Super 95 price at the pump?", "Neuer E10-Preis an der Säule?": "New E10 price at the pump?", "Neuer Diesel-Preis an der Säule?": "New Diesel price at the pump?",
+"Trag ihn ein – dann rechnet Tankradar hier mit dem echten Preis.": "Enter it – then Tankradar uses the real price here.",
+"Diesel · Höchstpreis": "Diesel · price cap", "Benzin · Höchstpreis": "Petrol · price cap", "# € pro Liter": "# € per litre", "eingetragen am #": "entered on #",
+"Amtlicher Höchstpreis: Teurer darf keine Tankstelle sein, oft ist es an der Säule etwas günstiger. Kurs der EZB.": "Official price cap: no station may charge more, often it is a bit cheaper at the pump. ECB exchange rate.",
+
 // ---------- Quellen & Lizenzen neu
 "Tankradar nutzt offene Daten. Danke an alle, die sie bereitstellen.": "Tankradar uses open data. Thanks to everyone who provides it.",
 "Preise und Öffnungszeiten in Deutschland, Daten der MTS-K": "Prices and opening hours in Germany, data from MTS-K", "Spritpreisrechner für Österreich": "Fuel price calculator for Austria",
