@@ -1891,6 +1891,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 .wmr b{display:block;font-size:15px}.wmr small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}.wmr>div{flex:1}
 /* Kartenlegende */
 .mapleg:not([hidden]){padding:6px 12px!important}
+.leaflet-layer.tdk{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55)}
 </style>
 </head>
 <body>
@@ -2028,7 +2029,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.3';
+const APP_VERSION = '2026-12-29.4';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -2103,12 +2104,11 @@ function applyTheme() {
   try { syncTiles(); } catch {}
 }
 applyTheme();
-// Kartenkacheln: CARTO (scharf auf dem iPhone dank @2x, mit echtem Dunkelmodus)
+// Kartenkacheln: OpenStreetMap (frei nutzbar); im Dunkelmodus per Filter abgedunkelt
 const darkNow = () => S.theme === 'dark' || (S.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-const tileUrl = dark => `https://{s}.basemaps.cartocdn.com/rastertiles/${dark ? 'dark_all' : 'voyager'}/{z}/{x}/{y}{r}.png`;
-const TILE_ATT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>';
-const mkTiles = dark => L.tileLayer(tileUrl(dark), {maxZoom: 20, subdomains: 'abcd', attribution: TILE_ATT, detectRetina: false});
-function syncTiles() { if (map?._tl) { const d = darkNow(); if (map._tl._dk !== d) { map._tl.setUrl(tileUrl(d)); map._tl._dk = d; } } }
+const TILE_ATT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const mkTiles = dark => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: TILE_ATT, className: dark ? 'tdk' : ''});
+function syncTiles() { if (map?._tl) { const d = darkNow(); if (map._tl._dk !== d) { map._tl.getContainer()?.classList.toggle('tdk', d); map._tl._dk = d; } } }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => syncTiles());
 // Verlauf: st = {id: [[t,e5,e10,diesel],...]}, seen = {id: t}, area = [[t,lat,lng,rad,e5,e10,diesel],...]
 let HIST = {st: {}, seen: {}, area: [], ...load('tankradar-hist', {})};
@@ -3426,7 +3426,7 @@ function renderDrive() {
     card = head + `<div class="dmain">${logo(title(r), 'lg')}<div class="who"><b>${esc(tname(r))}</b><span>${dirHTML(r, hd)}${distTxt(r)}${r.at ? ' · AT' : r.cz ? ' · CZ' : ''}</span>${o ? `<span class="dh2 ${o.s}">${o.txt.charAt(0).toUpperCase() + o.txt.slice(1)}</span>` : ''}</div></div>
       <div class="dbot"><div><div class="pr">${priceTag(r)}</div>${sv}</div><a class="dgo" href="${navUrl(r)}" target="_blank" rel="noopener">Los<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg></a></div>
       ${n > 1 ? `<div class="dpg"><button type="button" class="dpv" data-d="-1" aria-label="Vorherige" ${i === 0 ? 'disabled' : ''}>‹</button><span class="dots">${top.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="dpv" data-d="1" aria-label="Nächste" ${i === n - 1 ? 'disabled' : ''}>›</button></div>` : ''}
-      <p class="dfoot">${dirOn ? 'Nur Tankstellen in Fahrtrichtung' : 'Alle Richtungen'} · ${NAVS[S.nav] || 'Apple Karten'} · Karte © OpenStreetMap · CARTO</p>`;
+      <p class="dfoot">${dirOn ? 'Nur Tankstellen in Fahrtrichtung' : 'Alle Richtungen'} · ${NAVS[S.nav] || 'Apple Karten'} · Karte © OpenStreetMap</p>`;
   }
   const vb = $('dVoice');
   if (vb && vb._v !== !!S.voice) { vb._v = !!S.voice; vb.classList.toggle('on', !!S.voice); vb.setAttribute('aria-label', S.voice ? 'Sprachansage aus' : 'Sprachansage an'); vb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${S.voice ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>'}</svg>`; vb.onclick = () => { S.voice = !S.voice; save(); if (S.voice) { vLast = {id: null, t: 0}; vHold = Date.now() + 1300; speak(EN ? 'Voice guidance on' : 'Sprachansage an'); setTimeout(renderDrive, 1400); } else try { speechSynthesis.cancel(); } catch {} renderDrive(); }; }
@@ -4636,7 +4636,7 @@ function showPrivacy() {
       <li>E-Control – Preise in Österreich (nur in Grenznähe, abschaltbar)</li>
       <li>OpenStreetMap Nominatim – Ortssuche und Ortsname zu deinem Standort</li>
       <li>OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit</li>
-      <li>CARTO-Kartenkacheln (Kartendaten © OpenStreetMap) – nur im Bereich Karte und im Fahrmodus</li>
+      <li>OpenStreetMap-Kartenkacheln – nur im Bereich Karte und im Fahrmodus</li>
       <li>OpenStreetMap Overpass – Ausstattung einer Tankstelle (Shop, Waschanlage …), nur wenn du sie öffnest</li>
       <li>GitHub Pages – stellt die App bereit; tschechische Höchstpreise und Tankstellen kommen als Datei von dort</li>
     </ul>
