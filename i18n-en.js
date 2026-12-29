@@ -51,6 +51,10 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Lohnt-sich-Karte neu, Darstellung
+"Lohnt sich – du sparst": "Worth it – you save", "Teurer als die nächste": "Pricier than the nearest", "Hier": "Here", "Pro Liter": "Per litre",
+"Wie das iPhone": "Like the iPhone", "Hell am Tag, dunkel am Abend – automatisch": "Light by day, dark in the evening – automatically",
+
 // ---------- Ausstattung als Kacheln
 "Was es hier gibt": "What's here", "1 Extra": "1 extra",
 
