@@ -51,6 +51,19 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Runde .29.11: Prognose, Ausstattung, Skelette
+"Preis-Prognose": "Price forecast", "nächste # Stunden": "next # hours", "Jetzt ist gut": "Now is good", "in den nächsten 24 h wohl nicht günstiger": "probably not cheaper in the next 24 h",
+"wahrscheinlich am günstigsten": "probably cheapest", "heute #": "today #", "Morgen früh (#) wahrscheinlich": "Tomorrow morning (#) probably",
+"als jetzt – also lieber heute tanken.": "than now – better fill up today.", "als jetzt.": "than now.",
+"Schätzung aus deinem Preisverlauf der letzten # Tage – keine Garantie.": "Estimate from your price history of the last # days – no guarantee.",
+"Für die Prognose sammelt Tankradar noch Daten (# von # Tagen). Öffne die App ab und zu zu verschiedenen Uhrzeiten.": "Tankradar is still collecting data for the forecast (# of # days). Open the app now and then at different times.",
+"Filter": "Filter", "Autowäsche an oder direkt neben der Tankstelle": "Car wash at or right next to the station", "Mit Shop oder Kiosk für Snacks und Getränke": "With a shop or kiosk for snacks and drinks",
+"Laut OpenStreetMap – nicht jede Tankstelle ist dort vollständig eingetragen. Gezeigt werden nur Tankstellen, bei denen es sicher eingetragen ist.": "According to OpenStreetMap – not every station is fully listed there. Only stations where it's definitely listed are shown.",
+"Suche Ausstattung in der Nähe …": "Looking up facilities nearby …", "Ausstattung gerade nicht abrufbar – versuch es gleich nochmal": "Facilities can't be loaded right now – try again shortly",
+"Keine mit Waschanlage eingetragen. Vergrößere den Umkreis oder nimm den Filter raus.": "None with a car wash listed. Increase the radius or remove the filter.",
+"Keine mit Shop eingetragen. Vergrößere den Umkreis oder nimm den Filter raus.": "None with a shop listed. Increase the radius or remove the filter.",
+"Keine mit Waschanlage und Shop eingetragen. Vergrößere den Umkreis oder nimm den Filter raus.": "None with a car wash and shop listed. Increase the radius or remove the filter.",
+
 // ---------- Runde .29.9: Vektor-Karte, beste Uhrzeit, Tankmenge, Kacheln, Konfetti
 "Scharfe Vektor-Karte": "Sharp vector map", "Gestochen scharf, mit echtem Dunkelmodus": "Crisp and sharp, with a real dark mode",
 "Beste Uhrzeit hier": "Best time here", "aus # Tagen an dieser Tankstelle": "from # days at this station", "aus # Tag an dieser Tankstelle": "from # day at this station",
