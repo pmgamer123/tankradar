@@ -1718,7 +1718,6 @@ html.dark .fsv::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .lfl.sm:has(.fsv){width:30px;height:30px}
 .lfb:has(.fsv){padding:0;overflow:visible}
 .lfb .fsv{width:42px;height:42px}
-.flst i{background:none!important;padding:0;width:24px!important;height:24px!important;box-shadow:0 0 0 2px var(--sheetbg,#2c2c2e),0 2px 6px rgba(0,0,0,.25)!important}
 .czh>i:has(.fsv){background:none!important;padding:0;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .pill .fsv{width:15px;height:15px;margin-right:6px;vertical-align:-3px}
 /* Länder-Umschalter: runde Flaggen neben der Sortierung */
@@ -1936,7 +1935,7 @@ html.mini .wrap,html.mini #tabs,html.mini #mapCard{display:none!important}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.1';
+const APP_VERSION = '2026-12-29.2';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -3974,7 +3973,7 @@ function setMainHTML() {
       ${row('unterw', 'Fahrmodus', `Warnung ab ${S.warnKm} km`)}
       ${row('orte', 'Standort & Orte', ['home', 'work'].filter(k => S.places?.[k]).map(k => ({home: 'Zuhause', work: 'Arbeit'})[k]).join(', ') || 'Zuhause festlegen')}
       ${row('tipp', 'Tank-Tipp', {auto: 'Automatisch', r12: '12-Uhr-Regel', free: 'Ohne Regel'}[S.rule] || 'Automatisch')}
-      ${row('land', 'Länder', ['DE', S.at !== false && 'AT', S.cz !== false && 'CZ'].filter(Boolean).join(' · '))}
+      ${row('land', 'Länder', `<span class="flst">${[['&#x1F1E9;&#x1F1EA;', 1], ['&#x1F1E6;&#x1F1F9;', S.at !== false], ['&#x1F1E8;&#x1F1FF;', S.cz !== false]].filter(x => x[1]).map(x => `<i>${x[0]}</i>`).join('')}</span>`)}
     </div>
     <p class="scap">Daten</p>
     <div class="sgrp">
