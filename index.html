@@ -2069,6 +2069,33 @@ html.calm .sk{animation:none}
 .tbd{display:flex;gap:6px}.tbd i{width:7px;height:7px;border-radius:4px;background:var(--fill);transition:width .3s,background .3s}.tbd i.on{width:20px;background:var(--accent)}
 .tbg{height:42px;padding:0 20px;border-radius:21px;font-size:15.5px}
 body.touron{overflow:hidden}
+
+/* Quellen & Lizenzen */
+.srch{text-align:center;padding:4px 6px 2px}
+.srch h2{margin:0}
+.srch p{margin:6px auto 0;max-width:300px;font-size:14.5px;line-height:1.4;color:var(--ink2)}
+.srcbig{display:grid;place-items:center;width:64px;height:64px;margin:2px auto 12px;border-radius:19px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.srcbig svg{width:32px;height:32px}
+.srcg{border-radius:22px;background:var(--fill);overflow:hidden}
+.srcr{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;color:var(--ink);text-decoration:none;position:relative;transition:background .2s}
+.srcr+.srcr::before{content:"";position:absolute;left:60px;right:0;top:0;border-top:.5px solid color-mix(in srgb,var(--ink3) 40%,transparent)}
+a.srcr:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.srci{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.15)}
+.srci svg{width:19px;height:19px}
+.srcf{overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.15)}
+.srcf-de{background:linear-gradient(#000 33.3%,#dd0000 33.3% 66.6%,#ffce00 66.6%)}
+.srcf-at{background:linear-gradient(#ed2939 33.3%,#fff 33.3% 66.6%,#ed2939 66.6%)}
+.srcf-cz{background:linear-gradient(to bottom right,#11457e 50%,transparent 50%) 0 0/50% 50% no-repeat,linear-gradient(to top right,#11457e 50%,transparent 50%) 0 100%/50% 50% no-repeat,linear-gradient(#fff 50%,#d7141a 50%)}
+.srct{flex:1;min-width:0}
+.srct b{display:block;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.srct small{display:block;margin-top:2px;font-size:13px;line-height:1.38;color:var(--ink2)}
+.srct em{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:7px;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.srco{flex:none;align-self:center;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);color:var(--ink3)}
+.srco svg{width:14px;height:14px}
+.srcn{display:flex;gap:12px;align-items:flex-start;margin:18px 0 6px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 25%,transparent)}
+.srcn>svg{flex:none;width:22px;height:22px;color:var(--accent);margin-top:1px}
+.srcn p{margin:0;font-size:13.5px;line-height:1.42;color:var(--ink2)}
+.srcn b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -2207,7 +2234,7 @@ body.touron{overflow:hidden}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.14';
+const APP_VERSION = '2026-12-29.15';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -5043,14 +5070,29 @@ function showPrivacy() {
 }
 function showSources() {
   sheet.dataset.mode = 'info';
-  openSheet(`<h2>Quellen & Lizenzen</h2><div class="prose"><ul>
-    <li>Preise Deutschland: <a href="https://creativecommons.tankerkoenig.de" target="_blank" rel="noopener">Tankerkönig</a>, Lizenz CC BY 4.0, Quelle Markttransparenzstelle für Kraftstoffe (MTS-K)</li>
-    <li>Preise Österreich: <a href="https://www.e-control.at" target="_blank" rel="noopener">E-Control</a> Spritpreisrechner</li>
-    <li>Tschechien: Höchstpreise vom <a href="https://mf.gov.cz" target="_blank" rel="noopener">Finanzministerium ČR</a>, Wechselkurs der Europäischen Zentralbank, Tankstellen aus OpenStreetMap</li>
-    <li>Karten, Orte und Routen: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL), Routing mit OSRM</li>
-    <li>Karte: <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Lizenz)</li>
-    <li>Marken-Logos: Website-Symbole der Anbieter über Google; die Marken gehören ihren Inhabern</li>
-  </ul><p>Privates Projekt, ohne Verbindung zu den genannten Anbietern oder Marken. Alle Angaben ohne Gewähr.</p></div>
+  const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const OUT = ico('<path d="M7 17 17 7M9 7h8v8"/>');
+  const row = (href, tile, name, what, lic) => `<a class="srcr" href="${href}" target="_blank" rel="noopener">${tile}<span class="srct"><b>${name}</b><small>${what}</small>${lic ? `<em>${lic}</em>` : ''}</span><i class="srco">${OUT}</i></a>`;
+  const tile = (bg, p) => `<i class="srci" style="background:${bg}">${ico(p)}</i>`;
+  const flag = c => `<i class="srci srcf srcf-${c}" aria-hidden="true"></i>`;
+  openSheet(`<div class="srch"><i class="srcbig">${ico('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/>')}</i>
+      <h2>Quellen & Lizenzen</h2><p>Tankradar nutzt offene Daten. Danke an alle, die sie bereitstellen.</p></div>
+    <p class="scap">Preise</p>
+    <div class="srcg">
+      ${row('https://creativecommons.tankerkoenig.de', flag('de'), 'Tankerkönig', 'Preise und Öffnungszeiten in Deutschland, Daten der MTS-K', 'CC BY 4.0')}
+      ${row('https://www.e-control.at', flag('at'), 'E-Control', 'Spritpreisrechner für Österreich', '')}
+      ${row('https://mf.gov.cz', flag('cz'), 'Finanzministerium ČR', 'Höchstpreise für Tschechien', '')}
+      ${row('https://data.ecb.europa.eu', tile('linear-gradient(145deg,#2f6fd6,#1b3f8f)', '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>'), 'Europäische Zentralbank', 'Wechselkurs Kronen in Euro', '')}
+    </div>
+    <p class="scap">Karte & Wege</p>
+    <div class="srcg">
+      ${row('https://www.openstreetmap.org/copyright', tile('linear-gradient(145deg,#7ebc6f,#3f8f3a)', '<path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'), 'OpenStreetMap', 'Karte, Ortssuche, Ausstattung und Tankstellen in Tschechien. © OpenStreetMap-Mitwirkende', 'ODbL')}
+      ${row('https://project-osrm.org', tile('linear-gradient(145deg,#ff9f0a,#e06a00)', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>'), 'OSRM', 'Fahrstrecke und Fahrzeit', 'BSD-2')}
+      ${row('https://leafletjs.com', tile('linear-gradient(145deg,#b1e26b,#5fa52a)', '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/>'), 'Leaflet', 'Kartendarstellung', 'BSD-2')}
+    </div>
+    <p class="scap">Marken</p>
+    <div class="srcg"><div class="srcr">${tile('linear-gradient(145deg,#bf5af2,#7d2fd0)', '<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16.1 7.1 19l1.2-5.8L4 9.3l5.6-.7z"/>')}<span class="srct"><b>Marken-Logos</b><small>Website-Symbole der Anbieter über Google. Die Marken gehören ihren Inhabern.</small></span></div></div>
+    <div class="srcn">${ico('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>')}<p><b>Privates Projekt</b>Ohne Verbindung zu den genannten Anbietern oder Marken. Alle Angaben ohne Gewähr.</p></div>
     <div class="setbtns"><button type="button" class="btn" id="infoPriv">Datenschutz</button><button type="button" class="btn" id="infoBack">Einstellungen</button></div>`, 'Quellen');
   $('infoBack').addEventListener('click', showSettings); $('infoPriv').addEventListener('click', showPrivacy);
 }

@@ -51,6 +51,15 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Quellen & Lizenzen neu
+"Tankradar nutzt offene Daten. Danke an alle, die sie bereitstellen.": "Tankradar uses open data. Thanks to everyone who provides it.",
+"Preise und Öffnungszeiten in Deutschland, Daten der MTS-K": "Prices and opening hours in Germany, data from MTS-K", "Spritpreisrechner für Österreich": "Fuel price calculator for Austria",
+"Finanzministerium ČR": "Czech Ministry of Finance", "Höchstpreise für Tschechien": "Maximum prices for Czechia", "Europäische Zentralbank": "European Central Bank", "Wechselkurs Kronen in Euro": "Exchange rate koruna to euro",
+"Karte & Wege": "Map & routes", "Karte, Ortssuche, Ausstattung und Tankstellen in Tschechien. © OpenStreetMap-Mitwirkende": "Map, place search, amenities and stations in Czechia. © OpenStreetMap contributors",
+"Fahrstrecke und Fahrzeit": "Driving distance and time", "Kartendarstellung": "Map display", "Marken-Logos": "Brand logos",
+"Website-Symbole der Anbieter über Google. Die Marken gehören ihren Inhabern.": "Website icons of the providers via Google. The brands belong to their owners.",
+"Privates Projekt": "Private project", "Ohne Verbindung zu den genannten Anbietern oder Marken. Alle Angaben ohne Gewähr.": "Not affiliated with the providers or brands named. All information without guarantee.",
+
 // ---------- Detailseite neu, App-Tour
 "Günstigste im Umkreis": "Cheapest nearby", "Platz # von #": "Rank # of #", "verglichen mit": "compared with", "Anfahrt eingerechnet": "incl. the drive",
 "Merken": "Save", "Getankt": "Filled up", "Jetzt vergl.": "Compare now", "Vergleichsbasis": "Baseline", "zu wenig Daten": "not enough data",
