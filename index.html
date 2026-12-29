@@ -2204,7 +2204,7 @@ html.tilemode #favWrap{display:none!important}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.9';
+const APP_VERSION = '2026-12-29.10';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -2289,62 +2289,9 @@ const mkTiles = dark => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.
 function syncTiles() {
   let dm = null; try { dm = dmap; } catch {}
   for (const m of [map, dm]) {
-    if (!m || !m._tl && !m._gl) continue; const d = m._fixDark ?? darkNow();
+    if (!m?._tl) continue; const d = m._fixDark ?? darkNow();
     if (m._tl && m._tl._dk !== d) { m._tl.getContainer()?.classList.toggle('tdk', d); m._tl._dk = d; }
-    if (m._gl && m._gl._dk !== d) { m._gl._dk = d; vecStyle(d).then(js => { try { m._gl.getMaplibreMap()?.setStyle(js); } catch {} }).catch(() => {}); }
   }
-}
-// Vektor-Karte (OpenFreeMap): gestochen scharf und mit echtem Dunkelmodus. Klappt etwas nicht, bleibt die OSM-Karte.
-const VEC = 'https://tiles.openfreemap.org/styles/';
-const VEC_ATT = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-let mlLoad = null, vecCache = {};
-const loadML = () => mlLoad || (mlLoad = new Promise((res, rej) => {
-  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/maplibre/maplibre-gl.css'; document.head.appendChild(c);
-  const a = document.createElement('script'); a.src = 'vendor/maplibre/maplibre-gl.js';
-  a.onload = () => { const b = document.createElement('script'); b.src = 'vendor/maplibre/leaflet-maplibre-gl.js'; b.onload = res; b.onerror = rej; document.head.appendChild(b); };
-  a.onerror = rej; document.head.appendChild(a);
-}).catch(e => { mlLoad = null; throw e; }));
-const getJ = async (u, ms = 7000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, {signal: c.signal}); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
-// Dunkle Variante aus einem hellen Stil: Farben umkehren, Blau-/Grüntöne behalten
-function darken(js) {
-  const conv = c => { if (typeof c !== 'string') return c; const m = c.match(/^(?:#([0-9a-f]{3,8})|(rgba?|hsla?)\(([^)]+)\))$/i); if (!m) return c;
-    const el = document.createElement('i'); el.style.color = c; document.body.appendChild(el); const rgb = getComputedStyle(el).color; el.remove();
-    const v = rgb.match(/[\d.]+/g).map(Number); let [r, g, b] = v.map(x => x / 255), a = v[3] ?? 1;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, l = (mx + mn) / 2, sat = 0;
-    if (mx !== mn) { const d = mx - mn; sat = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
-    const L2 = Math.max(.06, Math.min(.9, 1 - l * .92)), S2 = sat * .55;
-    return `hsla(${Math.round(h)},${Math.round(S2 * 100)}%,${Math.round(L2 * 100)}%,${a})`; };
-  const walk = v => Array.isArray(v) ? v.map(walk) : conv(v);
-  for (const ly of js.layers || []) for (const k of Object.keys(ly.paint || {})) if (/color$/.test(k)) ly.paint[k] = walk(ly.paint[k]);
-  return js;
-}
-async function vecStyle(dark) {
-  const k = dark ? 'd' : 'l'; if (vecCache[k]) return JSON.parse(JSON.stringify(vecCache[k]));
-  let js;
-  if (dark) { try { js = await getJ(VEC + 'dark'); } catch { js = darken(await getJ(VEC + 'positron')); } }
-  else js = await getJ(VEC + 'liberty');
-  vecCache[k] = js; return JSON.parse(JSON.stringify(js));
-}
-function vecToggle() {
-  let dm = null; try { dm = dmap; } catch {}
-  for (const m of [map, dm]) { if (!m) continue;
-    if (S.vec === false) { if (m._gl) { try { m.removeLayer(m._gl); } catch {} m._gl = null; } m._glTry = false; m.getContainer().classList.remove('vecmap'); if (!m._tl) { const d = m._fixDark ?? darkNow(); m._tl = mkTiles(d).addTo(m); m._tl._dk = d; } }
-    else addVector(m, m._fixDark); }
-}
-async function addVector(m, fixDark) {
-  if (S.vec === false || m._gl || m._glTry) return; m._glTry = true; m._fixDark = fixDark;
-  try {
-    const d = fixDark ?? darkNow();
-    const [js] = await Promise.all([vecStyle(d), loadML()]);
-    if (!window.maplibregl?.supported?.() && window.maplibregl?.supported) throw new Error('kein WebGL');
-    const gl = L.maplibreGL({style: js, attribution: VEC_ATT, interactive: false});
-    gl._dk = d; let ok = false;
-    gl.addTo(m); m._gl = gl;
-    const glm = gl.getMaplibreMap();
-    const done = () => { if (ok) return; ok = true; if (m._tl) { m.removeLayer(m._tl); m._tl = null; } m.getContainer().classList.add('vecmap'); };
-    glm.once('load', done); glm.once('idle', done);
-    setTimeout(() => { if (!ok) { try { m.removeLayer(gl); } catch {} m._gl = null; } }, 15000);
-  } catch (e) { console.warn('Vektor-Karte nicht verfügbar', e); }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => syncTiles());
 // Verlauf: st = {id: [[t,e5,e10,diesel],...]}, seen = {id: t}, area = [[t,lat,lng,rad,e5,e10,diesel],...]
@@ -3685,7 +3632,7 @@ async function initDriveMap() {
   if (!driveOn) return;
   if (!dmap) {
     dmap = L.map('dmap', {zoomControl: false, attributionControl: false});
-    dmap._tl = mkTiles(true).addTo(dmap); dmap._tl._dk = true; addVector(dmap, true);
+    dmap._tl = mkTiles(true).addTo(dmap); dmap._tl._dk = true; dmap._fixDark = true;
     dLayer = L.layerGroup().addTo(dmap);
     dmap.on('dragstart', () => { dFollow = false; $('dRe').hidden = false; });
     const p = me || S.pos; dmap.setView(p ? [p.lat, p.lng] : [51.16, 10.45], p ? 13 : 6);
@@ -4260,7 +4207,6 @@ const segH = (id, opts, v) => `<div class="seg sm" id="${id}" style="--n:${opts.
 const TGI = {
   logos: ['#ff9500', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/>'],
   osmA: ['#34c759', '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
-  vec: ['#5856d6', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
   tiles: ['#34c759', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
   mapCol: ['#ff3b30', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],
   rangeC: ['#30b0c7', '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2"/>'],
@@ -4726,7 +4672,6 @@ function showSettings(pg) {
     </div>
     <p class="sub-lbl">Karte</p>
     <div class="set">
-      ${tgl('vec', 'Scharfe Vektor-Karte', 'Gestochen scharf, mit echtem Dunkelmodus', S.vec !== false)}
       ${tgl('mapCol', 'Preis-Farben', 'Grün = günstig, Rot = teuer', S.mapCol !== false)}
       ${tgl('rangeC', 'Reichweite zeigen', 'Kreis, wie weit dein Tank noch reicht', S.rangeC !== false)}
     </div>
@@ -4854,7 +4799,7 @@ function showSettings(pg) {
   $('sRad').addEventListener('input', e => { S.rad = +e.target.value; $('sRadOut').textContent = S.rad + ' km'; e.target.style.setProperty('--p', (S.rad - 1) / 49 * 100 + '%'); sheet.dataset.reload = '1'; save(); });
   $('sheetBody').addEventListener('change', e => {
     const t = e.target;
-    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'noRecent' && t.checked) S.recent = []; if (t.dataset.k === 'compact' || t.dataset.k === 'calm') applyTheme(); if (t.dataset.k === 'vec') vecToggle(); if (t.dataset.k === 'tiles') { save(); render(); } t.closest('.lcard')?.classList.toggle('off', !t.checked); if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
+    if (t.dataset.k) { S[t.dataset.k] = t.checked; if (t.dataset.k === 'noRecent' && t.checked) S.recent = []; if (t.dataset.k === 'compact' || t.dataset.k === 'calm') applyTheme(); if (t.dataset.k === 'tiles') { save(); render(); } t.closest('.lcard')?.classList.toggle('off', !t.checked); if (t.dataset.k === 'at' || t.dataset.k === 'cz') { sheet.dataset.reload = '1'; st.fetchKey = ''; st.lastFetch = null; } }
     else if (t.dataset.card) { S.cards = {...S.cards, [t.dataset.card]: t.checked}; t.closest('.spr')?.classList.toggle('off', !t.checked); }
     else return;
     save(); compute(); render();
@@ -5492,7 +5437,7 @@ async function renderMap() {
   if (S.tab !== 'map') return;
   if (!map) {
     map = L.map('map', {zoomControl: false, attributionControl: true}); map.attributionControl.setPosition('topleft'); map.attributionControl.setPrefix(false);
-    map._tl = mkTiles(darkNow()).addTo(map); map._tl._dk = darkNow(); addVector(map);
+    map._tl = mkTiles(darkNow()).addTo(map); map._tl._dk = darkNow();
     mapLayer = L.layerGroup().addTo(map);
     map.on('dragstart', () => { follow = false; $('mapLoc').classList.remove('on'); mapDragged = true; });
     map.on('zoomend', declutter);
