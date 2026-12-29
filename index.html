@@ -1986,6 +1986,15 @@ html.acc-mono .hgo{color:#fff}
 .ocard .note,.ocard .snote{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0!important;padding-top:11px;border-top:.5px solid var(--stroke);font-size:12.5px!important;color:var(--ink3)!important}
 .ocard .note::before,.ocard .snote::before{content:"i";flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;font-style:italic;font-family:Georgia,serif;color:var(--oc);background:color-mix(in srgb,var(--oc) 15%,transparent);margin-top:1px}
 html.acc-mono .ocard .seg button[aria-pressed=true]{color:var(--onacc)}
+
+/* Option-Karten für Listen, Schalter und Raster */
+.ocard .seg.chhid,.ocard .chhid{display:none!important}
+.ocard.ok-chl .chl [aria-checked=true] i{background-color:var(--oc)}
+.ocard.ok-chl .chl,.ocard.ok-grp .set{background:var(--glass2);margin:0!important;border-radius:18px;box-shadow:inset 0 0 0 .5px var(--stroke)}
+.ocard.ok-chl .chl button[aria-checked=true] b{color:var(--oc);font-weight:700}
+.ocard.ok-grp .icr{background:none;padding:2px 0 0;margin:0}
+.ocard .acc{display:grid!important;grid-template-columns:repeat(6,1fr);gap:12px 8px!important;justify-items:center;padding:4px 2px!important}
+.ocard .acc button{width:38px!important;height:38px!important}
 </style>
 </head>
 <body>
@@ -2123,7 +2132,7 @@ html.acc-mono .ocard .seg button[aria-pressed=true]{color:var(--onacc)}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.7';
+const APP_VERSION = '2026-12-29.8';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -4357,6 +4366,17 @@ function autoSum() {
 }
 
 // Überschrift + Leiste + Erklärung werden zu einer gemeinsamen Karte mit Symbol
+const OPTL = {
+  'Strecke': ['#ff9500', '<path d="M5 19c0-6 14-4 14-12"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>'],
+  'Rechts unter dem Preis': ['#34c759', '<path d="M4 7h16M4 12h10M4 17h6"/>'],
+  'App-Symbol': ['#5856d6', '<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M10 9h4v6h-4z"/>'],
+  'Karte': ['#30b0c7', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
+  'Einstellungen': ['#0a84ff', '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'],
+  'Standort beim Öffnen': ['#ff6a00', '<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'],
+  'Wonach sich der Tipp richtet': ['#ffcc00', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'],
+  'Öffnungszeiten': ['#34c759', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+  'Deine Werte': ['#0a84ff', '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>']
+};
 const OPTI = {
   minSeg: ['#34c759', '<circle cx="12" cy="12" r="8"/><path d="M15 9.2a3.5 3.5 0 1 0 0 5.6M8 11h5M8 13.5h5"/>'],
   detSeg: ['#ff9500', '<path d="M5 19c0-6 14-4 14-12"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>'],
@@ -4374,14 +4394,21 @@ function optCards() {
   $('sheetBody').querySelectorAll('.spg .sub-lbl, .spg .scap').forEach(l => {
     let x = l.nextElementSibling;
     if (x && !x.matches('.seg, .acc') && x.firstElementChild?.matches('.seg') && x.children.length === 1) x = x.firstElementChild; // Leiste in einem Wrapper
-    if (!x || !x.matches('.seg:not(.chhid), .acc') || l.closest('.ocard')) return;
-    const holder = x.parentElement !== l.parentElement ? x.parentElement : x;
-    const nt = holder.nextElementSibling?.matches('.note, .snote') ? holder.nextElementSibling : null;
-    const ic = OPTI[x.id];
-    const card = document.createElement('div'); card.className = 'ocard';
+    if (!x || l.closest('.ocard')) return;
+    const lbl = l.textContent.trim(), pgk = l.closest('.spg')?.dataset.pg;
+    // Auswahl-Liste (versteckte Leiste + Häkchen-Liste), Symbol-Raster oder Schalter-Gruppe
+    let chl = null; if (x.matches('.seg.chhid')) { let n = x.nextElementSibling; while (n && n.matches('.chhid')) n = n.nextElementSibling; if (n?.matches('.chl')) chl = n; }
+    const kind = x.matches('.seg:not(.chhid), .acc') ? 'seg' : chl ? 'chl' : x.matches('.icr') || (x.matches('.set') && pgk !== 'main') ? 'grp' : '';
+    if (!kind) return;
+    const holder = kind === 'seg' && x.parentElement !== l.parentElement ? x.parentElement : x;
+    const moves = [holder]; if (chl) { let n = x.nextElementSibling; while (n && n !== chl) { moves.push(n); n = n.nextElementSibling; } moves.push(chl); n = chl.nextElementSibling; while (n && n.matches('.chhid')) { moves.push(n); n = n.nextElementSibling; } }
+    const last = moves[moves.length - 1];
+    const nt = last.nextElementSibling?.matches('.note:not(.chhid), .snote') ? last.nextElementSibling : null;
+    const ic = OPTI[x.id] || OPTL[lbl];
+    const card = document.createElement('div'); card.className = 'ocard ' + (kind !== 'seg' ? 'ok-' + kind : '');
     card.innerHTML = `<div class="ohd">${ic ? ARI(ic[0], ic[1]) : ''}<b>${l.innerHTML}</b></div>`;
     if (ic && !x.matches('.acc') && !/^#(8e8e93|636366|98989d|aeaeb2|8a8a8e)$/i.test(ic[0])) card.style.setProperty('--oc', ic[0]);
-    l.replaceWith(card); card.appendChild(holder); if (nt) card.appendChild(nt);
+    l.replaceWith(card); moves.forEach(m => card.appendChild(m)); if (nt) card.appendChild(nt);
   });
 }
 // Einstellungen mit Erklärung: Liste mit Häkchen statt Leiste
