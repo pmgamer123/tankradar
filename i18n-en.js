@@ -51,6 +51,19 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Detailseite neu, App-Tour
+"Günstigste im Umkreis": "Cheapest nearby", "Platz # von #": "Rank # of #", "verglichen mit": "compared with", "Anfahrt eingerechnet": "incl. the drive",
+"Merken": "Save", "Getankt": "Filled up", "Jetzt vergl.": "Compare now", "Vergleichsbasis": "Baseline", "zu wenig Daten": "not enough data",
+"Tipp: bis ½ · # l": "Tip: to ½ · # l", "Tipp: bis ¾ · # l": "Tip: to ¾ · # l", "Tipp: bis Voll · # l": "Tip: to full · # l", "# Extras": "# extras", "Tief #": "Low #",
+"App-Tour starten": "Start app tour", "App-Tour": "App tour", "Überspringen": "Skip", "Weiter": "Next", "Los geht’s": "Let's go", "# von #": "# of #",
+"Hier steht immer die Tankstelle, bei der du mit Anfahrt am meisten sparst. Wisch zur Seite für die günstigste und die nächste.": "This always shows the station where you save the most, including the drive. Swipe sideways for the cheapest and the nearest.",
+"Sorte & Filter": "Fuel & filters", "Wähle Super 95, E10 oder Diesel, stell den Umkreis ein und filtere nach Marken, Waschanlage oder Shop.": "Choose Super 95, E10 or Diesel, set the radius and filter by brand, car wash or shop.",
+"Wischen in der Liste": "Swipe in the list", "Nach links wischen = Favorit, nach rechts = Route. Antippen zeigt alle Details zur Tankstelle.": "Swipe left = favourite, right = route. Tap to see all details about the station.",
+"Zeigt, wann es in den nächsten 24 Stunden wohl günstiger wird – und wie die letzte Woche lief.": "Shows when it will probably get cheaper in the next 24 hours – and how last week went.",
+"Karte & Favoriten": "Map & favourites", "Unten wechselst du zur Karte mit allen Preisen und zu deinen gespeicherten Tankstellen.": "At the bottom you switch to the map with all prices and to your saved stations.",
+"Hier stellst du Auto, Verbrauch, Design und vieles mehr ein. Tipp: Oben runterziehen aktualisiert die Preise.": "Set up your car, consumption, design and much more here. Tip: pull down at the top to refresh prices.",
+
+"Dein Preis-Radar": "Your price radar", "Prognose": "Forecast", "Rückblick · letzte # Tage": "Review · last # days", "Prognose · nächste # Stunden": "Forecast · next # hours", "Nächste # h": "Next # h", "Letzte # Tage": "Last # days",
 // ---------- Runde .29.11: Prognose, Ausstattung, Skelette
 "Preis-Prognose": "Price forecast", "nächste # Stunden": "next # hours", "Jetzt ist gut": "Now is good", "in den nächsten 24 h wohl nicht günstiger": "probably not cheaper in the next 24 h",
 "wahrscheinlich am günstigsten": "probably cheapest", "heute #": "today #", "Morgen früh (#) wahrscheinlich": "Tomorrow morning (#) probably",
@@ -273,7 +286,7 @@ const D = {
 "nicht im Beispiel": "not in the sample", "Ohne Marke": "No brand", "Freie Tankstelle": "Independent station",
 
 // ---------- Vergleich
-"Vergleich": "Comparison", "vs": "vs", "Weg": "Distance", "Anfahrt (hin & zurück)": "Trip (there & back)", "Anfahrt (einfach)": "Trip (one way)", "# l tanken": "# l fuel",
+"Vergleich": "Compare", "vs": "vs", "Weg": "Distance", "Anfahrt (hin & zurück)": "Trip (there & back)", "Anfahrt (einfach)": "Trip (one way)", "# l tanken": "# l fuel",
 "Unterm Strich gleich teuer": "Same cost overall", "Anfahrt eingerechnet": "trip included",
 "bei # l, Anfahrt hin & zurück eingerechnet": "at # l, trip there & back included", "bei # l, Anfahrt einfach eingerechnet": "at # l, one-way trip included",
 "ist # € günstiger": "is # € cheaper",
