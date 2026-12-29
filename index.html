@@ -1854,7 +1854,7 @@ html.mini .wrap,html.mini #tabs,html.mini #mapCard{display:none!important}
 .famo input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 .famo b{display:block;font-size:15.5px}.famo small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
 /* Begrüßung */
-.greet{display:flex;align-items:center;gap:12px;margin:2px 4px 12px;animation:cardUp .5s cubic-bezier(.32,.72,0,1) both}
+.greet{display:flex;align-items:center;gap:12px;margin:18px 4px calc(4px - env(safe-area-inset-top));position:relative;z-index:11;pointer-events:none;animation:cardUp .5s cubic-bezier(.32,.72,0,1) both}
 .greet b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .greet div>span{display:block;font-size:13.5px;color:var(--ink2);margin-top:1px;line-height:1.35}
 .greet div>span b{display:inline;font-size:inherit;font-weight:700;letter-spacing:0;color:var(--ink)}
@@ -1911,6 +1911,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
     </button></div>
   </header>
+  <div class="greet" id="greet" hidden></div>
 
   <div class="sticky">
     <form class="search g" id="searchForm" role="search">
@@ -1946,7 +1947,6 @@ body.mapmode .greet,body.mapmode #greet{display:none}
   </div>
 
   <div id="tStart">
-  <div class="greet" id="greet" hidden></div>
   <section class="card g hero" id="hero" tabindex="0" role="button" aria-label="Bester Deal"></section>
 
   <div id="favWrap" hidden>
@@ -2029,7 +2029,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.4';
+const APP_VERSION = '2026-12-29.5';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -4815,13 +4815,14 @@ function famImport() {
 /* ---------- Begrüßung auf der Startseite ---------- */
 function renderGreet() {
   const el = $('greet'); if (!el) return;
-  if (!S.pos || !st.rows.length || st.loading && !st.at) { el.hidden = true; return; }
+  if (!S.pos || !st.rows.length || st.loading && !st.at || (S.tab && S.tab !== 'start')) { el.hidden = true; return; }
   const h = new Date().getHours(), hi = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht';
   const k = FI[S.fuel] + 3, now = Date.now();
   const pts = st.demo ? [] : HIST.area.filter(a => a[k] > 0 && a[0] > now - 7 * DAY && a[0] < now - 3600e3 && hav(a[1], a[2], S.pos.lat, S.pos.lng) < 15).map(a => a[k]);
   let mood = 'mid', txt;
-  if (pts.length >= 6 && st.cheap) {
-    const avg = pts.reduce((a, b) => a + b, 0) / pts.length, d = st.cheap - avg;
+  const own = st.rows.filter(r => !r.cz && r.dist <= S.rad), cheapN = own.length ? Math.min(...own.map(r => r.p + (r.dc || 0))) : null;
+  if (pts.length >= 6 && cheapN) {
+    const avg = pts.reduce((a, b) => a + b, 0) / pts.length, d = cheapN - avg;
     mood = d < -.01 ? 'lo' : d > .01 ? 'hi' : 'mid';
     txt = mood === 'lo' ? `${FUEL[S.fuel]} ist gerade <b>${ctTxt(-d)} günstiger</b> als im Wochenschnitt.` : mood === 'hi' ? `${FUEL[S.fuel]} ist gerade <b>${ctTxt(d)} teurer</b> als im Wochenschnitt${h < 18 ? ' – abends wird’s oft günstiger' : ''}.` : `${FUEL[S.fuel]} kostet gerade so viel wie üblich.`;
   } else txt = h < 17 ? `Tipp: Abends zwischen 18 und 22 Uhr ist Sprit meist am günstigsten.` : `Gerade ist eine gute Zeit zum Tanken – abends ist Sprit meist günstiger.`;
