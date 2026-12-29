@@ -11726,3 +11726,90 @@ a.srcr:active {
 .banner.err .pillbtn {
   flex: none;
 }
+
+/* Startseite oben: Begrüßung als ruhige Zeile */
+.greet {
+  gap: 8px;
+  align-items: flex-start;
+  margin: 4px 6px calc(2px - env(safe-area-inset-top));
+}
+.greet .gri {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  margin-top: 1px;
+  background: none !important;
+  box-shadow: none;
+  color: var(--ink3);
+}
+.greet .gri svg {
+  width: 17px;
+  height: 17px;
+}
+.greet .gri.lo {
+  color: var(--good);
+}
+.greet .gri.hi {
+  color: #ff9f0a;
+}
+.greet p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink2);
+}
+.greet p b {
+  display: inline;
+  font-size: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* Tank-Tipp und Filter in einer Karte */
+#tCtl .tip.joined {
+  margin: 0 0 12px;
+  padding: 2px 2px 12px;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--ink3) 35%, transparent);
+  animation: none;
+}
+#tCtl .tip.joined::before,
+#tCtl .tip.joined::after {
+  display: none;
+}
+#tCtl .tip.joined.offtab {
+  display: none;
+}
+
+/* Tank-Tipp ruhiger: kleines getöntes Symbol, Untertitel in Textfarbe */
+#tip .ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--tc, #34c759) 16%, transparent) !important;
+  color: var(--tc, #34c759);
+}
+#tip .ic svg {
+  width: 20px;
+  height: 20px;
+}
+#tip.go {
+  --tc: var(--good);
+}
+#tip.mid {
+  --tc: #0a84ff;
+}
+#tip.wait {
+  --tc: #ff9f0a;
+}
+#tip .th2 em {
+  color: var(--ink2) !important;
+  font-weight: 600;
+}

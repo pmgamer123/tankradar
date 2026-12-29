@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-29.24';
+  const APP_VERSION = '2026-12-29.25';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2393,7 +2393,7 @@
       : reg === 'r12'
         ? 'Basis: 12-Uhr-Regel und ADAC – bald deine eigenen Daten.'
         : 'Basis: typischer Tagesverlauf laut ADAC – bald deine eigenen Daten.';
-    return { state, head, text, week, extra, extraT, goal, src, L, hr, now, win, chip };
+    return { state, head, text, week, extra, extraT, goal, src, L, hr, now, win, chip, nowCheap: k === 0 };
   }
   const ICONS = {
     go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',
@@ -2411,8 +2411,20 @@
   function renderTip() {
     const a = advice();
     const [h1, tag] = a.head.split(' – ');
-    const sub = [tag, a.state === 'go' ? `günstig ${a.chip}` : `günstiger ${a.chip}`].filter(Boolean).join(' · ');
-    $('tip').className = 'card g tip ' + a.state + (S.tipOpen ? '' : ' shut');
+    // „Jetzt tanken“ wegen Wochentief, obwohl die übliche günstige Zeit erst später kommt: dann nur das Wochentief nennen
+    const sub =
+      a.state === 'go'
+        ? a.nowCheap
+          ? [tag, `günstig ${a.chip}`].filter(Boolean).join(' · ')
+          : 'Günstigster Preis der Woche'
+        : `günstiger ${a.chip}`;
+    const el = $('tip');
+    el.className =
+      'card g tip ' +
+      a.state +
+      (S.tipOpen ? '' : ' shut') +
+      (el.parentElement?.closest('#tCtl') ? ' joined' : '') +
+      (S.tab && S.tab !== 'start' ? ' offtab' : '');
     $('tip').innerHTML =
       `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div class="tt2"><span>Tank-Tipp · ${time(a.now)} Uhr</span><b>${esc(h1)}</b><em>${esc(sub)}</em></div><i class="tchev" aria-hidden="true"></i></button>
     <p>${a.text}</p>
@@ -5277,8 +5289,11 @@
     const ord = homeOrder(),
       ts = $('tStart'),
       N = { tip: 'tip', hero: 'hero', favs: 'favWrap', lvl: 'lvl', list: 'tList', week: 'tMore' };
-    if (ord[0] === 'tip') {
-      $('tCtl').before($('tip'));
+    // Steht der Tipp ganz oben, teilt er sich die Karte mit Sorte & Filter
+    const joined = ord[0] === 'tip';
+    $('tip').classList.toggle('joined', joined);
+    if (joined) {
+      $('tCtl').querySelector('section').prepend($('tip'));
       ord.shift();
     }
     for (const k of ord) ts.appendChild($(N[k]));
@@ -6972,7 +6987,7 @@
         : h >= 11 && h < 17
           ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
           : '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
-    const html = `<span class="gri ${mood}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></span><div><b>${hi}</b><span>${txt}</span></div>`;
+    const html = `<span class="gri ${mood}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></span><p><b>${hi}.</b> ${txt}</p>`;
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
