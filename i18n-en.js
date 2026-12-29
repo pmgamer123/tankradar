@@ -182,6 +182,8 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'seit heute früh +# ct': 'since this morning +# ct',
+    'seit heute früh −# ct': 'since this morning −# ct',
     // ---------- Lohnt-sich-Karte neu, Darstellung
     'Lohnt sich – du sparst': 'Worth it – you save',
     'Teurer als die nächste': 'Pricier than the nearest',

@@ -11656,3 +11656,32 @@ a.srcr:active {
 .lkauto.on em::after {
   transform: translateX(20px);
 }
+
+/* Liste: Preis-Pfeil seit heute früh */
+.prl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.pda {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+}
+.pda svg {
+  width: 12px;
+  height: 12px;
+}
+.pda.up {
+  background: linear-gradient(160deg, #ff6b6b, #e0383e);
+  box-shadow: 0 3px 8px rgba(224, 56, 62, 0.35);
+}
+.pda.dn {
+  background: linear-gradient(160deg, #3ddc84, #11a85a);
+  box-shadow: 0 3px 8px rgba(17, 168, 90, 0.35);
+}

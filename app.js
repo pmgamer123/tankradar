@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-29.22';
+  const APP_VERSION = '2026-12-29.23';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2577,6 +2577,29 @@
     $('brSum').hidden = !(nh || nl);
     $('btnBrands').classList.toggle('on', !!(nh || nl));
   }
+  // Preis-Pfeil in der Liste: Preis jetzt gegenüber dem Preis, der heute um 0 Uhr galt
+  // (fehlt der, gegenüber dem ersten Preis von heute). Ergebnis in Cent, 0 = unverändert.
+  function dayTrend(r) {
+    if (r.cz || r.missing || !r.p) return 0;
+    const today = new Date().setHours(0, 0, 0, 0);
+    let base = null;
+    for (const p of stationSeries(r)) {
+      if (p.t <= today) base = p.v;
+      else {
+        if (base == null) base = p.v;
+        break;
+      }
+    }
+    return base ? Math.round((r.p + (r.dc || 0) - base) * 100) : 0;
+  }
+  function trendArrow(r) {
+    const d = dayTrend(r);
+    if (!d) return '';
+    const up = d > 0,
+      txt = `seit heute früh ${up ? '+' : '−'}${Math.abs(d)} ct`;
+    return `<i class="pda ${up ? 'up' : 'dn'}" role="img" aria-label="${txt}" title="${txt}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${up ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'}"/></svg></i>`;
+  }
+
   function trend(r) {
     if (r.cz) return '';
     if (st.demo && !r.at) {
@@ -4285,7 +4308,7 @@
           return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div>${(a => (a ? `<div class="ad">${esc(a)}</div>` : ''))(listAddr(r))}
       <div class="meta"><span>${distTxt(r)}</span></div>${ohSpan(r) || tags ? `<div class="ohrow">${ohSpan(r).replace('· ', '')}${tags}</div>` : ''}</div>
-      <div class="rt"><div class="pr">${priceTag(r)}</div>${sv}</div></button></li>`;
+      <div class="rt"><div class="prl">${trendArrow(r)}<div class="pr">${priceTag(r)}</div></div>${sv}</div></button></li>`;
         })
         .join('');
     const lk =
