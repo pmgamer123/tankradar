@@ -51,6 +51,9 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Ausstattung als Kacheln
+"Was es hier gibt": "What's here", "1 Extra": "1 extra",
+
 // ---------- Preisverlauf + Uhrzeit
 "Beste Uhrzeit": "Best time", "aus # Tagen nach Uhrzeit": "from # days by time of day", "aus # Tag nach Uhrzeit": "from # day by time of day",
 
