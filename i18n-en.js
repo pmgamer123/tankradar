@@ -51,6 +51,9 @@ const D = {
 "spart # €": "saves # €", "spart": "saves", "+# €": "+# €", "# € gesamt": "# € total", "# € teurer": "# € more", "# € teurer als die nächste": "# € more than the nearest",
 "teurer als die nächste": "more than the nearest", "teurer": "more expensive", "günstiger": "cheaper", "günstig": "cheap",
 "Weitere # anzeigen": "Show # more", "Alle # Tankstellen anzeigen": "Show all # stations", "Weniger anzeigen": "Show less",
+// ---------- Preisverlauf + Uhrzeit
+"Beste Uhrzeit": "Best time", "aus # Tagen nach Uhrzeit": "from # days by time of day", "aus # Tag nach Uhrzeit": "from # day by time of day",
+
 // ---------- Tschechien-Karte neu, Fahrt + Tankmenge
 "Wie viel tankst du?": "How much are you filling?", "bei # l": "at # l", "Tankmenge": "Amount",
 "#-Preis an der Säule gesehen?": "Seen the # price at the pump?", "Neuer #-Preis an der Säule?": "New # price at the pump?",
