@@ -1948,6 +1948,44 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 .cpgo .btn{display:flex!important;align-items:center;justify-content:center;gap:7px;height:52px;padding:0 12px;min-width:0}
 .cpgo .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpgo svg{flex:none;width:16px;height:16px}
+
+/* Startkarte: Preis-Panel */
+.hbx{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 14px 14px 18px;border-radius:24px;background:linear-gradient(150deg,color-mix(in srgb,var(--hk) 16%,transparent),color-mix(in srgb,var(--ink) 4%,transparent) 70%);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--hk) 35%,transparent)}
+.hbl{flex:1;min-width:0}
+.hfl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--hk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpr{margin-top:2px;font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.hpr sup{font-size:.42em;margin-left:2px;vertical-align:.95em}
+.hsv{display:inline-flex;align-items:center;gap:5px;margin-top:10px;height:28px;padding:0 11px;border-radius:14px;background:color-mix(in srgb,#34c759 20%,transparent);color:var(--good);font-size:14.5px;font-weight:800}
+.hsv svg{width:14px;height:14px}
+.hsv.ref{background:var(--fill);color:var(--ink2)}.hsv.bad{background:rgba(255,59,48,.14);color:var(--bad)}
+.hgo{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:84px;height:84px;border-radius:28px;background:linear-gradient(180deg,#4cd964,#28a745);color:#fff;font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(52,199,89,.38),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.hgo svg{width:20px;height:20px}
+.hgo:active{transform:scale(.92)}
+.hinf{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:20px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.hii{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--hk);box-shadow:0 4px 10px color-mix(in srgb,var(--hk) 35%,transparent)}
+.hii svg{width:18px;height:18px}
+.hit{min-width:0;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+.hit>b{display:block;font-size:14.5px;color:var(--ink);font-weight:700}
+.hit>span{display:block;font-size:12.5px;color:var(--ink3)}
+.hok{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 9px;border-radius:10px;font-style:normal;font-size:12px;font-weight:800;color:var(--good);background:var(--goodbg)}
+.hok svg{width:12px;height:12px}
+html.acc-mono .hgo{color:#fff}
+/* Option-Karten: Kacheln statt Leiste */
+.ocard{--oc:var(--accent);background:linear-gradient(160deg,color-mix(in srgb,var(--oc) 12%,transparent),transparent 55%),var(--fill)!important;padding:14px!important;border-radius:24px!important;box-shadow:inset 0 0 0 .5px var(--stroke)}
+.ohd{margin:0 2px 12px!important}
+.ohd .sico{width:34px!important;height:34px!important;border-radius:11px!important;box-shadow:0 4px 10px color-mix(in srgb,var(--oc) 30%,transparent)}
+.ohd .sico svg{width:19px!important;height:19px!important}
+.ohd b{flex:1;min-width:0;font-size:16.5px!important;font-weight:700!important}
+.ohd .ov{flex:none;font-size:13px;font-weight:800;color:var(--oc);background:color-mix(in srgb,var(--oc) 15%,transparent);padding:4px 10px;border-radius:11px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .25s}
+.ohd .ov.bump{animation:pop .4s both}
+.ocard .seg{display:grid!important;grid-template-columns:repeat(var(--n),1fr);gap:7px;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important}
+.ocard .seg>.th{display:none!important}
+.ocard .seg button{height:46px;border-radius:15px;background:var(--glass2);box-shadow:inset 0 0 0 .5px var(--stroke);font-size:14.5px;font-weight:700;color:var(--ink2);transition:background .25s,color .25s,transform .2s cubic-bezier(.32,.72,0,1),box-shadow .25s;padding:0 4px;white-space:nowrap}
+.ocard .seg button:active{transform:scale(.94)}
+.ocard .seg button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 88%,#fff),var(--oc));color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--oc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.ocard .note,.ocard .snote{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 0!important;padding-top:11px;border-top:.5px solid var(--stroke);font-size:12.5px!important;color:var(--ink3)!important}
+.ocard .note::before,.ocard .snote::before{content:"i";flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;font-style:italic;font-family:Georgia,serif;color:var(--oc);background:color-mix(in srgb,var(--oc) 15%,transparent);margin-top:1px}
+html.acc-mono .ocard .seg button[aria-pressed=true]{color:var(--onacc)}
 </style>
 </head>
 <body>
@@ -2085,7 +2123,7 @@ body.mapmode .greet,body.mapmode #greet{display:none}
 
 <script>
 {
-const APP_VERSION = '2026-12-29.6';
+const APP_VERSION = '2026-12-29.7';
 const EN = window.TR_LANG === 'en', LOC = EN ? 'en-GB' : 'de-DE', DEC = EN ? '.' : ',';
 const $ = id => document.getElementById(id);
 const nf = (min, max) => new Intl.NumberFormat(LOC, {minimumFractionDigits: min, maximumFractionDigits: max});
@@ -3660,10 +3698,19 @@ function heroPicks(rows, b, ref) {
 const HK = {best: 'Bester Deal', top: 'Am besten', cheap: 'Günstigste', near: 'Nächste', next: 'Zweitbeste'};
 const HKC = {best: '#34c759', top: '#34c759', cheap: '#30b0c7', near: '#0a84ff', next: '#ff9f0a'};
 const HKI = {best: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', top: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', cheap: '<path d="M12 4v16M6 14l6 6 6-6"/>', near: '<path d="M20 4 4 11l7 2 2 7z"/>', next: '<path d="M7 7h10v10M7 17 17 7"/>'};
+// Unterer Teil der Startkarte: Preis-Panel mit Los-Knopf und Info-Zeile
+const HMI = {best: '<path d="M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>', top: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', cheap: '<path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/>', near: '<path d="M20 4 4 11l7 2 2 7z"/>', next: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'};
+function heroBot(x) {
+  const r = x.r, sv = x.k === 'top' || r.isRef ? '<span class="hsv ref">nächste Tankstelle</span>' : r.save == null ? '' : r.save > .005 ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>spart ${eur(r.save)}</span>` : `<span class="hsv bad">${eur(-r.save)} teurer</span>`;
+  const m = heroMsg(x, st.best, st.rows.find(q => q.isRef), st.avg);
+  return `<div class="hbx"><div class="hbl"><span class="hfl">${FUEL[S.fuel]}${isCap(r) ? ' · amtl. Höchstpreis' : r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span><div class="hpr">${price(r.p)}</div>${sv}</div>
+    <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
+    <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div></div>`;
+}
 function heroMsg(x, b, ref, avg) {
   const r = x.r, also = x.also.map(k => HK[k].toLowerCase());
   const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
-  if (x.k === 'best') return `${also.length ? `<span class="hpill">✓ Auch die ${also.join(' & ')}</span>` : ''}<span class="hn">Vergleich: <b>${esc(title(ref))}</b> · ${wkm(ref)} · ${f0.format(S.liters)} l, inkl. Anfahrt</span>`;
+  if (x.k === 'best') return `<b>Gerechnet gegen ${esc(title(ref))}</b><span>die nächste Tankstelle · ${wkm(ref)} · ${f0.format(S.liters)} l inkl. Anfahrt</span>${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
   if (x.k === 'top') return 'Weiter fahren lohnt sich hier nicht – die nächste ist auch die beste Wahl.';
   if (x.k === 'cheap') { const d = avg - r.p; return `Der niedrigste Preis im Umkreis${d > .0005 ? ` – ${ct(d)} unter dem Schnitt` : ''}${b && r.id !== b.id && b.save != null && r.save != null && b.save - r.save > .005 ? `. Mit der Anfahrt sparst du bei ${esc(tname(b))} aber mehr.` : '.'}`; }
   if (x.k === 'near') { const d = r.p - (b?.p ?? r.p); return d > .0005 ? `Am schnellsten erreicht – ${ct(d)} teurer als ${esc(tname(b))}.` : 'Am schnellsten erreicht.'; }
@@ -3677,7 +3724,7 @@ function heroRender(hero, rows, b, ref, avg) {
   hero.style.setProperty('--hk', HKC[P[ix].k]);
   const hic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HKI[k]}</svg>`;
   hero.innerHTML = `<div class="htabs" role="tablist">${P.map((x, i) => `<button type="button" role="tab" class="${i === ix ? 'on' : ''}" data-i="${i}" aria-selected="${i === ix}" style="--hk:${HKC[x.k]}">${hic(x.k)}<span>${HK[x.k]}</span></button>`).join('')}<i class="hind"></i></div>
-    <div class="hsc" id="hsc">${P.map(x => `<div class="hsl" data-id="${esc(x.r.id)}" style="--hk:${HKC[x.k]}">${P.length < 2 ? `<p class="hkl">${hic(x.k)}${HK[x.k]}</p>` : ''}${xMain(x.r)}${xBot(x.r, x.k === 'top' ? '<span class="xsv ref">nächste Tankstelle</span>' : xSave(x.r))}<p class="msg hmsg"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg></i><span class="hmt">${heroMsg(x, b, ref, avg)}</span></p></div>`).join('')}</div>`;
+    <div class="hsc" id="hsc">${P.map(x => `<div class="hsl" data-id="${esc(x.r.id)}" style="--hk:${HKC[x.k]}">${P.length < 2 ? `<p class="hkl">${hic(x.k)}${HK[x.k]}</p>` : ''}${xMain(x.r)}${heroBot(x)}</div>`).join('')}</div>`;
   const sc = $('hsc'), tabs = hero.querySelectorAll('.htabs button'), ind = hero.querySelector('.hind');
   const mark = (i, f) => { tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); }); if (P[i]) hero.style.setProperty('--hk', HKC[P[i].k]); const t = tabs[i]; if (t) { ind.style.width = t.offsetWidth + 'px'; ind.style.transform = `translateX(${t.offsetLeft}px)`; } };
   const pos = () => { const w = sc.clientWidth || 1; const f = sc.scrollLeft / w; const a = Math.floor(f), bb = Math.min(P.length - 1, a + 1), t = f - a; const A = tabs[a], B = tabs[bb]; if (A && B) { ind.style.width = (A.offsetWidth + (B.offsetWidth - A.offsetWidth) * t) + 'px'; ind.style.transform = `translateX(${A.offsetLeft + (B.offsetLeft - A.offsetLeft) * t}px)`; } const i = Math.round(f); if (i !== st.heroI) { st.heroI = i; hero.dataset.id = P[i]?.r.id || ''; tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); }); } };
@@ -3763,10 +3810,12 @@ let lastFocus = null;
 // Kopfzeile im Sheet: Zurück-Taste und kleiner Titel beim Scrollen (wie in iOS)
 function sheetNav() {
   const pg = sheet.dataset.mode === 'settings' ? $('sheetBody').querySelector('.spg:not([hidden])') : null;
-  const sub = pg && pg.dataset.pg !== 'main';
+  const bk = sheet.dataset.mode !== 'settings' && sheet.dataset.back; // Unterseite aus den Einstellungen (z. B. Rabatte)
+  const sub = pg && pg.dataset.pg !== 'main' || !!bk;
   $('sheetBack').hidden = !sub;
-  $('sheetTitle').textContent = pg?.querySelector('h2')?.textContent || '';
-  $('grab').classList.toggle('ttl', !!pg && sheet.scrollTop > 46);
+  const h2 = pg?.querySelector('h2') || (bk ? $('sheetBody').querySelector('h2') : null);
+  $('sheetTitle').textContent = h2?.textContent || '';
+  $('grab').classList.toggle('ttl', !!h2 && sheet.scrollTop > 46);
 }
 function openSheet(html, label) {
   html = EF(html);
@@ -3781,6 +3830,7 @@ function openSheet(html, label) {
   setTimeout(() => $('sheetX').focus({preventScroll: true}), 60);
 }
 function closeSheet() {
+  delete sheet.dataset.back;
   sheet.classList.remove('on'); $('scrim').classList.remove('on'); document.body.classList.remove('lock', 'sheeton', 'sheetdrag'); document.body.style.removeProperty('--bs');
   sheet.style.transform = '';
   if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
@@ -4330,6 +4380,7 @@ function optCards() {
     const ic = OPTI[x.id];
     const card = document.createElement('div'); card.className = 'ocard';
     card.innerHTML = `<div class="ohd">${ic ? ARI(ic[0], ic[1]) : ''}<b>${l.innerHTML}</b></div>`;
+    if (ic && !x.matches('.acc') && !/^#(8e8e93|636366|98989d|aeaeb2|8a8a8e)$/i.test(ic[0])) card.style.setProperty('--oc', ic[0]);
     l.replaceWith(card); card.appendChild(holder); if (nt) card.appendChild(nt);
   });
 }
@@ -4353,6 +4404,7 @@ function choiceLists() {
   }
 }
 function showSettings(pg) {
+  delete sheet.dataset.back;
   sheet.dataset.mode = 'settings'; sheet.dataset.key = apiKey(); sheet.dataset.reload = ''; sheet._mainY = 0;
   const html = `
     <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
@@ -4546,8 +4598,8 @@ function showSettings(pg) {
     save(); compute(); render(); autoSum();
   };
   autoSum(); carBar();
-  $('costBtn')?.addEventListener('click', () => showCost());
-  $('discBtn')?.addEventListener('click', () => showDisc());
+  $('costBtn')?.addEventListener('click', () => { sheet.dataset.back = 'auto'; showCost(); });
+  $('discBtn')?.addEventListener('click', () => { sheet.dataset.back = 'auto'; showDisc(); });
   $('famBtn')?.addEventListener('click', () => shareFamily());
   $('carBar').addEventListener('click', e => {
     const b = e.target.closest('[data-car]');
@@ -5497,7 +5549,7 @@ $('banner').addEventListener('click', e => { if (e.target.closest('[data-act=set
 $('scrim').addEventListener('click', closeSheet);
 $('sheetX').addEventListener('click', closeSheet);
 $('tip').addEventListener('click', e => { if (!e.target.closest('#tipT')) return; S.tipOpen = !S.tipOpen; save(); renderTip(); });
-$('sheetBack').addEventListener('click', () => $('sheetBody').querySelector('.spg:not([hidden]) .sback')?.click());
+$('sheetBack').addEventListener('click', () => { if (sheet.dataset.mode !== 'settings' && sheet.dataset.back) { const b = sheet.dataset.back; delete sheet.dataset.back; showSettings(b); return; } $('sheetBody').querySelector('.spg:not([hidden]) .sback')?.click(); });
 sheet.addEventListener('scroll', () => { if (sheet.dataset.mode === 'settings') $('grab').classList.toggle('ttl', sheet.scrollTop > 46); }, {passive: true});
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
 
