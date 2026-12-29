@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-29.25';
+  const APP_VERSION = '2026-12-29.26';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2573,6 +2573,9 @@
           ? S.pos.label +
             (S.pos.gps && !st.geoOk && S.gpsAt && Date.now() - S.gpsAt > 5 * 60e3 ? ` · ${agoTxt(S.gpsAt)}` : '')
           : 'Kein Standort';
+    // Der Ort steht in der Suchleiste: „Dein Standort“ bei GPS, „Gewählter Ort“ nach einer Suche
+    $('locK').textContent = S.pos && !S.pos.gps && !st.locating ? 'Gewählter Ort' : 'Dein Standort';
+    $('loc').classList.toggle('none', !S.pos && !st.locating);
     const live = !!(S.pos && S.pos.gps && watchId != null);
     $('locLive').hidden = !live;
     $('loc').classList.toggle('live', live);
@@ -5398,6 +5401,8 @@
     'Rechts unter dem Preis': ['#34c759', '<path d="M4 7h16M4 12h10M4 17h6"/>'],
     'App-Symbol': ['#5856d6', '<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M10 9h4v6h-4z"/>'],
     Karte: ['#30b0c7', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
+    'Anzeige & Karte': ['#30b0c7', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
+    Liste: ['#007aff', '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
     Einstellungen: [
       '#0a84ff',
       '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',
@@ -5478,6 +5483,8 @@
             n = n.nextElementSibling;
           }
         }
+        // Ein Regler direkt unter der Leiste gehört mit in die Karte (z. B. Sorte & Umkreis beim Start)
+        if (kind === 'seg' && holder.nextElementSibling?.matches('.rng1')) moves.push(holder.nextElementSibling);
         const last = moves[moves.length - 1];
         const nt = last.nextElementSibling?.matches('.note:not(.chhid), .snote') ? last.nextElementSibling : null;
         const ic = OPTI[x.id] || OPTL[lbl];
@@ -5615,7 +5622,6 @@
       ],
       S.round ? 'rt' : 'one'
     )}
-    <details class="smore"><summary><span>Weitere Optionen</span><i aria-hidden="true"></i></summary>
     <p class="sub-lbl">„Bester Deal“ erst ab</p>
     ${segH(
       'minSeg',
@@ -5652,7 +5658,6 @@
       String(S.kmCost || 0)
     )}
     <p class="note">Zusätzlich zum Sprit: Abnutzung von Reifen, Bremsen & Co. für jeden Kilometer Anfahrt.</p>
-    </details>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <div class="pvc" id="lookPrev"></div>
@@ -5666,25 +5671,6 @@
       ],
       S.lang || 'auto'
     )}
-    <p class="sub-lbl">Navigation</p>
-    ${segH(
-      'navSeg',
-      [
-        ['apple', 'Apple Karten'],
-        ['google', 'Google Maps'],
-      ],
-      NAVS[S.nav] ? S.nav : 'apple'
-    )}
-    <p class="note">Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.</p>
-    <details class="smore"><summary><span>Weitere Optionen</span><i aria-hidden="true"></i></summary>
-    <p class="sub-lbl">App-Symbol</p>
-    <div class="icr" id="icRow">${Object.entries(APPIC)
-      .map(
-        ([k, n]) =>
-          `<button type="button" data-v="${k}" aria-pressed="${(S.icon || 'std') === k}"><img src="${icoSrc(k, 180)}" alt="" width="60" height="60"><span>${n}</span></button>`
-      )
-      .join('')}</div>
-    <p class="note">iPhone übernimmt das Symbol, wenn du Tankradar neu zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Das alte Symbol vorher löschen.</p>
     <p class="sub-lbl">Beim Öffnen zeigen</p>
     ${segH(
       'startSeg',
@@ -5696,12 +5682,28 @@
       ],
       S.startTab || 'last'
     )}
-    <div class="set" style="margin-top:12px">
+    <p class="sub-lbl">Navigation</p>
+    ${segH(
+      'navSeg',
+      [
+        ['apple', 'Apple Karten'],
+        ['google', 'Google Maps'],
+      ],
+      NAVS[S.nav] ? S.nav : 'apple'
+    )}
+    <p class="note">Diese App öffnet sich, wenn du auf „Los“ oder „Route“ tippst.</p>
+    <p class="sub-lbl">App-Symbol</p>
+    <div class="icr" id="icRow">${Object.entries(APPIC)
+      .map(
+        ([k, n]) =>
+          `<button type="button" data-v="${k}" aria-pressed="${(S.icon || 'std') === k}"><img src="${icoSrc(k, 180)}" alt="" width="60" height="60"><span>${n}</span></button>`
+      )
+      .join('')}</div>
+    <p class="note">iPhone übernimmt das Symbol, wenn du Tankradar neu zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Das alte Symbol vorher löschen.</p>
+    <p class="sub-lbl">Anzeige & Karte</p>
+    <div class="set">
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
       ${tgl('osmA', 'Ausstattung anzeigen', 'Shop, Waschanlage & Co. aus OpenStreetMap', S.osmA !== false)}
-    </div>
-    <p class="sub-lbl">Karte</p>
-    <div class="set">
       ${tgl('mapCol', 'Preis-Farben', 'Grün = günstig, Rot = teuer', S.mapCol !== false)}
       ${tgl('rangeC', 'Reichweite zeigen', 'Kreis, wie weit dein Tank noch reicht', S.rangeC !== false)}
     </div>
@@ -5711,7 +5713,6 @@
       ${tgl('sound', 'Töne', 'Leiser Klick bei Aktionen', !!S.sound)}
       ${tgl('calm', 'Weniger Bewegung', 'Schaltet Animationen ab', !!S.calm)}
     </div>
-    </details>
     </div>
     <div class="spg" data-pg="liste" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Liste & Anzeige</h2><p class="lead">So zeigt Tankradar die Tankstellen in der Liste.</p>
     <div class="pvc" id="listPrev"></div>
@@ -5736,16 +5737,14 @@
       ],
       S.distMode || 'both'
     )}
-    <div class="set" style="margin-top:22px">
+    <p class="sub-lbl">Liste</p>
+    <div class="set">
       ${tgl('open', 'Nur geöffnete Tankstellen', 'Geschlossene werden ausgeblendet', S.open !== false)}
       ${tgl('favTop', 'Favoriten zuerst', 'Deine Favoriten stehen oben in der Liste', !!S.favTop)}
-    </div>
-    <details class="smore"><summary><span>Weitere Optionen</span><i aria-hidden="true"></i></summary>
-    <div class="set">
       ${tgl('compact', 'Kompakte Liste', 'Kleinere Zeilen – mehr Tankstellen auf einen Blick', !!S.compact)}
       ${tgl('hideNoP', 'Ohne Preis ausblenden', 'Favoriten, die gerade keinen Preis melden, werden nicht angezeigt', !!S.hideNoP)}
     </div>
-    <p class="sub-lbl">Beim Start</p>
+    <p class="sub-lbl">Beim Start: Sorte & Umkreis</p>
     ${segH(
       'fuelSet',
       [
@@ -5757,7 +5756,6 @@
     )}
     <div class="set rng1"><div class="rng"><div class="row"><label for="sRad">Umkreis</label><output id="sRadOut">${S.rad} km</output></div>
       <input id="sRad" type="range" min="1" max="50" step="1" value="${S.rad}" style="--p:${((S.rad - 1) / 49) * 100}%"></div></div>
-    </details>
     </div>
     <div class="spg" data-pg="start" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Startseite</h2><p class="lead">So ist deine Startseite aufgebaut – von oben nach unten.</p>
     ${startPrev()}

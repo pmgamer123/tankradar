@@ -170,6 +170,10 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Beim Start: Sorte & Umkreis': 'On start: fuel & radius',
+    'Anzeige & Karte': 'Display & map',
+    Liste: 'List',
+    'Gewählter Ort': 'Chosen place',
     'Guten Morgen.': 'Good morning.',
     'Hallo.': 'Hello.',
     'Guten Abend.': 'Good evening.',
@@ -200,7 +204,6 @@
     'Tankerkönig ist gerade nicht erreichbar – du siehst die Preise von # Uhr.':
       'Tankerkönig cannot be reached right now – showing prices from #.',
     'seit heute früh +# ct': 'since this morning +# ct',
-    'Weitere Optionen': 'More options',
     Bedienung: 'Controls',
     'seit heute früh −# ct': 'since this morning −# ct',
     // ---------- Lohnt-sich-Karte neu, Darstellung

@@ -60,7 +60,6 @@
   <header class="hd">
     <div>
       <h1>Tankradar</h1>
-      <p class="loc" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="locLbl">Standort wird gesucht…</span><b class="lv" id="locLive" hidden>LIVE</b></p>
     </div>
     <div class="hdb"><button class="ib g" id="btnDrive" aria-label="Fahrmodus"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.9 4.5h6.2c1 0 1.8.6 2.1 1.5l1.5 4.1c1.2.4 2 1.5 2 2.8v3.6c0 .7-.5 1.2-1.2 1.2H4.5c-.7 0-1.2-.5-1.2-1.2v-3.6c0-1.3.8-2.4 2-2.8L6.8 6c.3-.9 1.1-1.5 2.1-1.5Zm-.6 2.1L7.1 9.9h9.8l-1.2-3.3c-.1-.3-.4-.5-.7-.5H9c-.3 0-.6.2-.7.5ZM5.9 13.5a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0Zm9.6 0a1.3 1.3 0 1 0 2.6 0 1.3 1.3 0 1 0-2.6 0ZM10 13.1c-.4 0-.7.3-.7.7s.3.7.7.7h4c.4 0 .7-.3.7-.7s-.3-.7-.7-.7h-4Z"/><rect x="4.6" y="17.2" width="3.6" height="2.6" rx="1.1"/><rect x="15.8" y="17.2" width="3.6" height="2.6" rx="1.1"/></svg></button>
     <button class="ib g" id="btnSet" aria-label="Einstellungen">
@@ -74,6 +73,7 @@
     <form class="search g" id="searchForm" role="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Ort, PLZ oder Adresse" aria-label="Ort suchen">
+      <label for="q" class="loc" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="lt"><small id="locK">Dein Standort</small><span class="ln"><span id="locLbl">Standort wird gesucht…</span><b class="lv" id="locLive" hidden>LIVE</b></span></span></label>
       <button type="button" class="gps" id="btnLoc" aria-label="Aktuellen Standort verwenden">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z"/></svg>
       </button>
