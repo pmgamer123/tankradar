@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.43';
+  const APP_VERSION = '2026-12-30.45';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -149,24 +149,27 @@
         } catch {}
       } else
         try {
-          // iPhone (ab iOS 18): Klick auf einen frischen, unsichtbaren Schalter löst einen kurzen Tick aus.
-          // Muss direkt im Tipp passieren; der Schalter wird jedes Mal neu angelegt und gleich wieder entfernt.
-          const l = document.createElement('label');
-          l.setAttribute('aria-hidden', 'true');
-          l.style.display = 'none';
-          const i = document.createElement('input');
-          i.type = 'checkbox';
-          i.setAttribute('switch', '');
-          l.appendChild(i);
-          document.head.appendChild(l);
-          l.click();
-          l.remove();
-          if (kind === 'ok')
-            setTimeout(() => {
-              document.head.appendChild(l);
-              l.click();
-              l.remove();
-            }, 90);
+          // iPhone (ab iOS 18): Klick auf einen unsichtbaren Schalter löst einen kurzen Tick aus.
+          // Der Schalter muss wirklich auf der Seite stehen (nicht display:none) und der Klick direkt im Tipp passieren.
+          const tick = () => {
+            const l = document.createElement('label');
+            l.setAttribute('aria-hidden', 'true');
+            l.style.cssText =
+              'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none;z-index:-1';
+            const i = document.createElement('input');
+            i.type = 'checkbox';
+            i.tabIndex = -1;
+            i.setAttribute('switch', '');
+            l.appendChild(i);
+            // Klick nicht an die übrigen Klick-Handler der App weitergeben
+            l.addEventListener('click', e => e.stopPropagation());
+            i.addEventListener('click', e => e.stopPropagation());
+            document.body.appendChild(l);
+            l.click();
+            setTimeout(() => l.remove(), 400);
+          };
+          tick();
+          if (kind === 'ok') setTimeout(tick, 90);
         } catch {}
     }
     if (S.sound)
@@ -1311,6 +1314,8 @@
       .map(x => ({ ...czStation(x), dist: hav(pos.lat, pos.lng, x.lat, x.lng) }))
       .filter(x => x.dist <= maxKm);
   }
+  const CAPI =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>';
   const isCap = r => !!(r && r.cz && r.cap && r.cap[S.fuel]);
   const priceTag = r => (isCap(r) ? `<span class="mx">${EN ? 'max.' : 'bis'}</span>` : '') + price(r.p);
 
@@ -2467,7 +2472,9 @@
       else text = `Geht schon – am günstigsten ist es meist <strong>${win}</strong>.`;
     }
     // Wochenvergleich aus eigenen Daten
-    let week = '';
+    let week = '',
+      weekT = '',
+      weekK = '';
     const pts = areaSeries().filter(p => p.t > Date.now() - 7 * DAY);
     if (!st.demo && st.cheap && pts.length >= 4 && pts[pts.length - 1].t - pts[0].t > DAY) {
       const lo = Math.min(...pts.map(p => p.v)),
@@ -2486,6 +2493,15 @@
             : d === 0
               ? '↔️ Der beste Preis in deiner Nähe liegt genau auf deinem 7-Tage-Schnitt.'
               : `${d < 0 ? '📉' : '📈'} Der beste Preis in deiner Nähe liegt ${Math.abs(d)} ct ${d < 0 ? 'unter' : 'über'} deinem 7-Tage-Schnitt.`;
+      // Kurzform für die Karte
+      [weekT, weekK] =
+        st.cheap <= lo + 0.005
+          ? ['So günstig wie seit 7 Tagen nicht', 'dn']
+          : st.cheap >= hi - 0.005 && hi - lo > 0.03
+            ? ['Teuer für diese Woche', 'up']
+            : d === 0
+              ? ['Genau im 7-Tage-Schnitt', 'eq']
+              : [`${Math.abs(d)} ct ${d < 0 ? 'unter' : 'über'} dem 7-Tage-Schnitt`, d < 0 ? 'dn' : 'up'];
     }
     let goal = '';
     if (st.hits && st.hits.length) {
@@ -2510,12 +2526,47 @@
       : reg === 'r12'
         ? 'Basis: 12-Uhr-Regel und ADAC – bald deine eigenen Daten.'
         : 'Basis: typischer Tagesverlauf laut ADAC – bald deine eigenen Daten.';
-    return { state, head, text, week, extra, extraT, goal, src, L, hr, now, win, chip, nowCheap: k === 0 };
+    const srcS = own
+      ? `${own.n} Preise · ${own.days} ${own.days === 1 ? 'Tag' : 'Tage'}`
+      : reg === 'r12'
+        ? '12-Uhr-Regel & ADAC'
+        : 'Tagesverlauf laut ADAC';
+    const extraS = extra
+      ? EN
+        ? `From 1 January about 17 ct/l more – filling up before New Year saves ≈ ${eur(0.17 * S.liters)}`
+        : `Ab 1. Januar rund 17 ct/l teurer – vor Silvester volltanken spart ≈ ${eur(0.17 * S.liters)}`
+      : '';
+    return {
+      state,
+      head,
+      text,
+      week,
+      weekT,
+      weekK,
+      extra,
+      extraT,
+      extraS,
+      goal,
+      src,
+      srcS,
+      L,
+      hr,
+      now,
+      win,
+      chip,
+      nowCheap: k === 0,
+    };
   }
   const ICONS = {
     go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>',
     mid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
     wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>',
+  };
+  const TINSVG = {
+    dn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8M21 11v6h-6"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8M21 13V7h-6"/></svg>',
+    eq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>',
+    rb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg>',
   };
   function tipBars(a, cls) {
     const L = a.L,
@@ -2545,13 +2596,16 @@
       (el.parentElement?.closest('#tCtl') ? ' joined' : '') +
       (S.tab && S.tab !== 'start' ? ' offtab' : '');
     $('tip').innerHTML =
-      `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div class="tt2"><span>Tank-Tipp · ${time(a.now)} Uhr</span><b>${esc(h1)}</b><em>${esc(sub)}</em></div><i class="tchev" aria-hidden="true"></i></button>
-    <p>${a.text}</p>
-    ${tipBars(a, 'big')}
-    <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
-    <div class="tleg" aria-hidden="true"><span><i class="g"></i>meist günstig</span><span><i class="o"></i>meist teuer</span><span><i class="n"></i>jetzt</span></div>
-    ${a.week || a.extra ? `<div class="tmore">${a.week ? `<p>${esc(a.week)}</p>` : ''}${a.extra ? `<div class="xnote xbox"><b>⏳ ${esc(a.extraT)}</b><span>${esc(a.extra)}</span></div>` : ''}</div>` : ''}
-    <p class="src">${esc(a.src)}</p>`;
+      `<button type="button" class="th2" id="tipT" aria-expanded="${!!S.tipOpen}"><div class="ic">${ICONS[a.state]}</div><div class="tt2"><span>Tank-Tipp · ${time(a.now)}</span><b>${esc(h1)}</b><em>${esc(sub)}</em></div><i class="tchev" aria-hidden="true"></i></button>
+    <p class="ttx">${a.text}</p>
+    <div class="tchart">${tipBars(a, 'big')}
+    <div class="dayl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
+    ${
+      a.weekT || a.extraT
+        ? `<div class="tinfo">${a.weekT ? `<div class="tin ${a.weekK}"><i>${TINSVG[a.weekK]}</i><span><b>${esc(a.weekT)}</b><small>Bester Preis in deiner Nähe</small></span></div>` : ''}${a.extraT ? `<div class="tin rb"><i>${TINSVG.rb}</i><span><b>${esc(a.extraT)}</b><small>${esc(a.extraS)}</small></span></div>` : ''}</div>`
+        : ''
+    }
+    <div class="tfoot"><span><i class="g"></i>günstig</span><span><i class="o"></i>teuer</span><span class="tsrc">${esc(a.srcS)}</span></div>`;
   }
 
   /* ---------- Diagramm ---------- */
@@ -3529,7 +3583,7 @@
         : r.isRef
           ? '<span class="sv2 ref">nächste Tankstelle</span>'
           : r.save > 0.005
-            ? `<span class="sv2">spart ${eur(r.save)}</span>`
+            ? `<span class="sv2">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
             : `<span class="sv2 bad">${eur(-r.save)} teurer</span>`;
       card =
         head +
@@ -3616,7 +3670,7 @@
       : r.isRef
         ? '<span class="xsv ref">nächste Tankstelle</span>'
         : r.save > 0.005
-          ? `<span class="xsv">spart ${eur(r.save)}</span>`
+          ? `<span class="xsv">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
           : `<span class="xsv bad">${eur(-r.save)} teurer</span>`;
   function xMain(r) {
     const o = openInfo(r);
@@ -3863,7 +3917,7 @@
           ) => `<div class="rti ${i === 0 ? 'top1' : ''}"><div class="tp">${logo(title(c))}<div class="who"><b>${esc(tname(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b>
         <span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}${R != null && !reach(c) ? ' · <span style="color:var(--bad)">nicht mehr in Reichweite</span>' : bestReach && c === bestReach ? ' · <span style="color:var(--good)">günstigste in Reichweite</span>' : ''}</span>
         <span>${esc(addr(c))} ${ohSpan(c)}</span></div>
-        <div class="rt"><div class="pr">${priceTag({ ...c, cap: c.cap })}</div>${c.save > 0.005 ? `<span class="sv good">spart ${eur(c.save)}</span>` : `<span class="sv bad">+${eur(-c.save)}</span>`}</div></div>
+        <div class="rt"><div class="pr">${priceTag({ ...c, cap: c.cap })}</div>${c.save > 0.005 ? `<span class="sv good">${isCap(c) ? 'spart mind.' : 'spart'} ${eur(c.save)}</span>` : `<span class="sv bad">+${eur(-c.save)}</span>`}</div></div>
         <div class="acts"><a class="btn pri" href="${gm(c)}" target="_blank" rel="noopener">Route mit Stopp</a><a class="btn" href="${navUrl(c)}" target="_blank" rel="noopener">${NAVS[S.nav] || 'Apple Karten'}</a></div></div>`
         )
         .join('')}
@@ -3932,7 +3986,7 @@
           : r.save == null
             ? ''
             : r.save > 0.005
-              ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>spart ${eur(r.save)}</span>`
+              ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
               : `<span class="hsv bad">${eur(-r.save)} teurer</span>`;
     const m = heroMsg(
       x,
@@ -3940,7 +3994,7 @@
       st.rows.find(q => q.isRef),
       st.avg
     );
-    return `<div class="hbx"><div class="hbl"><span class="hfl">${FUEL[S.fuel]}${isCap(r) ? ' · Amtlicher Höchstpreis' : r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span><div class="hpr">${price(r.p)}</div>${sv}</div>
+    return `<div class="hbx"><div class="hbl">${isCap(r) ? `<span class="capb">${CAPI}<span><b>Höchstpreis vom Staat</b><small>vor Ort meist günstiger</small></span></span>` : `<span class="hfl">${FUEL[S.fuel]}${r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span>`}<div class="hpr">${isCap(r) ? `<span class="hbis">${EN ? 'max.' : 'bis'}</span>` : ''}${price(r.p)}</div>${sv}</div>
     <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
     <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div></div>`;
   }
@@ -4037,7 +4091,7 @@
     return r.isRef
       ? `<span class="sv ref">nächste</span>`
       : r.save > 0.005
-        ? `<span class="sv good">spart ${eur(r.save)}</span>`
+        ? `<span class="sv good">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
         : `<span class="sv bad">+${eur(-r.save)}</span>`;
   }
   // Startkarte, wenn keine Tankstelle passt: Grund nennen und den nächsten Schritt anbieten
@@ -4417,13 +4471,13 @@
           const tags =
             (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') +
             (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') +
-            (isCap(r) ? '<span class="tag cap">Höchstpreis</span>' : '') +
+            (isCap(r) ? `<span class="capn">${CAPI}vor Ort oft günstiger</span>` : '') +
             (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') +
             (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
           return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div>${(a => (a ? `<div class="ad">${esc(a)}</div>` : ''))(listAddr(r))}
       <div class="meta"><span>${distTxt(r)}</span></div>${ohSpan(r) || tags ? `<div class="ohrow">${ohSpan(r).replace('· ', '')}${tags}</div>` : ''}</div>
-      <div class="rt"><div class="prl">${trendArrow(r)}<div class="pr">${priceTag(r)}</div></div>${sv}</div></button></li>`;
+      <div class="rt">${isCap(r) ? '<span class="capl">Höchstpreis</span>' : ''}<div class="prl">${trendArrow(r)}<div class="pr">${priceTag(r)}</div></div>${sv}</div></button></li>`;
         })
         .join('');
     const lk =
@@ -7442,7 +7496,7 @@
     ${
       b
         ? `<a class="mbig g" href="${navUrl(b)}" target="_blank" rel="noopener"><span class="mk">${st.best && b === st.best ? 'Bester Deal' : 'Am besten'}</span><div class="mrow">${logo(title(b), 'lg')}<div><b>${esc(tname(b))}</b><small>${distTxt(b)}</small></div></div>
-      <div class="mpr"><b>${priceTag(b)}</b>${b.save > 0.005 ? `<em>spart ${eur(b.save)}</em>` : ''}</div><span class="mgo">Los ${GOSVG}</span></a>
+      <div class="mpr"><b>${priceTag(b)}</b>${b.save > 0.005 ? `<em>${isCap(b) ? 'spart mind.' : 'spart'} ${eur(b.save)}</em>` : ''}</div><span class="mgo">Los ${GOSVG}</span></a>
       ${alt.map(([k, r]) => `<a class="malt g" href="${navUrl(r)}" target="_blank" rel="noopener"><span>${k}</span><b>${esc(tname(r))}</b><em>${priceTag(r)}</em></a>`).join('')}`
         : `<div class="mbig g mld"><span class="spin"></span>${st.loading ? 'Preise werden geladen …' : 'Noch keine Tankstellen'}</div>`
     }
@@ -7777,7 +7831,7 @@
               : r.isRef
                 ? `<span class="sv ref">nächste</span>`
                 : r.save > 0.005
-                  ? `<span class="sv good">spart ${eur(r.save)}</span>`
+                  ? `<span class="sv good">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
                   : `<span class="sv bad">+${eur(-r.save)}</span>`;
           return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}</div>${listAddr(r) ? `<div class="ad">${esc(listAddr(r))}</div>` : ''}
@@ -8272,7 +8326,7 @@
     card.innerHTML = `<div class="xhead"><span class="lbl">${tag} · ${i + 1} von ${n}</span><span class="xnav"><span class="xcap">${nav(-1, 'Vorherige', i === 0)}<i aria-hidden="true"></i>${nav(1, 'Nächste', i === n - 1)}</span><button type="button" class="xpv x" id="mcX" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
     <div class="xmain">${logo(title(c), 'lg')}<div class="who"><b>${esc(tname(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b><span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}</span>${out ? '<span class="xoh no">Nicht mehr in Reichweite</span>' : ''}</div></div>
     <div class="rtbar" aria-hidden="true"><i style="width:${prog}%"></i><b style="left:${prog}%"></b><span>Start</span><span>${esc(R.dest.label)}</span></div>
-    <div class="xbot"><div class="xl"><div class="xpr">${priceTag(c)}</div>${c.save > 0.005 ? `<span class="xsv">spart ${eur(c.save)}</span>` : `<span class="xsv bad">${eur(-c.save)} teurer</span>`}</div><div class="xbtns"><a class="xgo" href="${gm}" target="_blank" rel="noopener">Stopp${GOSVG}</a></div></div>`;
+    <div class="xbot"><div class="xl"><div class="xpr">${priceTag(c)}</div>${c.save > 0.005 ? `<span class="xsv">${isCap(c) ? 'spart mind.' : 'spart'} ${eur(c.save)}</span>` : `<span class="xsv bad">${eur(-c.save)} teurer</span>`}</div><div class="xbtns"><a class="xgo" href="${gm}" target="_blank" rel="noopener">Stopp${GOSVG}</a></div></div>`;
     card.hidden = false;
     declutter();
     if (!keep) mapFocus(c);
