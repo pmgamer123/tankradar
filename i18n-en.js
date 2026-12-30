@@ -170,6 +170,11 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Vibration testen': 'Test vibration',
+    'Haptik ist ausgeschaltet': 'Haptics are turned off',
+    'Kurz vibriert?': 'Did it vibrate?',
+    'Nichts gespürt? Am iPhone unter Einstellungen › Töne & Haptik die System-Haptik einschalten.':
+      'Felt nothing? On your iPhone, turn on System Haptics under Settings › Sounds & Haptics.',
     'Update bereit': 'Update ready',
     'Neue Version von Tankradar': 'A new version of Tankradar',
     Laden: 'Load',

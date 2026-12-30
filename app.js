@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.38';
+  const APP_VERSION = '2026-12-30.39';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4987,7 +4987,7 @@
   };
   const tgl = (k, label, sub, on, attr = 'data-k') => {
     const ic = TGI[k];
-    return `<div${ic ? ' class="ti"' : ''}>${ic ? ARI(ic[0], ic[1]) : ''}<label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
+    return `<div${ic ? ' class="ti"' : ''}>${ic ? ARI(ic[0], ic[1]) : ''}<label for="t_${k}">${label}${sub ? `<small>${sub}</small>` : ''}</label><input id="t_${k}" type="checkbox" switch class="sw" ${attr}="${k}" ${on ? 'checked' : ''}></div>`;
   };
   const CARDS = [
     ['tip', 'Tank-Tipp'],
@@ -5615,6 +5615,24 @@
         moves.forEach(m => card.appendChild(m));
         if (nt) card.appendChild(nt);
       });
+    // Mehrere Auswahl-Karten direkt hintereinander werden zu einer gemeinsamen Karte
+    $('sheetBody')
+      .querySelectorAll('.spg')
+      .forEach(pg => {
+        const one = el => el?.matches?.('.ocard') && !/\bok-/.test(el.className);
+        [...pg.children].forEach(c => {
+          if (!one(c) || one(c.previousElementSibling) || !one(c.nextElementSibling)) return;
+          const w = document.createElement('div');
+          w.className = 'ocwrap';
+          c.before(w);
+          let n = c;
+          while (one(n)) {
+            const nx = n.nextElementSibling;
+            w.appendChild(n);
+            n = nx;
+          }
+        });
+      });
   }
   // Einstellungen mit Erklärung: Liste mit Häkchen
   function choiceLists() {
@@ -5820,6 +5838,7 @@
     <p class="sub-lbl">Bedienung</p>
     <div class="set">
       ${tgl('haptic', 'Haptik', 'Kurzes Vibrieren beim Umschalten und Speichern', S.haptic !== false)}
+      <button type="button" class="haptest" id="hapTest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>Vibration testen</button>
       ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen', !!S.sound)}
       ${tgl('calm', 'Weniger Bewegung', 'Ruhiger, ohne Animationen', !!S.calm)}
     </div>
@@ -6116,6 +6135,16 @@
       e.target.style.setProperty('--p', ((S.rad - 1) / 49) * 100 + '%');
       sheet.dataset.reload = '1';
       save();
+    });
+    $('hapTest')?.addEventListener('click', () => {
+      if (S.haptic === false) return toast('Haptik ist ausgeschaltet');
+      hapT = 0;
+      haptic();
+      toast(
+        navigator.vibrate
+          ? 'Kurz vibriert?'
+          : 'Nichts gespürt? Am iPhone unter Einstellungen › Töne & Haptik die System-Haptik einschalten.'
+      );
     });
     $('sheetBody').addEventListener('change', e => {
       const t = e.target;
@@ -8971,7 +9000,8 @@
   async function checkUpdate() {
     if (updOffered || !/^https?:/.test(location.protocol)) return;
     try {
-      const t = await fetch('index.html?v=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''));
+      // Die Versionsnummer steht in app.js
+      const t = await fetch('app.js?v=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''));
       const v = (t.match(/const APP_VERSION = '([^']+)'/) || [])[1];
       if (v && v !== APP_VERSION) {
         updOffered = true;
