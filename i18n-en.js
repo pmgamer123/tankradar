@@ -172,6 +172,7 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Kurzes Tippen gespürt? Dann klappt die Haptik.': 'Felt a short tap? Then haptics work.',
     'Nichts gespürt? Manche iOS-Versionen erlauben Web-Apps kein Vibrieren.':
       'Felt nothing? Some iOS versions don’t let web apps vibrate.',
     'vor Ort oft günstiger': 'often cheaper on site',

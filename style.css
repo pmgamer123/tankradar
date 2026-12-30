@@ -6458,11 +6458,6 @@ html.dark .lpr .r .sv {
 .spg.in .lkm.d .scr {
   animation-delay: 0.24s;
 }
-.tg > .sico,
-.tg .sico,
-.tg .lfl {
-  animation: pop 0.42s cubic-bezier(0.32, 0.72, 0, 1);
-}
 .chl [aria-checked='true'] i {
   animation: pop 0.36s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -12709,4 +12704,37 @@ html.calm .empty {
   .empty {
     transition: none;
   }
+}
+
+/* Echter Schalter im Test-Knopf: unsichtbar, aber vorhanden */
+.haptest {
+  position: relative;
+  cursor: pointer;
+}
+.hapsw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+/* Schalter wie am iPhone: Knopf gleitet ohne Nachfedern und wird beim Drücken etwas breiter */
+.sw {
+  transition:
+    background 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.3s;
+}
+.sw::after {
+  transition:
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sw:active::after {
+  width: 33px;
+}
+.sw:checked:active::after {
+  transform: translateX(14px);
 }

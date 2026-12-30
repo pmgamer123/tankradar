@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.46';
+  const APP_VERSION = '2026-12-30.47';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3425,23 +3425,23 @@
   }
   const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
   // Höhe von a nach b gleiten lassen (Inhalt während der Animation abschneiden)
-  function grow(el, a, b, ms = 380) {
+  function grow(el, a, b, ms = 380, easing = EASE) {
     el.style.overflow = 'hidden';
-    const an = el.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: ms, easing: EASE });
+    const an = el.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: ms, easing });
     an.addEventListener('finish', () => (el.style.overflow = ''));
     return an;
   }
   // Neue Inhalte nacheinander leicht von oben einblenden
-  function fadeKids(list, d0 = 70) {
+  function fadeKids(list, d0 = 70, step = 40, ms = 320) {
     list.forEach((c, i) =>
       c.animate(
         [
-          { opacity: 0, transform: 'translateY(-6px)' },
+          { opacity: 0, transform: 'translateY(-8px)' },
           { opacity: 1, transform: 'none' },
         ],
         {
-          duration: 320,
-          delay: d0 + i * 40,
+          duration: ms,
+          delay: d0 + i * step,
           easing: 'ease-out',
           fill: 'backwards',
         }
@@ -5967,7 +5967,7 @@
     <p class="sub-lbl">Bedienung</p>
     <div class="set">
       ${tgl('haptic', 'Haptik', 'Kurzes Vibrieren beim Umschalten und Speichern', S.haptic !== false)}
-      <button type="button" class="haptest" id="hapTest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>Vibration testen</button>
+      <label class="haptest" id="hapTest"><input type="checkbox" switch class="hapsw" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>Vibration testen</label>
       ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen', !!S.sound)}
       ${tgl('calm', 'Weniger Bewegung', 'Ruhiger, ohne Animationen', !!S.calm)}
     </div>
@@ -6127,16 +6127,6 @@
     });
     tipPrev();
     setPrevs();
-    if (!$('sheetBody')._tgH) {
-      $('sheetBody')._tgH = 1;
-      $('sheetBody').addEventListener('change', e => {
-        const r = e.target.closest('.ti, .spr, .lcard');
-        if (!r) return;
-        r.classList.remove('tg');
-        void r.offsetWidth;
-        r.classList.add('tg');
-      });
-    }
     if (!$('sheetBody')._pvH) {
       $('sheetBody')._pvH = 1;
       const sb = $('sheetBody'),
@@ -6266,14 +6256,16 @@
       save();
     });
     $('verChk')?.addEventListener('click', () => checkUpdate(true));
-    $('hapTest')?.addEventListener('click', () => {
-      if (S.haptic === false) return toast('Haptik ist ausgeschaltet');
-      hapT = 0;
-      haptic();
-      toast(
-        navigator.vibrate ? 'Kurz vibriert?' : 'Nichts gespürt? Manche iOS-Versionen erlauben Web-Apps kein Vibrieren.'
-      );
-    });
+    // Test: Der Finger tippt direkt auf einen echten (unsichtbaren) iPhone-Schalter – so vibriert iOS am zuverlässigsten
+    $('hapTest')
+      ?.querySelector('input')
+      .addEventListener('change', () => {
+        if (navigator.vibrate) {
+          hapT = 0;
+          haptic();
+        }
+        toast(navigator.vibrate ? 'Kurz vibriert?' : 'Kurzes Tippen gespürt? Dann klappt die Haptik.');
+      });
     $('sheetBody').addEventListener('change', e => {
       const t = e.target;
       if (t.dataset.k) {
@@ -8827,24 +8819,28 @@
     const h0 = el.offsetHeight;
     if (open) {
       renderTip();
-      grow(el, h0, el.offsetHeight);
-      fadeKids([...el.children].slice(1));
+      grow(el, h0, el.offsetHeight, 560, 'cubic-bezier(0.22, 1, 0.36, 1)');
+      fadeKids([...el.children].slice(1), 120, 60, 460);
       el.querySelector('.tchev')?.animate(
         [{ transform: 'rotate(45deg)' }, { transform: 'rotate(-135deg) translate(-2px, -2px)' }],
-        { duration: 340, easing: EASE }
+        { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
       );
     } else {
       el.classList.add('shut');
       const h1 = el.offsetHeight;
       el.classList.remove('shut');
-      [...el.children]
-        .slice(1)
-        .forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }));
+      [...el.children].slice(1).forEach(c =>
+        c.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], {
+          duration: 240,
+          easing: 'ease-in',
+          fill: 'forwards',
+        })
+      );
       el.querySelector('.tchev')?.animate(
         [{ transform: 'rotate(-135deg) translate(-2px, -2px)' }, { transform: 'rotate(45deg)' }],
-        { duration: 300, easing: EASE, fill: 'forwards' }
+        { duration: 460, easing: EASE, fill: 'forwards' }
       );
-      grow(el, h0, h1, 300).onfinish = () => renderTip();
+      grow(el, h0, h1, 460, 'cubic-bezier(0.4, 0, 0.2, 1)').onfinish = () => renderTip();
     }
   });
   // Auf- und Zuklappen von <details>: Höhe gleitet, Inhalt blendet weich ein
