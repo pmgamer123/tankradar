@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.31';
+  const APP_VERSION = '2026-12-30.32';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -371,7 +371,7 @@
   /* ---------- Farben der Kopfkarte aus dem Logo ---------- */
   // Die häufigste kräftige Farbe im Logo wird zum Verlauf der Kopfkarte; zu helle Farben
   // (Shell-Gelb, JET-Gelb) werden so weit abgedunkelt, dass weiße Schrift lesbar bleibt.
-  const HC = load('tankradar-hc2', {});
+  const HC = load('tankradar-hc4', {});
   const rgb2hsl = (r, g, b) => {
     ((r /= 255), (g /= 255), (b /= 255));
     const mx = Math.max(r, g, b),
@@ -408,30 +408,28 @@
   const onWhite = c => 1.05 / (lum(c) + 0.05);
   // So weit abdunkeln, bis weiße Schrift den gewünschten Kontrast hat; Gelb wird dabei
   // Richtung Orange gedreht, damit es nicht oliv wird
-  const deepen = (c, want) => {
+  const deepen = (c, want, sat) => {
     let [h, s2, l] = rgb2hsl(...c);
-    s2 = Math.min(0.82, Math.max(s2, 0.55));
+    s2 = sat ?? s2;
     let out = hsl2rgb(h, s2, l);
     for (let i = 0; i < 40 && onWhite(out) < want; i++) {
       l -= 0.015;
-      if (h > 38 && h < 75) h -= 0.8;
+      if (h > 38 && h < 75) h -= 0.35;
       out = hsl2rgb(h, s2, l);
     }
     return out;
   };
   const hdist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
   const css = c => `rgb(${c.join(' ')})`;
-  function heroVars([c1, c2]) {
-    const h1 = rgb2hsl(...c1)[0];
-    // Zweite Logofarbe nur im Verlauf, wenn sie farblich passt – sonst als Leuchten in der Ecke
-    const near = c2 && hdist(h1, rgb2hsl(...c2)[0]) <= 100;
-    const [s2, l] = rgb2hsl(...c1).slice(1);
-    const end = near ? c2 : hsl2rgb((h1 + 345) % 360, s2, l * 0.8);
-    const [a, b] = lum(c1) >= lum(end) ? [c1, end] : [end, c1];
-    const top = deepen(a, 3),
-      bot = deepen(b, 5.4),
-      glow = c2 && !near ? c2 : hsl2rgb((h1 + 30) % 360, 0.9, 0.6);
-    return `--hc1:${css(top)};--hc2:${css(bot)};--hc3:${css(glow)}`;
+  // Verlauf in der Hauptfarbe des Logos: Farbton bleibt, nur so weit abgedunkelt,
+  // dass weiße Schrift lesbar ist; die Durchsicht kommt aus style.css
+  function heroVars([c1]) {
+    let [h, s1, l] = rgb2hsl(...c1);
+    s1 = Math.min(0.9, Math.max(0.55, s1));
+    l = Math.min(0.55, Math.max(0.42, l));
+    const main = deepen(hsl2rgb(h, s1, l), 2.2, s1),
+      deep = hsl2rgb(rgb2hsl(...main)[0], s1, rgb2hsl(...main)[2] * 0.62);
+    return `--hc1:${css(main)};--hc2:${css(deep)};--hc3:${css(main)}`;
   }
   function logoCols(src) {
     return new Promise(res => {
@@ -479,10 +477,10 @@
       im.src = src;
     });
   }
-  // Ohne Logo bleibt die Kopfkarte im ruhigen App-Blau
+  // Ohne Logo: die Farbe des Platzhalter-Logos, genauso gedämpft
   const heroStyle = n => {
     const f = logoFile(n);
-    return f && HC[f] ? HC[f] : '';
+    return f && HC[f] ? HC[f] : heroVars([hsl2rgb(hue(n), 0.8, 0.5), null]);
   };
   function heroTint(n, el) {
     const f = logoFile(n);
@@ -490,10 +488,9 @@
     logoCols(`logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}`).then(c => {
       if (!c) return;
       HC[f] = heroVars(c);
-      store('tankradar-hc2', HC);
+      store('tankradar-hc4', HC);
       if (!el.isConnected) return;
       el.style.cssText = HC[f];
-      el.classList.add('bc');
     });
   }
   const dropLogo = img => {
@@ -4562,7 +4559,7 @@
     const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
     const k = NAVS[S.nav] ? S.nav : 'apple';
     const html = `
-    <div class="dhero${heroStyle(title(r)) ? ' bc' : ''}" id="dHero" style="${heroStyle(title(r))}"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
+    <div class="dhero bc" id="dHero" style="${heroStyle(title(r))}"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills dmeta">${open}<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-5.5h7.4l1.8 5.5"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg>${way2}</span></div>
     <div class="dvp dprice">
       <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? trTxt : st.at ? `<em class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Stand ${ago(st.at)}</em>` : ''}</small></div>
