@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.35';
+  const APP_VERSION = '2026-12-30.37';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -97,6 +97,7 @@
     }
   })();
   let S = { ...DEF, ...load('tankradar', {}) };
+  delete S.icon; // früher wählbares App-Symbol
 
   // Tankerkönig-API-Key der App. Er steckt in einer Web-App ohnehin im Browser,
   // deshalb liegt er hier offen. Eigener Key: https://onboarding.tankerkoenig.de
@@ -190,13 +191,7 @@
     },
     true
   );
-  const APPIC = { std: 'Standard', night: 'Nacht', black: 'Schwarz', green: 'Grün', orange: 'Orange' };
-  const icoSrc = (k, sz) => (k && k !== 'std' ? `icon-${k}-${sz}.png` : `icon-${sz}.png`);
-  function applyIcon() {
-    const k = S.icon || 'std';
-    document.querySelector('link[rel=apple-touch-icon]')?.setAttribute('href', icoSrc(k, 180));
-    document.querySelector('link[rel=icon]')?.setAttribute('href', icoSrc(k, 192));
-  }
+
   function applyTheme() {
     const h = document.documentElement;
     h.classList.toggle('dark', S.theme === 'dark');
@@ -5515,7 +5510,6 @@
       '<path d="M5 19c0-6 14-4 14-12"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
     ],
     'Rechts unter dem Preis': ['#34c759', '<path d="M4 7h16M4 12h10M4 17h6"/>'],
-    'App-Symbol': ['#5856d6', '<rect x="5" y="5" width="14" height="14" rx="4"/><path d="M10 9h4v6h-4z"/>'],
     Karte: ['#30b0c7', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
     'Anzeige & Karte': ['#30b0c7', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>'],
     Liste: ['#007aff', '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'],
@@ -5580,7 +5574,7 @@
           ? 'seg'
           : chl
             ? 'chl'
-            : x.matches('.icr') || (x.matches('.set') && pgk !== 'main')
+            : x.matches('.set') && pgk !== 'main'
               ? 'grp'
               : '';
         if (!kind) return;
@@ -5808,14 +5802,6 @@
       NAVS[S.nav] ? S.nav : 'apple'
     )}
     <p class="note">Damit startet die Navigation, wenn du auf „Los“ oder „Route“ tippst.</p>
-    <p class="sub-lbl">App-Symbol</p>
-    <div class="icr" id="icRow">${Object.entries(APPIC)
-      .map(
-        ([k, n]) =>
-          `<button type="button" data-v="${k}" aria-pressed="${(S.icon || 'std') === k}"><img src="${icoSrc(k, 180)}" alt="" width="60" height="60"><span>${n}</span></button>`
-      )
-      .join('')}</div>
-    <p class="note">Dein iPhone übernimmt das neue Symbol, wenn du Tankradar noch einmal zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Lösch vorher das alte.</p>
     <p class="sub-lbl">Anzeige & Karte</p>
     <div class="set">
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
@@ -6115,17 +6101,6 @@
     seg('fuelSet', v => {
       S.fuel = v;
       sheet.dataset.reload = '1';
-    });
-    $('icRow').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      S.icon = b.dataset.v;
-      save();
-      applyIcon();
-      $('icRow')
-        .querySelectorAll('button')
-        .forEach(x => x.setAttribute('aria-pressed', x === b));
-      toast('App-Symbol gewählt – jetzt neu zum Home-Bildschirm hinzufügen');
     });
     $('sRad').addEventListener('input', e => {
       S.rad = +e.target.value;
@@ -6561,27 +6536,40 @@
   }
   function showPrivacy() {
     sheet.dataset.mode = 'info';
+    const ico = p =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    const tile = (bg, p) => `<i class="srci" style="background:${bg}">${ico(p)}</i>`;
+    const row = (t, name, what) => `<div class="srcr">${t}<span class="srct"><b>${name}</b><small>${what}</small></span></div>`;
+    const NO = (p, b, sm) => `<div class="pvn"><i>${ico(p)}<em>${ico('<path d="M5 19 19 5"/>')}</em></i><b>${b}</b><small>${sm}</small></div>`;
     openSheet(
-      `<h2>Datenschutz</h2><div class="prose">
-    <p><b>Kurz gesagt:</b> Kein Konto, keine Werbung, kein Tracking – und kein Server, der etwas über dich sammelt.</p>
-    <p><b>Was auf deinem Gerät gespeichert wird:</b> Einstellungen, Favoriten, Orte und Preisverlauf. Alles bleibt auf deinem Gerät – außer du teilst selbst ein Backup.</p>
-    <p><b>Dein Standort</b> nutzt Tankradar nur mit deiner Erlaubnis und nur, solange die App offen ist.</p>
-    <p><b>Welche Dienste dein Gerät direkt abfragt</b> (sie sehen – wie bei jeder Website – deine IP-Adresse und die Suchanfrage):</p>
-    <ul>
-      <li>Tankerkönig – Preise und Öffnungszeiten in Deutschland</li>
-      <li>E-Control – Preise in Österreich (nur in Grenznähe, abschaltbar)</li>
-      <li>OpenStreetMap Nominatim – Ortssuche und Ortsname zu deinem Standort</li>
-      <li>OSRM-Routing (project-osrm.org) – Fahrstrecke und Fahrzeit</li>
-      <li>OpenStreetMap-Kartenkacheln – nur im Bereich Karte und im Fahrmodus</li>
-      <li>OpenStreetMap Overpass – Ausstattung einer Tankstelle (Shop, Waschanlage …), nur wenn du sie öffnest</li>
-      <li>GitHub Pages – stellt die App bereit; tschechische Höchstpreise und Tankstellen kommen als Datei von dort</li>
-    </ul>
-    <p><b>Alles löschen:</b> Einstellungen › Deine Daten › Alles löschen, oder die Website-Daten in den Einstellungen deines Browsers entfernen.</p>
-    <p class="note">Alle Preise und Öffnungszeiten ohne Gewähr.</p></div>
+      `<div class="srch"><i class="srcbig pvbig">${ico('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>')}</i>
+      <h2>Datenschutz</h2><p>Deine Daten gehören dir. Tankradar sammelt nichts über dich.</p></div>
+    <div class="pvns">
+      ${NO('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', 'Kein Konto', 'Ohne Anmeldung')}
+      ${NO('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15l2.5-6 2.5 6M8 13h3M15 9v6h1.5a2.5 2.5 0 0 0 0-5H15"/>', 'Keine Werbung', 'Nirgends')}
+      ${NO('<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>', 'Kein Tracking', 'Keine Analyse')}
+    </div>
+    <p class="scap">Auf deinem iPhone</p>
+    <div class="srcg">
+      ${row(tile('linear-gradient(145deg,#5ac8fa,#007aff)', '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'), 'Bleibt auf deinem Gerät', 'Einstellungen, Favoriten, Orte und Preisverlauf. Nichts davon geht an einen Server – außer du teilst selbst ein Backup.')}
+      ${row(tile('linear-gradient(145deg,#34c759,#1f9e44)', '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'), 'Dein Standort', 'Nur mit deiner Erlaubnis und nur, solange die App offen ist.')}
+    </div>
+    <p class="scap">Diese Dienste fragt dein Gerät direkt</p>
+    <div class="srcg">
+      ${row(`<i class="srci srcf srcf-de" aria-hidden="true"></i>`, 'Tankerkönig', 'Preise und Öffnungszeiten in Deutschland')}
+      ${row(`<i class="srci srcf srcf-at" aria-hidden="true"></i>`, 'E-Control', 'Preise in Österreich – nur in Grenznähe, abschaltbar')}
+      ${row(tile('linear-gradient(145deg,#7ebc6f,#3f8f3a)', '<path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'), 'OpenStreetMap', 'Ortssuche, Karte im Kartenbereich und Fahrmodus, Ausstattung einer Tankstelle, wenn du sie öffnest')}
+      ${row(tile('linear-gradient(145deg,#ff9f0a,#e06a00)', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>'), 'OSRM', 'Fahrstrecke und Fahrzeit')}
+      ${row(tile('linear-gradient(145deg,#636366,#2c2c2e)', '<path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>'), 'GitHub Pages', 'Stellt die App bereit, dazu die Daten für Tschechien')}
+    </div>
+    <div class="srcn">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')}<p><b>Wie bei jeder Website</b>Diese Dienste sehen deine IP-Adresse und die jeweilige Anfrage – mehr nicht.</p></div>
+    <button type="button" class="srow pvdel" id="privDel"><i class="srci" style="background:linear-gradient(145deg,#ff6961,#e5322d)">${ico('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}</i><span class="srct"><b>Alles löschen</b><small>${S.onb ? 'Einstellungen › Daten & Backup' : 'Oder die Website-Daten im Browser entfernen'}</small></span></button>
+    <p class="note pvft">Alle Preise und Öffnungszeiten ohne Gewähr.</p>
     <button type="button" class="btn wbtn2" id="infoBack">Zurück</button>`,
       'Datenschutz'
     );
     $('infoBack').addEventListener('click', () => (S.onb ? showSettings() : showWelcome()));
+    $('privDel').addEventListener('click', () => (S.onb ? showSettings('daten') : showWelcome()));
   }
   function showSources() {
     sheet.dataset.mode = 'info';
@@ -7618,7 +7606,6 @@
     }
     goPlace({ lat: o.lat, lng: o.lng, label: o.n });
   }
-  applyIcon();
   navigator.serviceWorker?.addEventListener('message', e => {
     if (e.data?.open) {
       st.openId = { id: e.data.open, tries: 1 };

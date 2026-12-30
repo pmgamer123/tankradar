@@ -170,6 +170,26 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Deine Daten gehören dir. Tankradar sammelt nichts über dich.': 'Your data belongs to you. Tankradar collects nothing about you.',
+    'Kein Konto': 'No account',
+    'Ohne Anmeldung': 'No sign-up',
+    'Keine Werbung': 'No ads',
+    'Nirgends': 'Anywhere',
+    'Kein Tracking': 'No tracking',
+    'Keine Analyse': 'No analytics',
+    'Auf deinem iPhone': 'On your iPhone',
+    'Einstellungen, Favoriten, Orte und Preisverlauf. Nichts davon geht an einen Server – außer du teilst selbst ein Backup.': 'Settings, favourites, places and price history. None of it goes to a server – unless you share a backup yourself.',
+    'Nur mit deiner Erlaubnis und nur, solange die App offen ist.': 'Only with your permission and only while the app is open.',
+    'Diese Dienste fragt dein Gerät direkt': 'Services your device contacts directly',
+    'Preise und Öffnungszeiten in Deutschland': 'Prices and opening hours in Germany',
+    'Preise in Österreich – nur in Grenznähe, abschaltbar': 'Prices in Austria – only near the border, can be turned off',
+    'Ortssuche, Karte im Kartenbereich und Fahrmodus, Ausstattung einer Tankstelle, wenn du sie öffnest': 'Place search, the map in the Map tab and drive mode, a station\'s amenities when you open it',
+    'Stellt die App bereit, dazu die Daten für Tschechien': 'Hosts the app, plus the data for Czechia',
+    'Wie bei jeder Website': 'Like any website',
+    'Diese Dienste sehen deine IP-Adresse und die jeweilige Anfrage – mehr nicht.': 'These services see your IP address and the request itself – nothing more.',
+    'Alles löschen': 'Delete everything',
+    'Einstellungen › Daten & Backup': 'Settings › Data & backup',
+    'Oder die Website-Daten im Browser entfernen': 'Or remove the website data in your browser',
     'günstiger als beim letzten Preis': 'cheaper than the last price',
     'teurer als beim letzten Preis': 'more than the last price',
     'Stand #': 'As of #',
@@ -244,8 +264,6 @@
     'Blendet Favoriten aus, die gerade keinen Preis melden': "Hides favourites that aren't reporting a price right now",
     'Gilt für alle Sorten und auch beim Planen einer Strecke. In der Detailansicht steht der Rabatt direkt beim Preis.':
       'Applies to all fuels and to route planning. In the details the discount is shown right next to the price.',
-    'Dein iPhone übernimmt das neue Symbol, wenn du Tankradar noch einmal zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Lösch vorher das alte.':
-      'Your iPhone uses the new icon once you add Tankradar to the Home Screen again (Share → Add to Home Screen). Delete the old one first.',
     'Wie voll ist dein Tank? Dann zeigt dir Tankradar, wo du spätestens tanken musst.':
       'How full is your tank? Then Tankradar shows where you need to fill up at the latest.',
     'Laut OpenStreetMap. Dort ist nicht jede Tankstelle vollständig eingetragen – gezeigt werden nur sichere Treffer.':
@@ -468,12 +486,9 @@
     'Tank leer': 'Tank empty',
     'Wie voll ist dein Tank? Dann sage ich dir, wo du spätestens tanken musst.':
       "How full is your tank? Then I'll tell you where to fill up at the latest.",
-    'App-Symbol': 'App icon',
     Standard: 'Default',
     Nacht: 'Night',
     Schwarz: 'Black',
-    'iPhone übernimmt das Symbol, wenn du Tankradar neu zum Home-Bildschirm hinzufügst (Teilen → Zum Home-Bildschirm). Das alte Symbol vorher löschen.':
-      'iPhone uses the icon when you add Tankradar to the Home Screen again (Share → Add to Home Screen). Delete the old icon first.',
     'Tankkarten & Rabatte': 'Fuel cards & discounts',
     'Eigene Rabatte, z. B. −2 ct bei Aral': 'Your own discounts, e.g. −2 ct at Aral',
     'Trag ein, wo du günstiger tankst – Tankradar rechnet den Rabatt in alle Preise ein.':
@@ -511,8 +526,6 @@
     Rot: 'Red',
     Gold: 'Gold',
     Braun: 'Brown',
-    'App-Symbol gewählt – jetzt neu zum Home-Bildschirm hinzufügen':
-      'Icon chosen – now add it to the Home Screen again',
     'Amtlicher Höchstpreis': 'Official maximum price',
     'Preis-Wecker': 'Price alert',
     'Sag Bescheid, wenn es günstig wird': 'Let me know when it gets cheap',

@@ -8777,50 +8777,6 @@ html.mini #mapCard {
   color: #dc2626;
 }
 
-/* App-Symbol */
-.icr {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
-  padding: 12px;
-  background: var(--fill);
-  border-radius: 18px;
-  margin-top: 8px;
-}
-.icr button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  padding: 0;
-  color: var(--ink2);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.icr img {
-  width: 100%;
-  max-width: 58px;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 24%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 0.25s;
-}
-.icr button[aria-pressed='true'] img {
-  box-shadow:
-    0 0 0 2.5px var(--glass2),
-    0 0 0 5px var(--accent);
-  transform: scale(1.04);
-}
-.icr button[aria-pressed='true'] span {
-  color: var(--ink);
-}
-.icr button:active img {
-  transform: scale(0.9);
-}
 /* Rabatte */
 .dlist {
   display: flex;
@@ -9735,25 +9691,29 @@ body.mapmode #greet {
   font-weight: 700 !important;
 }
 
+/* Auswahl in Karten: eine zusammenhängende Leiste, gewählte Option als farbige Pille */
 .ocard .seg {
   display: grid !important;
-  grid-template-columns: repeat(var(--n), 1fr);
-  gap: 7px;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 2px;
   height: auto !important;
-  padding: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
+  padding: 4px !important;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent) !important;
+  box-shadow: inset 0 0 0 0.5px var(--stroke) !important;
 }
 .ocard .seg > .th {
   display: none !important;
 }
 .ocard .seg button {
-  height: 46px;
-  border-radius: 15px;
-  background: var(--glass2);
-  box-shadow: inset 0 0 0 0.5px var(--stroke);
-  font-size: 14.5px;
-  font-weight: 700;
+  height: 40px;
+  min-width: 0;
+  border-radius: 13px;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--ink2);
   transition:
     background 0.25s,
@@ -9762,15 +9722,18 @@ body.mapmode #greet {
     box-shadow 0.25s;
   padding: 0 4px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ocard .seg button:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 .ocard .seg button[aria-pressed='true'] {
   background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 88%, #fff), var(--oc));
   color: #fff;
+  font-weight: 750;
   box-shadow:
-    0 6px 16px color-mix(in srgb, var(--oc) 35%, transparent),
+    0 4px 12px color-mix(in srgb, var(--oc) 30%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .ocard .note,
@@ -9820,11 +9783,6 @@ body.mapmode #greet {
 .ocard.ok-chl .chl button[aria-checked='true'] b {
   color: var(--oc);
   font-weight: 700;
-}
-.ocard.ok-grp .icr {
-  background: none;
-  padding: 2px 0 0;
-  margin: 0;
 }
 
 /* Beste Uhrzeit */
@@ -12029,15 +11987,12 @@ body.mapmode .mapleg:not([hidden]) {
 }
 .dhero.bc .dva .btn.pri {
   color: var(--ink) !important;
-  background: linear-gradient(
-    158deg,
-    color-mix(in srgb, var(--hc1) 40%, rgba(255, 255, 255, 0.3)),
-    color-mix(in srgb, var(--hc1) 30%, rgba(255, 255, 255, 0.22))
-  ) !important;
+  background: color-mix(in srgb, var(--hc1) 10%, var(--hf)) !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--hc1) 50%, rgba(255, 255, 255, 0.3)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 8px 20px color-mix(in srgb, var(--hc1) 20%, transparent) !important;
+    var(--hs),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .dhero.bc .dva .btn.pri svg {
   color: color-mix(in srgb, var(--hc1) 80%, var(--ink));
@@ -12054,4 +12009,87 @@ body.mapmode .mapleg:not([hidden]) {
 }
 .dhero.bc .dvo.din {
   color: var(--ink3);
+}
+
+/* Datenschutz */
+.srcbig.pvbig {
+  background: linear-gradient(145deg, #34c759, #1f9e44);
+  box-shadow:
+    0 10px 26px rgba(52, 199, 89, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.pvns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.pvn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 6px 12px;
+  border-radius: 20px;
+  background: var(--fill);
+  text-align: center;
+}
+.pvn > i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  color: #34c759;
+  background: color-mix(in srgb, #34c759 16%, transparent);
+}
+.pvn > i svg {
+  width: 20px;
+  height: 20px;
+}
+.pvn > i em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #34c759;
+}
+.pvn > i em svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+.pvn b {
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.pvn small {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.srow.pvdel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 13px 14px;
+  border-radius: 22px;
+  background: var(--fill);
+  color: var(--ink);
+  text-align: left;
+}
+.srow.pvdel .srct b {
+  color: #ff453a;
+}
+.srow.pvdel:active {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.note.pvft {
+  text-align: center;
+  margin-top: 14px;
 }
