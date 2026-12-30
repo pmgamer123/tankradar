@@ -419,7 +419,6 @@
     }
     return out;
   };
-  const hdist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
   const css = c => `rgb(${c.join(' ')})`;
   // Verlauf in der Hauptfarbe des Logos: Farbton bleibt, nur so weit abgedunkelt,
   // dass weiße Schrift lesbar ist; die Durchsicht kommt aus style.css
