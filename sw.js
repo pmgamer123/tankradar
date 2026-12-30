@@ -1,5 +1,5 @@
 // Tankradar: App offline verfügbar machen, Marken-Logos zwischenspeichern
-const C = 'tankradar-v114';
+const C = 'tankradar-v115';
 const CORE = [
   './',
   'index.html',

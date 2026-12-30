@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.47';
+  const APP_VERSION = '2026-12-30.48';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -147,30 +147,8 @@
         try {
           navigator.vibrate(kind === 'ok' ? [12, 50, 12] : 9);
         } catch {}
-      } else
-        try {
-          // iPhone (ab iOS 18): Klick auf einen unsichtbaren Schalter löst einen kurzen Tick aus.
-          // Der Schalter muss wirklich auf der Seite stehen (nicht display:none) und der Klick direkt im Tipp passieren.
-          const tick = () => {
-            const l = document.createElement('label');
-            l.setAttribute('aria-hidden', 'true');
-            l.style.cssText =
-              'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none;z-index:-1';
-            const i = document.createElement('input');
-            i.type = 'checkbox';
-            i.tabIndex = -1;
-            i.setAttribute('switch', '');
-            l.appendChild(i);
-            // Klick nicht an die übrigen Klick-Handler der App weitergeben
-            l.addEventListener('click', e => e.stopPropagation());
-            i.addEventListener('click', e => e.stopPropagation());
-            document.body.appendChild(l);
-            l.click();
-            setTimeout(() => l.remove(), 400);
-          };
-          tick();
-          if (kind === 'ok') setTimeout(tick, 90);
-        } catch {}
+      }
+      // iPhone: siehe hapWire() – dort tippt der Finger selbst auf einen unsichtbaren Schalter
     }
     if (S.sound)
       try {
@@ -189,6 +167,58 @@
         o.stop(t + 0.2);
       } catch {}
   }
+  /* iPhone-Haptik: iOS vibriert in Web-Apps nur, wenn der Finger wirklich einen Schalter umlegt.
+     Darum liegt in jedem Knopf ein unsichtbarer echter Schalter (<label><input switch>) über dem Inhalt.
+     Der Tipp landet auf dem Label (und läuft wie gewohnt zum Knopf hoch), der Schalter kippt – und iOS tickt. */
+  const HAPOV = !navigator.vibrate || localStorage.getItem('tankradar-hapov') === '1';
+  function hapScan() {
+    hapScan.q = 0;
+    document.documentElement.classList.toggle('nohap', S.haptic === false);
+    document
+      .querySelectorAll('button:not([data-hp]), a[href]:not([data-hp]), .chip.tg input:not([switch])')
+      .forEach(b => {
+        if (b.tagName === 'INPUT') return b.setAttribute('switch', '');
+        b.dataset.hp = '1';
+        // Nicht in Knöpfen, die selbst Eingaben oder Links enthalten
+        if (b.parentElement?.closest('a, label, button') || b.querySelector('button, input, select, textarea, a'))
+          return;
+        if (getComputedStyle(b).position === 'static') {
+          // Absolut platzierte Kinder würden sich sonst an diesem Knopf ausrichten
+          const absKid = [...b.querySelectorAll('*')].some(x => /absolute|fixed/.test(getComputedStyle(x).position));
+          const absPseudo = ['::before', '::after'].some(p => getComputedStyle(b, p).position === 'absolute');
+          if (absKid || absPseudo) return;
+          b.style.position = 'relative';
+        }
+        const l = document.createElement('label');
+        l.className = 'hpov';
+        l.setAttribute('aria-hidden', 'true');
+        const i = document.createElement('input');
+        i.type = 'checkbox';
+        i.tabIndex = -1;
+        i.setAttribute('switch', '');
+        // Der Klick des Schalters selbst soll nicht noch einmal beim Knopf ankommen
+        i.addEventListener('click', e => e.stopPropagation());
+        i.addEventListener('change', e => e.stopPropagation());
+        l.appendChild(i);
+        b.appendChild(l);
+      });
+  }
+  function hapWire() {
+    if (!HAPOV) return;
+    hapScan();
+    // Links: Der Tipp landet auf dem Label, also den Link danach selbst öffnen (wenn kein Handler das verhindert hat)
+    document.addEventListener('click', e => {
+      const a = e.target.closest?.('a[href] > .hpov')?.parentElement;
+      if (!a || e.defaultPrevented) return;
+      e.preventDefault();
+      if (a.target === '_blank') window.open(a.href, '_blank', 'noopener');
+      else location.href = a.href;
+    });
+    new MutationObserver(() => {
+      if (!hapScan.q) hapScan.q = requestAnimationFrame(hapScan);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  setTimeout(hapWire, 0);
   document.addEventListener(
     'click',
     e => {
@@ -4079,6 +4109,7 @@
         ind.style.width = A.offsetWidth + (B.offsetWidth - A.offsetWidth) * t + 'px';
         ind.style.transform = `translateX(${A.offsetLeft + (B.offsetLeft - A.offsetLeft) * t}px)`;
       }
+      fitH(a, bb, t);
       const i = Math.round(f);
       if (i !== st.heroI) {
         st.heroI = i;
@@ -4091,11 +4122,19 @@
         });
       }
     };
+    // Karte nur so hoch wie die gerade gezeigte Option – kein leerer Platz unten
+    const sl = [...sc.children];
+    const fitH = (a, bb, t) => {
+      const ha = sl[a]?.offsetHeight,
+        hb = sl[bb]?.offsetHeight ?? ha;
+      if (ha) sc.style.height = Math.round(ha + (hb - ha) * t) + 'px';
+    };
     requestAnimationFrame(() => {
       sc.style.scrollBehavior = 'auto';
       sc.scrollLeft = ix * sc.clientWidth;
       sc.style.scrollBehavior = '';
       mark(ix);
+      fitH(ix, ix, 0);
     });
     sc.addEventListener('scroll', () => requestAnimationFrame(pos), { passive: true });
     hero.querySelector('.htabs').addEventListener('click', e => {
@@ -4677,7 +4716,7 @@
         $('dAm').innerHTML = a
           .map(k => {
             const [c, p] = AMI[k] || ['#8e8e93', '<circle cx="12" cy="12" r="3"/>'];
-            return `<div class="amt" style="--ac:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i><span>${AMEN[k][1]}</span></div>`;
+            return `<div class="amt${AMEN[k][1].length > 11 ? ' wide' : ''}" style="--ac:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i><span>${AMEN[k][1]}</span></div>`;
           })
           .join('');
         $('dAmN').textContent = a.length === 1 ? '1 Extra' : `${a.length} Extras`;
@@ -4787,7 +4826,7 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></svg>';
   // Zwei Tankstellen nebeneinander
   /* ---------- Beste Uhrzeit an genau dieser Tankstelle ---------- */
-  function hourProfile(id, f = S.fuel) {
+  function hourProfile(id, f = S.fuel, hrs = null) {
     const E = HIST.st[id] || [],
       k = FI[f],
       now = Date.now(),
@@ -4807,9 +4846,12 @@
           h = d.getHours(),
           nx = Math.min(b, new Date(d.getFullYear(), d.getMonth(), d.getDate(), h + 1).getTime()),
           w = (nx - a) / 3600e3;
-        sum[h] += v * w;
-        wt[h] += w;
-        days.add(d.toDateString());
+        // Nur Zeiten, in denen die Tankstelle offen hatte – sonst zählt ein alter Preis von gestern Abend mit
+        if (!hrs || !hrs.ok || hrs.all || hOpenNow(hrs, d) !== false) {
+          sum[h] += v * w;
+          wt[h] += w;
+          days.add(d.toDateString());
+        }
         a = nx;
       }
     }
@@ -4818,8 +4860,17 @@
   }
   function hourBody(r) {
     if (r.cz) return null;
-    const P = hourProfile(r.id),
-      ok = P.days >= 3 && P.n >= 12;
+    const P = hourProfile(r.id, S.fuel, hrsOf(r));
+    // Öffnungszeiten von heute: geschlossene Stunden zählen nicht für die beste Zeit
+    const H = hrsOf(r),
+      d0 = new Date();
+    const openH = Array.from({ length: 24 }, (_, h) =>
+      !H || !H.ok || H.all ? true : hOpenNow(H, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), h, 30)) !== false
+    );
+    P.avg = P.avg.map((v, h) => (openH[h] ? v : null));
+    P.n = P.avg.filter(x => x != null).length;
+    const nOpen = openH.filter(Boolean).length,
+      ok = P.days >= 3 && P.n >= Math.min(12, Math.max(4, nOpen - 2));
     const sub = `aus ${P.days} ${P.days === 1 ? 'Tag' : 'Tagen'} nach Uhrzeit`;
     if (!ok)
       return {
@@ -4844,13 +4895,14 @@
     const bars = P.avg
       .map(
         (v, h) =>
-          `<i class="${bw && (h === bw.h || h === (bw.h + 1) % 24) ? 'b' : ''}${h === nowH ? ' n' : ''}" style="--h:${v == null ? 6 : Math.round(18 + ((v - lo) / sp) * 82)}%;--pc:${v == null ? 'var(--fill)' : heatCol((v - lo) / sp)}"></i>`
+          `<i class="${bw && (h === bw.h || h === (bw.h + 1) % 24) ? 'b' : ''}${h === nowH ? ' n' : ''}${openH[h] ? '' : ' zu'}" style="--h:${v == null ? 6 : Math.round(18 + ((v - lo) / sp) * 82)}%;--pc:${v == null ? 'var(--fill)' : heatCol((v - lo) / sp)}"></i>`
       )
       .join('');
     return {
       sub,
       html: `<div class="dhb"><div><b>${bw ? `${bw.h}–${(bw.h + 2) % 24} Uhr` : '–'}</b><span>meist am günstigsten</span></div>${sp >= 0.005 ? `<em>−${ctTxt(P.avg[ex] - bw.m)}</em>` : '<em class="eq">kaum Unterschied</em>'}</div>
     <div class="dhc" aria-hidden="true">${bars}</div><div class="dhx"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+    ${nOpen < 24 ? `<p class="dhz"><i></i>${EN ? 'closed – not counted' : 'geschlossen – zählt nicht mit'}</p>` : ''}
     ${sp >= 0.005 ? `<p class="dhn">Am teuersten ist es hier meist gegen <b>${ex} Uhr</b>. Bei ${f0.format(S.liters)} l sparst du im günstigen Fenster rund <b>${eur((P.avg[ex] - bw.m) * S.liters)}</b>.</p>` : ''}`,
     };
   }
@@ -8678,6 +8730,21 @@
     d.th.style.transform = `translateX(${px}px) scale(${1.08 + k}, ${1.14 - k / 2})`;
     const near = Math.max(0, Math.min(d.btns.length - 1, Math.round(px / d.w)));
     d.btns.forEach((b, i) => b.classList.toggle('hov', i === near));
+    // Schon beim Drüberziehen umschalten, nicht erst beim Loslassen
+    // (nicht bei der Sprache – die lädt die App neu – und nicht im Fahrmodus, der sich dabei neu zeichnet)
+    if (near !== (d.live ?? d.i0) && !d.seg.matches('#langSeg') && !d.seg.closest('#drive')) {
+      d.live = near;
+      segDrag = null;
+      try {
+        d.btns[near].click();
+        if (renderLater) {
+          renderLater = false;
+          render();
+        }
+      } finally {
+        segDrag = d;
+      }
+    }
   });
   const segEnd = e => {
     const d = segDrag;
@@ -8687,7 +8754,7 @@
     const i =
       d.moved && e.type !== 'pointercancel' ? Math.max(0, Math.min(d.btns.length - 1, Math.round(d.px / d.w))) : d.i0;
     if (d.moved) segNoClick = Date.now();
-    if (i !== d.i0) d.btns[i].click();
+    if (i !== (d.live ?? d.i0)) d.btns[i].click();
     // vom Loslass-Punkt aus weich einrasten – auch wenn die Leiste dabei neu gezeichnet wurde
     const seg2 = (d.seg.id && document.getElementById(d.seg.id)) || d.seg,
       th2 = seg2.querySelector(':scope > .th');
