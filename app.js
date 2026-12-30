@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.48';
+  const APP_VERSION = '2026-12-30.49';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4865,7 +4865,9 @@
     const H = hrsOf(r),
       d0 = new Date();
     const openH = Array.from({ length: 24 }, (_, h) =>
-      !H || !H.ok || H.all ? true : hOpenNow(H, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), h, 30)) !== false
+      !H || !H.ok || H.all
+        ? true
+        : hOpenNow(H, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), h, 30)) !== false
     );
     P.avg = P.avg.map((v, h) => (openH[h] ? v : null));
     P.n = P.avg.filter(x => x != null).length;
