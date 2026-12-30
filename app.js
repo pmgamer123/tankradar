@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.45';
+  const APP_VERSION = '2026-12-30.46';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3423,6 +3423,31 @@
       document.startViewTransition(fn);
     else fn();
   }
+  const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  // Höhe von a nach b gleiten lassen (Inhalt während der Animation abschneiden)
+  function grow(el, a, b, ms = 380) {
+    el.style.overflow = 'hidden';
+    const an = el.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: ms, easing: EASE });
+    an.addEventListener('finish', () => (el.style.overflow = ''));
+    return an;
+  }
+  // Neue Inhalte nacheinander leicht von oben einblenden
+  function fadeKids(list, d0 = 70) {
+    list.forEach((c, i) =>
+      c.animate(
+        [
+          { opacity: 0, transform: 'translateY(-6px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: 320,
+          delay: d0 + i * 40,
+          easing: 'ease-out',
+          fill: 'backwards',
+        }
+      )
+    );
+  }
   const motionOK = () => !S.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let driveAnimT = 0;
   function openDrive() {
@@ -4675,6 +4700,10 @@
       }
       f.innerHTML = `<div class="fillf"><label for="fillL">Wie viel hast du getankt?</label><div class="fillrow"><input id="fillL" type="number" inputmode="decimal" min="1" max="200" step="0.1" value="${f0.format(S.liters)}"><span>Liter</span><button type="button" class="btn pri" id="fillOk">Speichern</button></div><p class="amsrc">Tankradar merkt sich, wie viel du gegenüber dem Durchschnitt im Umkreis gespart hast.</p></div>`;
       f.hidden = false;
+      if (motionOK() && f.animate) {
+        grow(f, 0, f.offsetHeight, 340);
+        fadeKids([...f.firstElementChild.children], 40);
+      }
       $('fillL').focus();
       $('fillL').select();
       $('fillOk').addEventListener('click', () => {
@@ -6242,9 +6271,7 @@
       hapT = 0;
       haptic();
       toast(
-        navigator.vibrate
-          ? 'Kurz vibriert?'
-          : 'Nichts gespürt? Am iPhone unter Einstellungen › Töne & Haptik die System-Haptik einschalten.'
+        navigator.vibrate ? 'Kurz vibriert?' : 'Nichts gespürt? Manche iOS-Versionen erlauben Web-Apps kein Vibrieren.'
       );
     });
     $('sheetBody').addEventListener('change', e => {
@@ -8737,6 +8764,7 @@
     const all = st.shown < st.rows.length;
     st.shown = all ? st.rows.length : 4;
     render();
+    if (all && motionOK() && document.body.animate) fadeKids([...$('list').children].slice(4), 0);
     if (!all) $('list').scrollIntoView({ block: 'nearest', behavior: S.calm ? 'auto' : 'smooth' });
   });
   $('list').addEventListener('click', e => {
@@ -8791,9 +8819,63 @@
   $('sheetX').addEventListener('click', closeSheet);
   $('tip').addEventListener('click', e => {
     if (!e.target.closest('#tipT')) return;
-    S.tipOpen = !S.tipOpen;
+    const el = $('tip'),
+      open = !S.tipOpen;
+    S.tipOpen = open;
     save();
-    renderTip();
+    if (!motionOK() || !el.animate) return renderTip();
+    const h0 = el.offsetHeight;
+    if (open) {
+      renderTip();
+      grow(el, h0, el.offsetHeight);
+      fadeKids([...el.children].slice(1));
+      el.querySelector('.tchev')?.animate(
+        [{ transform: 'rotate(45deg)' }, { transform: 'rotate(-135deg) translate(-2px, -2px)' }],
+        { duration: 340, easing: EASE }
+      );
+    } else {
+      el.classList.add('shut');
+      const h1 = el.offsetHeight;
+      el.classList.remove('shut');
+      [...el.children]
+        .slice(1)
+        .forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }));
+      el.querySelector('.tchev')?.animate(
+        [{ transform: 'rotate(-135deg) translate(-2px, -2px)' }, { transform: 'rotate(45deg)' }],
+        { duration: 300, easing: EASE, fill: 'forwards' }
+      );
+      grow(el, h0, h1, 300).onfinish = () => renderTip();
+    }
+  });
+  // Auf- und Zuklappen von <details>: Höhe gleitet, Inhalt blendet weich ein
+  document.addEventListener('click', e => {
+    const sm = e.target.closest('details > summary');
+    if (!sm || !motionOK() || !document.body.animate) return;
+    const d = sm.parentElement;
+    e.preventDefault();
+    if (d._anim) return;
+    const h0 = d.offsetHeight;
+    if (!d.open) {
+      d.open = true;
+      d._anim = grow(d, h0, d.offsetHeight);
+      fadeKids([...d.children].filter(c => c !== sm));
+    } else {
+      d.open = false;
+      const h1 = d.offsetHeight;
+      d.open = true;
+      [...d.children]
+        .filter(c => c !== sm)
+        .forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+      d._anim = grow(d, h0, h1, 280);
+      d._anim.onfinish = () => {
+        d.open = false;
+        [...d.children].forEach(c => c.getAnimations().forEach(a => a.cancel()));
+        d.style.overflow = '';
+        d._anim = null;
+      };
+      return;
+    }
+    d._anim.addEventListener('finish', () => (d._anim = null));
   });
   $('sheetBack').addEventListener('click', () => {
     if (sheet.dataset.mode !== 'settings' && sheet.dataset.back) {

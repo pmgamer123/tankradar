@@ -172,6 +172,8 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Nichts gespürt? Manche iOS-Versionen erlauben Web-Apps kein Vibrieren.':
+      'Felt nothing? Some iOS versions don’t let web apps vibrate.',
     'vor Ort oft günstiger': 'often cheaper on site',
     'vor Ort meist günstiger': 'often cheaper at the pump',
     'Höchstpreis vom Staat': 'Official price cap',
