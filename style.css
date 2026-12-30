@@ -12879,3 +12879,277 @@ button:disabled > .hpov {
   border-radius: 13px;
   font-size: 15px;
 }
+
+/* ---------- Filter-Seite (aufgeräumt) ---------- */
+.fhead {
+  margin-bottom: 6px;
+}
+.fhead h2 {
+  margin-bottom: 2px;
+}
+.fhead p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent, #0a84ff);
+  font-variant-numeric: tabular-nums;
+}
+.fsec {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 0.5px var(--stroke);
+}
+.fsec h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 2px 12px;
+  font-size: 17px;
+}
+.fsec h3 small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.fnote {
+  margin: 10px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.fsec i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-style: normal;
+  color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 16%, transparent);
+  transition:
+    background 0.22s,
+    color 0.22s;
+}
+.fsec i svg {
+  width: 19px;
+  height: 19px;
+}
+/* Schnellfilter: 2 Spalten */
+.fqs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fq,
+.fam {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 18px;
+  text-align: left;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 0.22s,
+    box-shadow 0.22s,
+    transform 0.15s;
+}
+.fq:active,
+.fam:active,
+.fbr:active {
+  transform: scale(0.97);
+}
+.fq span {
+  min-width: 0;
+}
+.fq b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.fq small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.fq.on,
+.fam.on {
+  background: color-mix(in srgb, var(--ac) 16%, var(--fill));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ac) 70%, transparent);
+}
+.fq.on i,
+.fam.on i {
+  color: #fff;
+  background: var(--ac);
+}
+/* Ausstattung: 3 Spalten, Symbol über Name */
+.fams {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fam {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+  text-align: center;
+}
+.fam span {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  hyphens: manual;
+}
+/* Marken */
+.fleg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: -4px 2px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.fleg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fleg i,
+.fbr em {
+  line-height: 1;
+}
+.fleg i,
+.fsec i {
+  padding: 0;
+}
+.fleg i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fleg i::before,
+.fleg i::after {
+  content: none;
+}
+.fleg i svg,
+.fbr em svg {
+  width: 10px;
+  height: 10px;
+}
+.fleg i {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--fill);
+}
+.fleg i.lk {
+  color: #fff;
+  background: #ff2d55;
+}
+.fleg i.hd {
+  color: #fff;
+  background: #8e8e93;
+}
+.fbrs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.fbrs:not(.all) .fbr.more {
+  display: none;
+}
+.fbr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  text-align: left;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background 0.22s,
+    box-shadow 0.22s,
+    opacity 0.22s,
+    transform 0.15s;
+}
+.fbr .logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.fbr span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fbr small {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fbr em {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-style: normal;
+  color: #fff;
+}
+.fbr.like {
+  background: color-mix(in srgb, #ff2d55 14%, var(--fill));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ff2d55 65%, transparent);
+}
+.fbr.like em {
+  display: grid;
+  background: #ff2d55;
+}
+.fbr.off {
+  opacity: 0.5;
+}
+.fbr.off span {
+  text-decoration: line-through;
+}
+.fbr.off em {
+  display: grid;
+  background: #8e8e93;
+}
+.fmore {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent, #0a84ff);
+  background: var(--fill);
+}
+.fsec + .wbtn,
+.fsec ~ #brReset {
+  margin-top: 16px;
+}

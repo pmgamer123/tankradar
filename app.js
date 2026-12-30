@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.50';
+  const APP_VERSION = '2026-12-30.51';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2107,6 +2107,46 @@
   const isBAB = s => BAB.test(`${s.name || ''} ${s.street || ''} ${s.brand || ''}`);
   const bk = s => bkey(title(s));
   const okStation = s => !S.hideB[bk(s)] && !(S.noBAB && isBAB(s));
+  // Schnellfilter: [Schlüssel in S, Farbe, Symbol, Titel, Untertitel]
+  const FQ = [
+    ['open', '#34c759', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 'Geöffnet', 'Hat jetzt offen'],
+    [
+      'h24',
+      '#5e5ce6',
+      '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+      '24 Stunden',
+      'Rund um die Uhr',
+    ],
+    ['belowAvg', '#30b0c7', '<path d="m3 7 6 6 4-4 8 8M21 11v6h-6"/>', 'Unter Ø', 'Günstiger als üblich'],
+    [
+      'noBAB',
+      '#ff9500',
+      '<path d="M5 21 9 3M19 21 15 3M12 6v2M12 11v2M12 16v2"/>',
+      'Ohne Autobahn',
+      'Dort meist teurer',
+    ],
+    [
+      'noCap',
+      '#ff3b30',
+      '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
+      'Echte Preise',
+      'Ohne CZ-Höchstpreis',
+    ],
+    [
+      'onlyLike',
+      '#ff2d55',
+      '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+      'Lieblinge',
+      'Nur ♥-Marken',
+    ],
+  ];
+  const XSVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+  const AMFK = ['shop', 'wash', 'wc', 'air', 'card', 'food', 'lpg', 'adblue', 'charge'];
+  const fCount = () => {
+    const tot = st.stations.filter(x => x.dist <= S.rad + 1e-9 && x[S.fuel]).length;
+    return { n: st.rows.length, tot };
+  };
   function showBrands() {
     sheet.dataset.mode = 'brands';
     const cnt = {};
@@ -2118,45 +2158,74 @@
     if (cnt.tankstelle) cnt.tankstelle.name = 'Ohne Marke';
     for (const k of [...Object.keys(S.hideB), ...Object.keys(S.likeB)])
       if (!cnt[k]) cnt[k] = { n: 0, name: S.hideB[k] || S.likeB[k] };
-    const L = Object.entries(cnt).sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name, 'de'));
-    const chip = (k, v) =>
-      `<button type="button" class="chip ${S.likeB[k] ? 'like' : S.hideB[k] ? 'off' : ''}" data-k="${esc(k)}" data-n="${esc(v.name)}" aria-label="${esc(v.name)}: ${S.likeB[k] ? 'Lieblingsmarke' : S.hideB[k] ? 'ausgeblendet' : 'normal'}">${S.likeB[k] ? '♥ ' : ''}${esc(v.name)}${v.n ? ` · ${v.n}` : ''}</button>`;
-    const am = k =>
-      `<button type="button" class="amf${(S.amen || []).includes(k) ? ' on' : ''}" data-am="${k}" aria-pressed="${(S.amen || []).includes(k)}"><i>${AMF[k][0]}</i><span><b>${AMF[k][1]}</b><small>${AMF[k][2]}</small></span><em class="amck" aria-hidden="true"></em></button>`;
+    // Gewählte zuerst, dann nach Anzahl
+    const L = Object.entries(cnt).sort(
+      (a, b) =>
+        !!(S.likeB[b[0]] || S.hideB[b[0]]) - !!(S.likeB[a[0]] || S.hideB[a[0]]) ||
+        b[1].n - a[1].n ||
+        a[1].name.localeCompare(b[1].name, 'de')
+    );
+    const TOP = 12;
+    const ic = (c, p) =>
+      `<i style="--ac:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i>`;
+    const chip = (k, v, i) =>
+      `<button type="button" class="fbr ${S.likeB[k] ? 'like' : S.hideB[k] ? 'off' : ''}${i >= TOP ? ' more' : ''}" data-k="${esc(k)}" data-n="${esc(v.name)}" aria-label="${esc(v.name)}: ${S.likeB[k] ? 'Lieblingsmarke' : S.hideB[k] ? 'ausgeblendet' : 'normal'}">${k === 'tankstelle' ? logo('') : logo(v.name)}<span>${esc(v.name)}</span>${v.n ? `<small>${v.n}</small>` : ''}<em aria-hidden="true">${S.likeB[k] ? '♥' : S.hideB[k] ? XSVG : ''}</em></button>`;
+    const fq = ([k, c, p, t, sub]) =>
+      `<button type="button" class="fq${S[k] ? ' on' : ''}" data-q="${k}" aria-pressed="${!!S[k]}" style="--ac:${c}">${ic(c, p)}<span><b>${t}</b><small>${sub}</small></span></button>`;
+    const am = k => {
+      const [c, p] = AMI[k] || ['#8e8e93', '<circle cx="12" cy="12" r="3"/>'];
+      const on = (S.amen || []).includes(k);
+      return `<button type="button" class="fam${on ? ' on' : ''}" data-am="${k}" aria-pressed="${on}" style="--ac:${c}">${ic(c, p)}<span>${AMEN[k][1].replace(/^(Karten|Wasch|Lade)/, '$1&shy;')}</span></button>`;
+    };
+    const c0 = fCount();
     openSheet(
-      `<h2>Filter</h2>
-    <h3>Ausstattung</h3>
-    <div class="amfs" id="amfs">${Object.keys(AMF).map(am).join('')}</div>
-    <p class="note">Laut OpenStreetMap. Dort ist nicht jede Tankstelle vollständig eingetragen – gezeigt werden nur sichere Treffer.</p>
-    <h3>Marken</h3>
-    <p class="note">Einmal tippen: <b>♥ Lieblingsmarke</b> · zweimal: <b>ausblenden</b> · dreimal: wieder normal. Die Zahl zeigt, wie viele es in der Nähe gibt.</p>
-    <div class="chips" id="brChips">${L.length ? L.map(([k, v]) => chip(k, v)).join('') : '<p class="note">Noch keine Tankstellen geladen.</p>'}</div>
-    <h3>Autobahn</h3>
-    <div class="set"><div><label for="sBAB">Autobahn-Tankstellen ausblenden<small>An der Autobahn ist Sprit meist deutlich teurer</small></label><input id="sBAB" type="checkbox" class="sw" ${S.noBAB ? 'checked' : ''}></div></div>
+      `<div class="fhead"><h2>Filter</h2><p id="fCnt">${c0.n} von ${c0.tot} Tankstellen passen</p></div>
+    <section class="fsec"><h3>Schnellfilter</h3><div class="fqs" id="fqs">${FQ.map(fq).join('')}</div></section>
+    <section class="fsec"><h3>Ausstattung<small>laut OpenStreetMap</small></h3><div class="fams" id="amfs">${AMFK.map(am).join('')}</div>
+    <p class="fnote">Nicht jede Tankstelle ist dort vollständig eingetragen – gezeigt werden nur sichere Treffer.</p></section>
+    <section class="fsec"><h3>Marken<small>${L.length || ''}</small></h3>
+    <div class="fleg"><span><i class="lk">♥</i>1× Liebling</span><span><i class="hd">${XSVG}</i>2× ausblenden</span><span><i></i>3× normal</span></div>
+    <div class="fbrs" id="brChips">${L.length ? L.map(([k, v], i) => chip(k, v, i)).join('') : '<p class="fnote">Noch keine Tankstellen geladen.</p>'}</div>
+    ${L.length > TOP ? `<button type="button" class="fmore" id="brMore">Alle ${L.length} Marken zeigen</button>` : ''}</section>
     <button type="button" class="btn wbtn" id="brReset">Alle Filter zurücksetzen</button>`,
       'Filter'
     );
+    const apply = () => {
+      save();
+      compute();
+      render();
+      const c = fCount();
+      $('fCnt').textContent = `${c.n} von ${c.tot} Tankstellen passen`;
+    };
+    $('fqs').addEventListener('click', e => {
+      const b = e.target.closest('[data-q]');
+      if (!b) return;
+      haptic();
+      const k = b.dataset.q;
+      S[k] = !S[k];
+      if (k === 'onlyLike' && S[k] && !Object.keys(S.likeB).length)
+        toast('Tipp unten bei Marken einmal auf deine Lieblingsmarke');
+      b.classList.toggle('on', !!S[k]);
+      b.setAttribute('aria-pressed', !!S[k]);
+      if (k === 'h24' && S.h24) load24();
+      apply();
+    });
     $('amfs').addEventListener('click', e => {
       const b = e.target.closest('[data-am]');
       if (!b) return;
       haptic();
       const k = b.dataset.am,
-        L = new Set(S.amen || []);
-      L.has(k) ? L.delete(k) : L.add(k);
-      S.amen = [...L];
-      b.classList.toggle('on', L.has(k));
-      b.setAttribute('aria-pressed', L.has(k));
+        A = new Set(S.amen || []);
+      A.has(k) ? A.delete(k) : A.add(k);
+      S.amen = [...A];
+      b.classList.toggle('on', A.has(k));
+      b.setAttribute('aria-pressed', A.has(k));
       apply();
-      if (L.size && !amenReady()) {
+      if (A.size && !amenReady()) {
         toast('Suche Ausstattung in der Nähe …');
-        loadAmen();
+        loadAmen().then(() => $('fCnt') && apply());
       }
     });
-    const apply = () => {
-      save();
-      compute();
-      render();
-    };
     $('brChips').addEventListener('click', e => {
       const b = e.target.closest('[data-k]');
       if (!b) return;
@@ -2167,18 +2236,23 @@
         S.hideB[k] = n;
       } else if (S.hideB[k]) delete S.hideB[k];
       else S.likeB[k] = n;
-      b.outerHTML = chip(k, { n: cnt[k]?.n || 0, name: n });
+      const i = [...b.parentElement.children].indexOf(b);
+      b.outerHTML = chip(k, { n: cnt[k]?.n || 0, name: n }, b.classList.contains('more') ? TOP : i);
       apply();
     });
-    $('sBAB').addEventListener('change', () => {
-      S.noBAB = $('sBAB').checked;
-      apply();
+    $('brMore')?.addEventListener('click', e => {
+      $('brChips').classList.add('all');
+      e.currentTarget.remove();
+      if (motionOK() && document.body.animate) fadeKids([...$('brChips').querySelectorAll('.fbr.more')], 0, 12, 260);
     });
     $('brReset').addEventListener('click', () => {
       S.hideB = {};
       S.likeB = {};
       S.noBAB = false;
       S.amen = [];
+      S.open = false;
+      S.h24 = false;
+      S.belowAvg = S.noCap = S.onlyLike = false;
       apply();
       showBrands();
       toast('Filter zurückgesetzt');
@@ -2241,10 +2315,6 @@
     return O24.p.some(p => Math.abs(p[0] - s.lat) < 8e-4 && Math.abs(p[1] - s.lng) < 1.2e-3);
   };
   // Ausstattung als Filter (Waschanlage, Shop): einmal für den ganzen Umkreis aus OpenStreetMap
-  const AMF = {
-    wash: ['🧽', 'Waschanlage', 'Autowäsche an oder direkt neben der Tankstelle'],
-    shop: ['🛒', 'Shop', 'Mit Shop oder Kiosk für Snacks und Getränke'],
-  };
   let OAM = { k: '', f: [], w: [], s: [], fail: 0, busy: false, ...load('tankradar-osmarea', {}) };
   const near = (L, s, m) => L.some(p => Math.abs(p[0] - s.lat) < m / 111000 && Math.abs(p[1] - s.lng) < m / 70000);
   function amenOf(s) {
@@ -2256,11 +2326,14 @@
     for (const p of f) for (const k of p[2]) A.add(k);
     if (near(OAM.w, s, 150)) A.add('wash');
     if (near(OAM.s, s, 70)) A.add('shop');
+    if (near(OAM.c || [], s, 90)) A.add('charge');
+    if (near(OAM.t || [], s, 70)) A.add('wc');
+    if (near(OAM.kf || [], s, 70)) A.add('food');
     return A;
   }
   const amenKey = () => (S.pos ? `${S.pos.lat.toFixed(2)},${S.pos.lng.toFixed(2)},${S.rad}` : '');
   const amenReady = () => {
-    if (!S.pos || !OAM.k) return false;
+    if (!S.pos || !OAM.k || OAM.v !== 2) return false;
     if (OAM.k === amenKey()) return true;
     const [a, b, r] = OAM.k.split(',');
     return hav(+a, +b, S.pos.lat, S.pos.lng) + S.rad <= +r + 1.5;
@@ -2278,7 +2351,7 @@
     const k = amenKey(),
       R = Math.round(S.rad * 1000 + 1500),
       c = `${S.pos.lat},${S.pos.lng}`;
-    const q = `[out:json][timeout:25];(nwr(around:${R},${c})[amenity=fuel];nwr(around:${R},${c})[amenity=car_wash];nwr(around:${R},${c})[shop~"^(convenience|kiosk)$"];);out tags center 6000;`;
+    const q = `[out:json][timeout:25];(nwr(around:${R},${c})[amenity=fuel];nwr(around:${R},${c})[amenity=car_wash];nwr(around:${R},${c})[shop~"^(convenience|kiosk|bakery)$"];nwr(around:${R},${c})[amenity~"^(charging_station|toilets|cafe|fast_food)$"];);out tags center 8000;`;
     const ac = new AbortController(),
       to = setTimeout(() => ac.abort(), 28000);
     st.amenBusy = true;
@@ -2295,6 +2368,9 @@
         y = v => v === 'yes' || v === 'only',
         F = [],
         W = [],
+        C = [],
+        T = [],
+        K = [],
         Sh = [];
       for (const e of els) {
         const la = e.lat ?? e.center?.lat,
@@ -2306,12 +2382,21 @@
           const a = [];
           if (t.shop && t.shop !== 'no') a.push('shop');
           if (y(t.car_wash)) a.push('wash');
+          if (y(t.toilets)) a.push('wc');
+          if (y(t.compressed_air)) a.push('air');
+          if (y(t['fuel:lpg'])) a.push('lpg');
+          if (y(t['fuel:adblue'])) a.push('adblue');
+          if (y(t['payment:credit_cards']) || y(t['payment:debit_cards']) || y(t['payment:girocard'])) a.push('card');
+          if (t.cafe === 'yes' || y(t.fast_food)) a.push('food');
           F.push([...p, a]);
         } else if (t.amenity === 'car_wash') W.push(p);
+        else if (t.amenity === 'charging_station') C.push(p);
+        else if (t.amenity === 'toilets') T.push(p);
+        else if (t.amenity === 'cafe' || t.amenity === 'fast_food' || t.shop === 'bakery') K.push(p);
         else if (t.shop) Sh.push(p);
       }
-      OAM = { k, f: F, w: W, s: Sh, fail: 0, busy: false };
-      store('tankradar-osmarea', { k, f: F, w: W, s: Sh });
+      OAM = { v: 2, k, f: F, w: W, s: Sh, c: C, t: T, kf: K, fail: 0, busy: false };
+      store('tankradar-osmarea', { v: 2, k, f: F, w: W, s: Sh, c: C, t: T, kf: K });
     } catch {
       OAM.fail = Date.now();
       toast('Ausstattung gerade nicht abrufbar. Versuch es gleich noch mal.');
@@ -2370,6 +2455,12 @@
         .map(r => r.id)
     );
     rows = rows.filter(r => !isCap(r) || capIds.has(r.id));
+    if (S.noCap) rows = rows.filter(r => !isCap(r));
+    if (S.onlyLike && Object.keys(S.likeB).length) rows = rows.filter(r => S.likeB[bk(r)]);
+    if (S.belowAvg && rows.length > 2) {
+      const av = rows.reduce((a, r) => a + r.p, 0) / rows.length;
+      rows = rows.filter(r => r.p < av - 1e-9);
+    }
     // Vergleichsbasis möglichst eine Tankstelle mit echtem Preis
     const real = rows.filter(r => !isCap(r));
     const ref = (real.length ? real : rows).reduce((a, b) => (!a || b.one < a.one ? b : a), null);
@@ -2801,7 +2892,13 @@
     $('radOut').textContent = S.rad + ' km';
     $('open').checked = S.open;
     $('h24').checked = !!S.h24;
-    const nh = Object.keys(S.hideB).length + (S.noBAB ? 1 : 0) + (S.amen || []).length,
+    const nh =
+        Object.keys(S.hideB).length +
+        (S.noBAB ? 1 : 0) +
+        (S.belowAvg ? 1 : 0) +
+        (S.noCap ? 1 : 0) +
+        (S.onlyLike ? 1 : 0) +
+        (S.amen || []).length,
       nl = Object.keys(S.likeB).length;
     $('brSum').textContent = nh || nl ? String(nh + nl) : '';
     $('brSum').hidden = !(nh || nl);
@@ -4166,7 +4263,7 @@
     const amen = (S.amen || []).length,
       next = [10, 25, 50].find(r => r > S.rad);
     const why = amen
-      ? `Keine mit ${(S.amen || []).map(k => AMF[k][1]).join(' und ')} eingetragen.`
+      ? `Keine mit ${(S.amen || []).map(k => AMEN[k]?.[1] || k).join(' und ')} eingetragen.`
       : S.h24
         ? 'Keine, die rund um die Uhr offen ist.'
         : S.open
@@ -6044,7 +6141,6 @@
     <p class="sub-lbl">Bedienung</p>
     <div class="set">
       ${tgl('haptic', 'Haptik', 'Kurzes Vibrieren beim Umschalten und Speichern', S.haptic !== false)}
-      <label class="haptest" id="hapTest"><input type="checkbox" switch class="hapsw" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>Vibration testen</label>
       ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen', !!S.sound)}
       ${tgl('calm', 'Weniger Bewegung', 'Ruhiger, ohne Animationen', !!S.calm)}
     </div>
@@ -6333,16 +6429,6 @@
       save();
     });
     $('verChk')?.addEventListener('click', () => checkUpdate(true));
-    // Test: Der Finger tippt direkt auf einen echten (unsichtbaren) iPhone-Schalter – so vibriert iOS am zuverlässigsten
-    $('hapTest')
-      ?.querySelector('input')
-      .addEventListener('change', () => {
-        if (navigator.vibrate) {
-          hapT = 0;
-          haptic();
-        }
-        toast(navigator.vibrate ? 'Kurz vibriert?' : 'Kurzes Tippen gespürt? Dann klappt die Haptik.');
-      });
     $('sheetBody').addEventListener('change', e => {
       const t = e.target;
       if (t.dataset.k) {
