@@ -401,24 +401,6 @@
                   : [c, 0, x];
     return [r, g, b].map(v => Math.round((v + m) * 255));
   };
-  const lum = c =>
-    c
-      .map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-      .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const onWhite = c => 1.05 / (lum(c) + 0.05);
-  // So weit abdunkeln, bis weiße Schrift den gewünschten Kontrast hat; Gelb wird dabei
-  // Richtung Orange gedreht, damit es nicht oliv wird
-  const deepen = (c, want, sat) => {
-    let [h, s2, l] = rgb2hsl(...c);
-    s2 = sat ?? s2;
-    let out = hsl2rgb(h, s2, l);
-    for (let i = 0; i < 40 && onWhite(out) < want; i++) {
-      l -= 0.015;
-      if (h > 38 && h < 75) h -= 0.35;
-      out = hsl2rgb(h, s2, l);
-    }
-    return out;
-  };
   const css = c => `rgb(${c.join(' ')})`;
   // Hauptfarbe des Logos, kräftig – sie schimmert in style.css nur ganz leicht durch
   function heroVars([c1]) {
