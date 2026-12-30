@@ -12028,9 +12028,18 @@ body.mapmode .mapleg:not([hidden]) {
   background: color-mix(in srgb, var(--ink) 12%, transparent) !important;
 }
 .dhero.bc .dva .btn.pri {
-  color: #fff !important;
-  background: var(--accent) !important;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+  color: var(--ink) !important;
+  background: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--hc1) 34%, transparent),
+    color-mix(in srgb, var(--hc1) 22%, transparent)
+  ) !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--hc1) 45%, transparent),
+    0 8px 20px color-mix(in srgb, var(--hc1) 16%, transparent) !important;
+}
+.dhero.bc .dva .btn.pri svg {
+  color: color-mix(in srgb, var(--hc1) 80%, var(--ink));
 }
 .dhero.bc .dva .ic {
   color: var(--ink) !important;
