@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.32';
+  const APP_VERSION = '2026-12-30.33';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -371,7 +371,7 @@
   /* ---------- Farben der Kopfkarte aus dem Logo ---------- */
   // Die häufigste kräftige Farbe im Logo wird zum Verlauf der Kopfkarte; zu helle Farben
   // (Shell-Gelb, JET-Gelb) werden so weit abgedunkelt, dass weiße Schrift lesbar bleibt.
-  const HC = load('tankradar-hc4', {});
+  const HC = load('tankradar-hc5', {});
   const rgb2hsl = (r, g, b) => {
     ((r /= 255), (g /= 255), (b /= 255));
     const mx = Math.max(r, g, b),
@@ -420,15 +420,12 @@
     return out;
   };
   const css = c => `rgb(${c.join(' ')})`;
-  // Verlauf in der Hauptfarbe des Logos: Farbton bleibt, nur so weit abgedunkelt,
-  // dass weiße Schrift lesbar ist; die Durchsicht kommt aus style.css
+  // Hauptfarbe des Logos, kräftig – sie schimmert in style.css nur ganz leicht durch
   function heroVars([c1]) {
     let [h, s1, l] = rgb2hsl(...c1);
-    s1 = Math.min(0.9, Math.max(0.55, s1));
-    l = Math.min(0.55, Math.max(0.42, l));
-    const main = deepen(hsl2rgb(h, s1, l), 2.2, s1),
-      deep = hsl2rgb(rgb2hsl(...main)[0], s1, rgb2hsl(...main)[2] * 0.62);
-    return `--hc1:${css(main)};--hc2:${css(deep)};--hc3:${css(main)}`;
+    s1 = Math.min(0.9, Math.max(0.6, s1));
+    l = Math.min(0.55, Math.max(0.45, l));
+    return `--hc1:${css(hsl2rgb(h, s1, l))}`;
   }
   function logoCols(src) {
     return new Promise(res => {
@@ -487,7 +484,7 @@
     logoCols(`logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}`).then(c => {
       if (!c) return;
       HC[f] = heroVars(c);
-      store('tankradar-hc4', HC);
+      store('tankradar-hc5', HC);
       if (!el.isConnected) return;
       el.style.cssText = HC[f];
     });
