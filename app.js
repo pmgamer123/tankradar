@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.42';
+  const APP_VERSION = '2026-12-30.43';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -1312,7 +1312,7 @@
       .filter(x => x.dist <= maxKm);
   }
   const isCap = r => !!(r && r.cz && r.cap && r.cap[S.fuel]);
-  const priceTag = r => (isCap(r) ? '<span class="mx">max.</span>' : '') + price(r.p);
+  const priceTag = r => (isCap(r) ? `<span class="mx">${EN ? 'max.' : 'bis'}</span>` : '') + price(r.p);
 
   function record(rows, area = true) {
     const t = Date.now();
@@ -2326,7 +2326,18 @@
         s => okStation(s) && s.dist <= S.rad + 1e-9 && s[f] && (!S.open || s.isOpen) && (!S.h24 || is24(s)) && amenOk(s)
       )
       .map(s => enrich(s));
-    const ref = rows.reduce((a, b) => (!a || b.one < a.one ? b : a), null);
+    // Tschechien ohne eigenen Preis: nur der amtliche Höchstpreis, für alle gleich – darum nur die 3 nächsten zeigen
+    const capIds = new Set(
+      rows
+        .filter(isCap)
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, 3)
+        .map(r => r.id)
+    );
+    rows = rows.filter(r => !isCap(r) || capIds.has(r.id));
+    // Vergleichsbasis möglichst eine Tankstelle mit echtem Preis
+    const real = rows.filter(r => !isCap(r));
+    const ref = (real.length ? real : rows).reduce((a, b) => (!a || b.one < a.one ? b : a), null);
     rows = rows.map(r => enrich(r, ref));
     const by = {
       price: (a, b) => (Math.abs(a.p - b.p) > 1e-9 ? a.p - b.p : 0) || (b.save || 0) - (a.save || 0) || a.one - b.one,
@@ -4406,6 +4417,7 @@
           const tags =
             (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') +
             (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') +
+            (isCap(r) ? '<span class="tag cap">Höchstpreis</span>' : '') +
             (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') +
             (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
           return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
@@ -4541,7 +4553,7 @@
     const o = openInfo(r);
     const open = `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`;
     const way2 = r.road != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : wkm(r);
-    const capP = f => (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]);
+    const capP = f => (r.cz && r.cap?.[f] ? `<span class="mx">${EN ? 'max.' : 'bis'}</span>` : '') + price(r[f]);
     const tr = trend(r).replace(/<[^>]+>/g, ''),
       trUp = tr.startsWith('▲'),
       trTxt = tr
@@ -5726,7 +5738,7 @@
     sheet.dataset.reload = '';
     sheet._mainY = 0;
     const html = `
-    <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
+    <div class="spg" data-pg="main"><h2>Einstellungen</h2><div id="setMain">${setMainHTML()}</div><button type="button" class="verchk" id="verChk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Nach Updates suchen</button><p class="ver">Tankradar · Version ${APP_VERSION}</p></div>
     <div class="spg" data-pg="auto" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Dein Auto</h2><p class="lead">Damit rechnet Tankradar Umweg und Reichweite.</p>
     <div class="cars" id="carBar"></div>
     <div class="car" id="aSum"></div>
@@ -6170,6 +6182,7 @@
       sheet.dataset.reload = '1';
       save();
     });
+    $('verChk')?.addEventListener('click', () => checkUpdate(true));
     $('hapTest')?.addEventListener('click', () => {
       if (S.haptic === false) return toast('Haptik ist ausgeschaltet');
       hapT = 0;
@@ -9031,8 +9044,14 @@
 
   /* ---------- Neue Version erkennen ---------- */
   let updOffered = false;
-  async function checkUpdate() {
-    if (updOffered || !/^https?:/.test(location.protocol)) return;
+  async function checkUpdate(manual) {
+    if (updOffered || !/^https?:/.test(location.protocol)) {
+      if (manual && updOffered) {
+        closeSheet();
+        document.querySelector('.banner.upd')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      return;
+    }
     try {
       // Die Versionsnummer steht in app.js
       const t = await fetch('app.js?v=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''));
@@ -9067,8 +9086,15 @@
         b.addEventListener('click', go);
         b.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && go());
         $('banner').before(b);
-      }
-    } catch {}
+        if (manual) {
+          closeSheet();
+          setTimeout(() => b.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+        }
+      } else if (manual)
+        toast(v ? 'Du hast schon die neueste Version' : 'Gerade keine Verbindung – versuch es gleich noch mal');
+    } catch {
+      if (manual) toast('Gerade keine Verbindung – versuch es gleich noch mal');
+    }
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkUpdate();

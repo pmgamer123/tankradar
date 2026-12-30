@@ -12431,3 +12431,45 @@ body.mapmode .mapleg:not([hidden]) {
   color: var(--ink2);
   background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
+
+/* Tschechien: amtlicher Höchstpreis deutlich kennzeichnen */
+.tag.cap {
+  color: #c97a00;
+  background: color-mix(in srgb, #ff9f0a 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, #ff9f0a 45%, transparent);
+}
+html.dark .tag.cap {
+  color: #ffb340;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .tag.cap {
+    color: #ffb340;
+  }
+}
+
+/* Einstellungen: Nach Updates suchen */
+.verchk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  margin-top: 22px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--accent);
+  background: var(--fill);
+  box-shadow: inset 0 0 0 0.5px var(--stroke);
+}
+.verchk svg {
+  width: 18px;
+  height: 18px;
+}
+.verchk:active {
+  transform: scale(0.98);
+}
+.verchk + .ver {
+  margin-top: 10px;
+}
