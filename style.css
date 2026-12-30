@@ -11891,3 +11891,53 @@ body.mapmode .mapleg:not([hidden]) {
   row-gap: 3px;
   max-width: calc(100% - 84px);
 }
+
+/* Detailseite: Preis-Trend als Pille, Navi-Zeile in der Kopfkarte */
+.dhero .dprice .main .dtr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+}
+.dhero .dtr svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.dhero .dtr.dn svg {
+  color: #b8ffcb;
+}
+.dhero .dtr.up svg {
+  color: #ffd29a;
+}
+.dhero .dvo.din {
+  margin: 12px 0 0;
+  padding: 0;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.75);
+  background: none;
+}
+.dhero .dvo.din span {
+  color: inherit;
+}
+.dhero .dvo.din a {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+}
+.dhero + .dvx {
+  margin-top: 12px;
+}
+.dhero .dprice .main .dtr {
+  white-space: nowrap;
+  max-width: 100%;
+}

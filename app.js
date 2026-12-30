@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.28';
+  const APP_VERSION = '2026-12-30.29';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2496,7 +2496,7 @@
           ? `<circle class="mn" r="4.5" cx="${Math.max(l + 5, X(mn.t))}" cy="${Y(mn.v)}"/>`
           : '';
       svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`);
-      svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>${g}<path class="ar" d="${area}" style="fill:url(#${gid})"/><path class="ln" d="${d}" pathLength="1"/>${mnM}<circle class="pg" r="9" cx="${X(end)}" cy="${Y(lp.v)}"/><circle class="pt" r="5" cx="${X(end)}" cy="${Y(lp.v)}"/><line class="cx" y1="${t}" y2="${Ht - b}" visibility="hidden"/><circle class="cxd" r="5" visibility="hidden"/>`;
+      svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.42"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>${g}<path class="ar" d="${area}" style="fill:url(#${gid})"/><path class="ln" d="${d}" pathLength="1"/>${mnM}<circle class="pg" r="9" cx="${X(end)}" cy="${Y(lp.v)}"/><circle class="pt" r="5" cx="${X(end)}" cy="${Y(lp.v)}"/><line class="cx" y1="${t}" y2="${Ht - b}" visibility="hidden"/><circle class="cxd" r="5" visibility="hidden"/>`;
       const cxd = svg.lastChild;
       const cx = cxd.previousSibling;
       const at = tm => {
@@ -4426,25 +4426,30 @@
     const open = `<span class="pill ${o ? o.s : 'ok'}" id="dOpen">${o ? o.txt.charAt(0).toUpperCase() + o.txt.slice(1) : r.cz ? 'Öffnungszeiten unbekannt' : 'Geöffnet'}</span>`;
     const way2 = r.road != null ? `${Math.max(1, Math.round(r.min))} Min · ${km(r.road)}` : wkm(r);
     const capP = f => (r.cz && r.cap?.[f] ? '<span class="mx">max.</span>' : '') + price(r[f]);
-    const tr = trend(r).replace(/<[^>]+>/g, '');
+    const tr = trend(r).replace(/<[^>]+>/g, ''),
+      trUp = tr.startsWith('▲'),
+      trTxt = tr
+        ? `<em class="dtr ${trUp ? 'up' : 'dn'}" title="${trUp ? 'teurer' : 'günstiger'} als beim letzten Preis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${trUp ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'}"/></svg>${tr.slice(2)} ${trUp ? 'teurer' : 'günstiger'}</em>`
+        : '';
     const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
     const k = NAVS[S.nav] ? S.nav : 'apple';
     const html = `
     <div class="dhero"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills dmeta">${open}<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-5.5h7.4l1.8 5.5"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg>${way2}</span></div>
     <div class="dvp dprice">
-      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? `${tr} zuletzt` : st.at ? `Stand ${ago(st.at)}` : ''}</small></div>
+      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? trTxt : st.at ? `<em class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Stand ${ago(st.at)}</em>` : ''}</small></div>
       <div class="oth">${others.map(f => `<button type="button" data-f="${f}" ${r[f] ? '' : 'disabled'}><span>${FUEL[f]}</span><b>${r[f] ? capP(f) : '–'}</b><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div>
     </div>
     <div class="dva">
       <a class="btn pri" href="${navUrl(r, k)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor"/></svg>Route</a>
       <button type="button" class="ic favbtn ${fav ? 'on' : ''}" id="favBtn" aria-label="${fav ? 'Favorit entfernen' : 'Als Favorit speichern'}">${starSVG(fav)}</button>
       <button type="button" class="ic" id="shareBtn" aria-label="Teilen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
-    </div></div>
-    <p class="dvo"><span>Öffnet ${NAVS[k]} · auch in</span>${Object.keys(NAVS)
+    </div>
+    <p class="dvo din"><span>Öffnet ${NAVS[k]} · auch in</span>${Object.keys(NAVS)
       .filter(x => x !== k)
       .map(x => `<a href="${navUrl(r, x)}" target="_blank" rel="noopener">${NAVS[x]}</a>`)
       .join('')}</p>
+    </div>
     <div class="dvx"><button type="button" id="fillBtn"><i class="g1">${FILLSVG}</i><span><b>Hier getankt</b><small>Ersparnis zählen</small></span></button><button type="button" id="cmpBtn"><i class="g2">${CMPSVG}</i><span><b>${st.cmp && st.cmp !== String(r.id) && findRow(st.cmp) ? 'Jetzt vergleichen' : 'Vergleichen'}</b><small>${st.cmp && st.cmp !== String(r.id) && findRow(st.cmp) ? 'mit ' + esc(tname(findRow(st.cmp))) : 'mit einer zweiten'}</small></span></button></div>
     <div id="fillF" hidden></div>
     ${tripCard(r)}
