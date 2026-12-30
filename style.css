@@ -12031,12 +12031,13 @@ body.mapmode .mapleg:not([hidden]) {
   color: var(--ink) !important;
   background: linear-gradient(
     158deg,
-    color-mix(in srgb, var(--hc1) 34%, transparent),
-    color-mix(in srgb, var(--hc1) 22%, transparent)
+    color-mix(in srgb, var(--hc1) 40%, rgba(255, 255, 255, 0.3)),
+    color-mix(in srgb, var(--hc1) 30%, rgba(255, 255, 255, 0.22))
   ) !important;
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--hc1) 45%, transparent),
-    0 8px 20px color-mix(in srgb, var(--hc1) 16%, transparent) !important;
+    inset 0 0 0 1px color-mix(in srgb, var(--hc1) 50%, rgba(255, 255, 255, 0.3)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 20px color-mix(in srgb, var(--hc1) 20%, transparent) !important;
 }
 .dhero.bc .dva .btn.pri svg {
   color: color-mix(in srgb, var(--hc1) 80%, var(--ink));
