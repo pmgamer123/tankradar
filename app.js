@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.40';
+  const APP_VERSION = '2026-12-30.42';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3018,14 +3018,16 @@
             const day = x.today ? 'Heute' : WD[(x.d.getDay() + 6) % 7].slice(0, 2);
             return `<div class="${k}" style="--k:${i}">${x.v == null ? '<em>–</em><i></i>' : `<em>${f2.format(x.v)}</em><i style="--h:${Math.round(28 + ((x.v - lo) / sp) * 72)}%"></i>`}<span>${day}</span></div>`;
           })
-          .join('')}</div><p class="wkbl"><span class="lo">günstigster Tag</span><span class="hi">teuerster Tag</span><span>Ø-Preis pro Tag</span></p></div>`;
+          .join(
+            ''
+          )}</div><p class="wkbl"><span class="lo">günstigster Tag</span><span class="hi">teuerster Tag</span><span>Ø-Preis pro Tag</span></p></div>`;
       })();
       wk += `${spark}<div class="wk3">
       <div><span>Tiefstwert</span><b>${price(mn.v)}</b><small>${when(mn.t)}</small></div>
       <div><span>Höchstwert</span><b>${price(mx.v)}</b><small>${when(mx.t)}</small></div>
       <div><span>Vorwoche</span><b class="${tr == null ? '' : tr < -0.0005 ? 'gd' : tr > 0.0005 ? 'bd' : ''}">${tr == null ? '–' : (tr < 0 ? '−' : tr > 0 ? '+' : '±') + ctTxt(tr)}</b><small>${tr == null ? 'noch keine Daten' : tr < -0.0005 ? 'günstiger' : tr > 0.0005 ? 'teurer' : 'gleich'}</small></div>
     </div>
-    <p class="wkt">${bd ? `Am günstigsten war <b>${WDL[(bd.d.getDay() + 6) % 7]}</b>. ` : ''}Größter Unterschied: <b>${ctTxt(mx.v - mn.v)}</b> – bei ${f0.format(S.liters)} l sind das ${eur((mx.v - mn.v) * S.liters)}.</p>`;
+    <p class="wkt">${bd ? (bd.d.toDateString() === new Date(now).toDateString() ? 'Am günstigsten ist es <b>heute</b>. ' : `Am günstigsten war <b>${WDL[(bd.d.getDay() + 6) % 7]}</b>. `) : ''}Größter Unterschied: <b>${ctTxt(mx.v - mn.v)}</b> – bei ${f0.format(S.liters)} l sind das ${eur((mx.v - mn.v) * S.liters)}.</p>`;
     } else
       wk += `<p class="wkt">Noch zu wenig Preisdaten für diese Woche – öffne Tankradar ab und zu, dann füllt sich der Rückblick.</p>`;
     body += `<div class="wks"><div><span>Mit Tankradar gespart</span><b class="${tot >= 0 ? 'gd' : 'bd'}">${tot < 0 ? '−' : ''}${eur(Math.abs(tot))}</b><small>${fl.length ? `${fl.length}× getankt${fw.length ? ` · diese Woche ${eur(totW)}` : ''} · gegenüber dem Schnitt im Umkreis` : 'Tippe bei einer Tankstelle auf „Hier getankt“'}</small></div>${fl.length ? '<button type="button" class="pillbtn" id="fillsB">Verlauf</button>' : ''}</div>`;
@@ -4628,12 +4630,36 @@
             haptic('ok');
             toast(`Spar-Ziel ${new Date().getFullYear()} erreicht! 🎉`);
           }, 700);
-        const sv = (avg - r.p) * l;
-        f.hidden = true;
+        const sv = (avg - r.p) * l,
+          ys = yearSave(),
+          k = sv > 0.005 ? 'fgd' : sv < -0.005 ? 'fbd' : 'feq';
+        // Ergebnis direkt hier zeigen statt nur kurz als Hinweis
+        f.innerHTML = `<div class="fillok ${k}">
+          <i class="fok">${FILLSVG}</i>
+          <b>${EN ? 'Filled up at' : 'Getankt bei'} ${esc(tname(r))}</b>
+          <span class="fosum">${f1.format(l)} l · ${eur(r.p * l)}</span>
+          <p class="fosv">${
+            k === 'fgd'
+              ? EN
+                ? `You saved <em>${eur(sv)}</em>`
+                : `Du hast <em>${eur(sv)}</em> gespart`
+              : k === 'fbd'
+                ? `<em>${eur(-sv)}</em> mehr als der Schnitt im Umkreis`
+                : 'Genau so viel wie der Schnitt im Umkreis'
+          }</p>
+          <small>${ys > 0.005 ? `Dieses Jahr schon ${eur(ys)} gespart` : 'Verglichen mit dem Durchschnittspreis in deiner Nähe'}</small>
+          <button type="button" class="fundo" id="fillUndo">Rückgängig</button>
+        </div>`;
         render();
         haptic('ok');
         checkBadges?.();
-        toast(sv > 0.005 ? `Gespeichert – ${eur(sv)} gespart gegenüber dem Schnitt` : 'Gespeichert');
+        $('fillUndo').addEventListener('click', () => {
+          S.fills = S.fills.slice(0, -1);
+          save();
+          render();
+          f.hidden = true;
+          toast('Eintrag entfernt');
+        });
       });
     });
     tripWire(r);
