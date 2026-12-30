@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.49';
+  const APP_VERSION = '2026-12-30.50';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4713,10 +4713,10 @@
     if (!st.demo && !String(r.id).startsWith('demo-') && S.osmA !== false && r.lat)
       amenities(r).then(a => {
         if (!a || !a.length || sheet.dataset.id !== String(r.id) || !$('dAm')) return;
-        $('dAm').innerHTML = a
-          .map(k => {
+        $('dAm').innerHTML = amBento(a)
+          .map(([k, w]) => {
             const [c, p] = AMI[k] || ['#8e8e93', '<circle cx="12" cy="12" r="3"/>'];
-            return `<div class="amt${AMEN[k][1].length > 11 ? ' wide' : ''}" style="--ac:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i><span>${AMEN[k][1]}</span></div>`;
+            return `<div class="amt a${w}" style="--ac:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i><span>${AMEN[k][1].replace(/^(Karten|Wasch|Lade)/, '$1&shy;')}</span></div>`;
           })
           .join('');
         $('dAmN').textContent = a.length === 1 ? '1 Extra' : `${a.length} Extras`;
@@ -4820,6 +4820,29 @@
       });
   }
 
+  // Ausstattung abwechslungsreich anordnen: Reihen mit zwei breiten (je 3 von 6 Spalten) und drei kleinen Kacheln
+  // im Wechsel; lange Namen kommen in die breiten Kacheln, eine einzelne Kachel am Ende geht über die ganze Breite.
+  function amBento(list) {
+    const n = list.length,
+      rows = [];
+    let left = n,
+      wideNext = true;
+    while (left > 0) {
+      if (left === 1) rows.push([6]);
+      else if (left === 2 || left === 4 || wideNext) rows.push([3, 3]);
+      else rows.push([2, 2, 2]);
+      left -= rows[rows.length - 1].length;
+      wideNext = !wideNext;
+    }
+    const slots = rows.flat(),
+      len = k => (AMEN[k]?.[1] || '').length,
+      pool = [...list],
+      nWide = slots.filter(w => w > 2).length,
+      wideSet = new Set([...pool].sort((x, y) => len(y) - len(x)).slice(0, nWide));
+    const wides = pool.filter(k => wideSet.has(k)),
+      smalls = pool.filter(k => !wideSet.has(k));
+    return slots.map(w => [w > 2 ? wides.shift() : smalls.shift(), w]);
+  }
   const FILLSVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>';
   const CMPSVG =
@@ -8678,22 +8701,68 @@
     }
   });
 
-  /* ---------- Auswahl-Blase gedrückt halten und ziehen (wie Liquid Glass) ---------- */
+  /* ---------- Auswahl-Schalter: gedrückt halten und ziehen / drüberwischen ----------
+     Mit Blase (.th): Blase greifen und schieben. Ohne Blase oder von einem anderen Feld aus: einfach drüberwischen.
+     In beiden Fällen wechselt die Auswahl schon während des Ziehens – nach der Fingerposition, Feld für Feld. */
+  const segBtns = d => {
+    if (!d.seg.isConnected && d.seg.id) {
+      const s2 = document.getElementById(d.seg.id);
+      if (s2) {
+        d.seg = s2;
+        d.th = d.th && s2.querySelector(':scope > .th');
+      }
+    }
+    return (d.btns = [...d.seg.querySelectorAll(':scope > button')]);
+  };
+  const segAt = (btns, x) => {
+    let best = 0,
+      bd = Infinity;
+    btns.forEach((b, i) => {
+      const q = b.getBoundingClientRect(),
+        dd = x < q.left ? q.left - x : x > q.right ? x - q.right : 0;
+      if (dd < bd) {
+        bd = dd;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const segLiveOK = d => !d.seg.matches('#langSeg') && !d.seg.closest('#drive');
+  function segPick(d, i) {
+    if (i === d.live) return;
+    d.live = i;
+    if (!segLiveOK(d)) return;
+    segDrag = null;
+    try {
+      d.btns[i]?.click();
+      if (renderLater) {
+        renderLater = false;
+        render();
+      }
+    } finally {
+      segDrag = d;
+    }
+    segBtns(d);
+  }
   document.addEventListener('pointerdown', e => {
     if (e.button > 0 || segDrag) return;
     const seg = e.target.closest('.seg, .tabs');
     if (!seg) return;
     const th = seg.querySelector(':scope > .th'),
       btns = [...seg.querySelectorAll(':scope > button')];
-    if (!th || btns.length < 2) return;
-    const cur = btns.findIndex(b => b.getAttribute('aria-pressed') === 'true');
-    const hit = btns.findIndex(b => {
-      const q = b.getBoundingClientRect();
-      return e.clientX >= q.left && e.clientX < q.right;
-    });
-    if (cur < 0 || hit !== cur) return;
+    if (btns.length < 2) return;
+    const cur = btns.findIndex(
+        b => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'
+      ),
+      hit = segAt(btns, e.clientX);
+    const base = { seg, btns, x0: e.clientX, y0: e.clientY, i0: cur, live: cur, moved: false, id: e.pointerId };
+    if (!th || cur < 0 || hit !== cur) {
+      // Drüberwischen: erst ab einer klaren Seitwärtsbewegung, ein normaler Tipp bleibt ein Tipp
+      segDrag = { ...base, th: null, scrub: true };
+      return;
+    }
     const w = th.getBoundingClientRect().width;
-    segDrag = { seg, th, btns, x0: e.clientX, y0: e.clientY, i0: cur, px: cur * w, w, moved: false, id: e.pointerId };
+    segDrag = { ...base, th, px: cur * w, w };
     try {
       seg.setPointerCapture(e.pointerId);
     } catch {}
@@ -8701,7 +8770,7 @@
     th.style.transition = 'transform .22s cubic-bezier(.3,1.4,.5,1), background .2s, box-shadow .2s';
     th.style.transform = `translateX(${cur * w}px) scale(1.08, 1.14)`;
   });
-  // iOS: Seite nicht scrollen lassen, solange die Blase gezogen wird
+  // iOS: Seite nicht scrollen lassen, solange gezogen wird
   document.addEventListener(
     'touchmove',
     e => {
@@ -8712,68 +8781,74 @@
   document.addEventListener('pointermove', e => {
     const d = segDrag;
     if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x0;
+    const dx = e.clientX - d.x0,
+      dy = e.clientY - d.y0;
+    if (d.scrub && !d.moved) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        segDrag = null; // senkrecht: der Nutzer will scrollen
+        return;
+      }
+      if (Math.abs(dx) < 8) return;
+      try {
+        d.seg.setPointerCapture(e.pointerId);
+      } catch {}
+    }
     if (!d.moved && Math.abs(dx) < 4) return;
     d.moved = true;
-    const max = (d.btns.length - 1) * d.w;
-    let px = d.i0 * d.w + dx;
-    // am Rand leicht gummiartig nachgeben
-    if (px < 0) px = -Math.sqrt(-px) * 2;
-    else if (px > max) px = max + Math.sqrt(px - max) * 2;
-    d.px = px;
-    // leicht in Zugrichtung strecken, je schneller desto mehr (geglättet)
-    const now = performance.now(),
-      v = (e.clientX - (d.lx ?? e.clientX)) / Math.max(8, now - (d.lt ?? now));
     d.lx = e.clientX;
-    d.lt = now;
-    d.v = (d.v || 0) * 0.7 + v * 0.3;
-    const k = Math.min(0.1, Math.abs(d.v) * 0.08);
-    d.th.style.transition = 'background .2s, box-shadow .2s';
-    d.th.style.transform = `translateX(${px}px) scale(${1.08 + k}, ${1.14 - k / 2})`;
-    const near = Math.max(0, Math.min(d.btns.length - 1, Math.round(px / d.w)));
-    d.btns.forEach((b, i) => b.classList.toggle('hov', i === near));
-    // Schon beim Drüberziehen umschalten, nicht erst beim Loslassen
-    // (nicht bei der Sprache – die lädt die App neu – und nicht im Fahrmodus, der sich dabei neu zeichnet)
-    if (near !== (d.live ?? d.i0) && !d.seg.matches('#langSeg') && !d.seg.closest('#drive')) {
-      d.live = near;
-      segDrag = null;
-      try {
-        d.btns[near].click();
-        if (renderLater) {
-          renderLater = false;
-          render();
-        }
-      } finally {
-        segDrag = d;
-      }
+    const btns = segBtns(d),
+      near = segAt(btns, e.clientX);
+    if (d.th) {
+      const max = (btns.length - 1) * d.w;
+      let px = d.i0 * d.w + dx;
+      // am Rand leicht gummiartig nachgeben
+      if (px < 0) px = -Math.sqrt(-px) * 2;
+      else if (px > max) px = max + Math.sqrt(px - max) * 2;
+      d.px = px;
+      // leicht in Zugrichtung strecken, je schneller desto mehr (geglättet)
+      const now = performance.now(),
+        v = (e.clientX - (d.vx ?? e.clientX)) / Math.max(8, now - (d.lt ?? now));
+      d.vx = e.clientX;
+      d.lt = now;
+      d.v = (d.v || 0) * 0.7 + v * 0.3;
+      const k = Math.min(0.1, Math.abs(d.v) * 0.08);
+      d.th.style.transition = 'background .2s, box-shadow .2s';
+      d.th.style.transform = `translateX(${px}px) scale(${1.08 + k}, ${1.14 - k / 2})`;
+      btns.forEach((b, i) => b.classList.toggle('hov', i === near));
     }
+    segPick(d, near);
   });
   const segEnd = e => {
     const d = segDrag;
     if (!d || (e.pointerId != null && e.pointerId !== d.id)) return;
     segDrag = null;
-    d.btns.forEach(b => b.classList.remove('hov'));
-    const i =
-      d.moved && e.type !== 'pointercancel' ? Math.max(0, Math.min(d.btns.length - 1, Math.round(d.px / d.w))) : d.i0;
+    const btns = segBtns(d);
+    btns.forEach(b => b.classList.remove('hov'));
     if (d.moved) segNoClick = Date.now();
-    if (i !== (d.live ?? d.i0)) d.btns[i].click();
-    // vom Loslass-Punkt aus weich einrasten – auch wenn die Leiste dabei neu gezeichnet wurde
-    const seg2 = (d.seg.id && document.getElementById(d.seg.id)) || d.seg,
-      th2 = seg2.querySelector(':scope > .th');
-    if (th2 && th2 !== d.th) {
-      th2.style.transition = 'none';
-      th2.style.transform = `translateX(${d.px}px)`;
-      th2.getBoundingClientRect();
+    const i = d.moved && e.type !== 'pointercancel' ? segAt(btns, d.lx ?? e.clientX) : d.live;
+    // Sprache & Co.: erst beim Loslassen umschalten
+    if (d.moved && i !== d.i0 && (!segLiveOK(d) || i !== d.live)) {
+      d.live = i;
+      btns[i]?.click();
     }
-    for (const t of new Set([d.th, th2])) {
-      if (!t) continue;
-      t.classList.remove('lift');
-      t.style.transition = '';
-      t.style.transform = '';
+    if (d.th) {
+      // vom Loslass-Punkt aus weich einrasten – auch wenn die Leiste dabei neu gezeichnet wurde
+      const th2 = d.seg.querySelector(':scope > .th');
+      if (th2 && th2 !== d.th) {
+        th2.style.transition = 'none';
+        th2.style.transform = `translateX(${d.px}px)`;
+        th2.getBoundingClientRect();
+      }
+      for (const t of new Set([d.th, th2])) {
+        if (!t) continue;
+        t.classList.remove('lift');
+        t.style.transition = '';
+        t.style.transform = '';
+      }
     }
     if (renderLater) {
       renderLater = false;
-      if (i === d.i0) setTimeout(render, 450);
+      setTimeout(render, d.moved ? 0 : 450);
     }
   };
   document.addEventListener('pointerup', segEnd);

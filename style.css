@@ -12768,10 +12768,54 @@ button:disabled > .hpov {
   align-items: flex-start;
 }
 
-/* Ausstattung: lange Namen (z. B. Kartenzahlung) etwas kleiner, damit sie in die Kachel passen */
-.amt.wide span {
-  font-size: 11px;
-  letter-spacing: -0.02em;
+/* Ausstattung als Bento: breite Kacheln (Symbol links, Name rechts) und kleine Kacheln gemischt */
+.amg {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.amt.a2 {
+  grid-column: span 2;
+}
+.amt.a3,
+.amt.a6 {
+  grid-column: span 3;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+}
+.amt.a6 {
+  grid-column: span 6;
+}
+.amt.a3 i,
+.amt.a6 i {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.amt.a3 span,
+.amt.a6 span {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+  hyphens: manual;
+}
+.amt.a3 {
+  gap: 10px;
+  padding: 12px;
+}
+.amt.a3 span {
+  font-size: 13px;
+}
+.amt.a3 i {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+.amt.a3 i svg {
+  width: 19px;
+  height: 19px;
 }
 /* Beste Uhrzeit: geschlossene Stunden grau und gestrichelt */
 .dhc i.zu {
