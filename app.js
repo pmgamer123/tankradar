@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.51';
+  const APP_VERSION = '2026-12-30.52';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3057,6 +3057,8 @@
     save();
     compute();
     render();
+    lvlSetRender();
+    if ($('lvlSh')) lvlPaint($('lvlSh'), 'lvlSeg3');
     haptic('ok');
     toast(
       fill >= 5
@@ -3071,72 +3073,157 @@
     const el = $('lvlSet');
     if (el) lvlPaint(el, 'lvlSeg2');
   }
-  // Tankstand zeichnen: Balken bleiben stehen und füllen bzw. leeren sich nacheinander
+  const lvlCol = v => (v == null ? '#8e8e93' : v < 0.2 ? '#ff453a' : v < 0.4 ? '#ff9f0a' : '#34c759');
+  // Tankstand neu zeichnen – der Regler bleibt stehen und gleitet weich zum neuen Stand
   function lvlPaint(el, id) {
+    if (!el) return;
     const html = levelHTML(id);
     if (el._h === html) return;
-    const old = el.querySelector('.lvg');
+    el._h = html;
+    const old = el.querySelector('.lvtr');
     if (!old) {
       el.innerHTML = html;
-      el._h = html;
-      const g = el.querySelector('.lvg');
+      const g = el.querySelector('.lvtr');
       if (g && motionOK()) {
         g.classList.add('intro');
-        setTimeout(() => g.classList.remove('intro'), 1200);
+        setTimeout(() => g.classList.remove('intro'), 1100);
       }
       return;
     }
     const t = document.createElement('div');
     t.innerHTML = html;
-    el._h = html;
-    const ng = t.querySelector('.lvg'),
-      ob = [...old.children],
-      nb = [...ng.children];
-    const n0 = ob.filter(b => b.classList.contains('f')).length,
-      n1 = nb.filter(b => b.classList.contains('f')).length,
-      D = 100;
-    ob.forEach((b, i) => {
-      const d = n1 > n0 ? (i >= n0 && i < n1 ? (i - n0) * D : 0) : i >= n1 && i < n0 ? (n0 - 1 - i) * D : 0;
-      b.style.setProperty('--d', d + 'ms');
-      b.className = nb[i].className;
-      b.setAttribute('aria-pressed', nb[i].getAttribute('aria-pressed'));
+    const nt = t.querySelector('.lvtr');
+    old.className = nt.className;
+    old.style.cssText = nt.style.cssText;
+    old.setAttribute('aria-valuenow', nt.getAttribute('aria-valuenow'));
+    old.setAttribute('aria-valuetext', nt.getAttribute('aria-valuetext'));
+    const keep = new Set([old.closest('.lvgw')]);
+    [...el.children].forEach(c => {
+      if (!keep.has(c)) c.remove();
     });
-    old.className = ng.className;
-    old.style.cssText = ng.style.cssText;
-    for (const sel of ['.lvh', '.lvs']) {
-      const a = el.querySelector(sel),
-        b = t.querySelector(sel);
-      if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b);
-    }
-    el.querySelectorAll(':scope > .xnote').forEach(x => x.remove());
-    t.querySelectorAll(':scope > .xnote').forEach(x => el.appendChild(x));
+    const w = old.closest('.lvgw'),
+      nw = nt.closest('.lvgw');
+    // Kopf vor den Regler, alles andere dahinter
+    [...t.children].forEach(c => {
+      if (c === nw) return;
+      if (c.classList.contains('lvh')) w.before(c);
+      else el.appendChild(c);
+    });
+    w.querySelectorAll('.lvtk').forEach((b, i) => {
+      const n = nw.querySelectorAll('.lvtk')[i];
+      if (n) {
+        b.className = n.className;
+        b.setAttribute('aria-pressed', n.getAttribute('aria-pressed'));
+      }
+    });
   }
   function levelHTML(id) {
     const v = levelNow(),
-      R = rangeKm();
+      R = rangeKm(),
+      col = lvlCol(v),
+      warnKm = S.warnKm || 80,
+      low = v != null && R < warnKm;
     const near = v == null ? -1 : LV.reduce((a, b, i) => (Math.abs(b[1] - v) < Math.abs(LV[a][1] - v) ? i : a), 0);
-    const seg = `<div class="seg sm" id="lvlSeg" style="--n:5;--i:${Math.max(0, near)}"><i class="th" aria-hidden="true"${near < 0 ? ' style="opacity:0"' : ''}></i>${LV.map(([l, x], i) => `<button type="button" data-v="${x}" aria-pressed="${i === near}">${l}</button>`).join('')}</div>`;
-    let side = '',
-      warn = '';
-    if (v != null) {
-      const inR = st.rows.filter(r => r.one <= R - 5);
-      const cheapR = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null;
-      if (R < (S.warnKm || 80))
-        warn = `<p class="xnote" style="margin-top:10px"><b>Bald tanken!</b> ${cheapR ? `Günstig in Reichweite: ${esc(tname(cheapR))} (${distTxt(cheapR)}) für ${f3.format(cheapR.p)} €.` : 'Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.'}</p>`;
-    }
-    void seg;
-    void side;
-    const col = v == null ? '#8e8e93' : v < 0.2 ? '#ff453a' : v < 0.4 ? '#ff9f0a' : '#34c759',
-      low = v != null && R < (S.warnKm || 80);
-    const cells = LV.map(
+    const ticks = LV.map(
       ([l, x], i) =>
-        `<button type="button" data-v="${x}" aria-pressed="${i === near}" aria-label="Tank ${l}" class="${v != null && x <= v + 0.02 ? 'f' : ''}${i === near ? ' cur' : ''}" style="--k:${i}"><i></i><span>${l}</span></button>`
+        `<button type="button" class="lvtk${i === near ? ' cur' : ''}" data-v="${x}" aria-pressed="${i === near}" aria-label="Tank ${l}" style="--x:${x === 0.08 ? 0 : x}">${l}</button>`
     ).join('');
-    const html = `<div class="lvh"><i class="lvi" style="--c:${col}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/></svg></i>
-      <div class="lvt"><span>Tankstand${S.cars.length > 1 ? ` · <button type="button" class="lvcar" id="lvCar" style="--c:${carCol()}">${esc(carName())} ›</button>` : ''}</span><b>${v == null ? 'Wie voll ist dein Tank?' : `≈ ${f0.format(R)} km Reichweite`}</b></div>${v != null ? `<em style="color:${col}">${Math.round(v * 100)} %</em>` : ''}</div>
-    <div class="lvg${low ? ' low' : ''}" id="${id}" style="--c:${col}">${cells}</div>
-    <p class="lvs">${v == null ? 'Tippe an, wie voll er gerade ist – dann zeigt Tankradar, wie weit du noch kommst.' : `ca. ${f0.format(v * S.tank)} von ${f0.format(S.tank)} l · ${f1.format(S.cons)} l/100 km`}</p>${warn}`;
-    return html;
+    const pct = v == null ? 0 : Math.round(v * 100);
+    const gauge = `<div class="lvgw" id="${id}"><div class="lvtr${low ? ' low' : ''}${v == null ? ' none' : ''}" role="slider" tabindex="0" aria-label="Tankstand" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${pct} %" style="--v:${v ?? 0};--c:${col}"><i class="lvfl"></i><i class="lvkn"></i><span class="lvq" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="lvtks">${ticks}</div></div>`;
+    const head = `<div class="lvh"><i class="lvi" style="--c:${col}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/></svg></i>
+      <div class="lvt"><span>Tankstand${S.cars.length > 1 ? ` · <button type="button" class="lvcar" id="lvCar" style="--c:${carCol()}">${esc(carName())} ›</button>` : ''}</span><b>${v == null ? 'Wie voll ist dein Tank?' : `≈ ${f0.format(R)} km Reichweite`}</b></div>${v != null ? `<em class="lvp" style="color:${col}">${pct} %</em>` : ''}</div>`;
+    if (v == null)
+      return `${head}${gauge}<p class="lvs">Zieh den Regler oder tippe an, wie voll dein Tank ist – dann siehst du, wie weit du kommst und was Volltanken kostet.</p>`;
+    // Was bringt mir das? Kosten fürs Volltanken, günstigste erreichbare Tankstelle, Tankstellen in Reichweite
+    const L = Math.max(0, S.tank * (1 - v)),
+      inR = st.rows.filter(r => r.one <= R - 5 && !r.missing),
+      best = inR.length ? inR.reduce((a, b) => (b.p < a.p || (b.p === a.p && b.one < a.one) ? b : a)) : null,
+      avg = st.avg;
+    const cost = best ? L * best.p : avg ? L * avg : null,
+      save = best && avg ? L * (avg - best.p) : 0;
+    const age = Date.now() - S.level.t,
+      ageT = age > DAY ? (age > 2 * DAY ? `vor ${Math.floor(age / DAY)} Tagen` : 'gestern') : '';
+    const tile = (k, val, sub, cls = '') =>
+      `<div class="lvx${cls}"><span>${k}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    const tiles = `<div class="lvxs">${tile('Im Tank', `${f0.format(v * S.tank)} l`, `von ${f0.format(S.tank)} l`)}${tile('Volltanken', cost != null && L >= 1 ? `≈ ${eur(cost)}` : '–', L >= 1 ? `${f0.format(L)} l${save > 0.3 ? `<br>spart ${eur(save)}` : ''}` : 'Tank ist voll')}${tile('Erreichbar', `${inR.length}`, inR.length === 1 ? 'Tankstelle' : 'Tankstellen')}</div>`;
+    const go = best
+      ? `<button type="button" class="lvgo${low ? ' warn' : ''}" data-id="${esc(best.id)}">${logo(title(best))}<span><small>${low ? 'Bald tanken – günstigste in Reichweite' : 'Günstigste in Reichweite'}</small><b>${esc(tname(best))}</b><em>${distTxt(best)}${best.cz ? '' : ''}</em></span><strong>${price(best.p)}</strong><svg class="lvar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`
+      : low
+        ? `<p class="xnote" style="margin-top:12px"><b>Bald tanken!</b> Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.</p>`
+        : '';
+    const foot = `<p class="lvs"><span>${f1.format(S.cons)} l/100 km</span>${S.autoL ? '<span>Tankmenge folgt dem Tankstand</span>' : ''}${ageT ? `<b class="lvold">${EN ? `set ${age > 2 * DAY ? `${Math.floor(age / DAY)} days ago` : 'yesterday'} – still right?` : `eingestellt ${ageT} – passt das noch?`}</b>` : ''}</p>`;
+    return `${head}${gauge}${tiles}${go}${foot}`;
+  }
+  // Regler ziehen oder antippen (alle Tankstand-Regler: Startseite, Kachel-Blatt, Einstellungen)
+  {
+    let lv = null;
+    const vAt = (tr, x) => {
+      const q = tr.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (x - q.left) / q.width));
+    };
+    const show = (d, v) => {
+      d.v = Math.round(v * 20) / 20;
+      d.tr.style.setProperty('--v', d.v);
+      d.tr.style.setProperty('--c', lvlCol(d.v));
+      d.tr.classList.remove('none');
+      const box = d.tr.closest('.lvgw')?.parentElement,
+        p = box?.querySelector('.lvp');
+      if (p) {
+        p.textContent = `${Math.round(d.v * 100)} %`;
+        p.style.color = lvlCol(d.v);
+      }
+      const b = box?.querySelector('.lvt b');
+      if (b) b.textContent = `≈ ${f0.format(((d.v * S.tank) / S.cons) * 100)} km Reichweite`;
+      box?.querySelector('.lvi')?.style.setProperty('--c', lvlCol(d.v));
+      if (Math.round(d.v * 10) !== d.tick) {
+        if (d.tick != null && navigator.vibrate && S.haptic !== false) navigator.vibrate(4);
+        d.tick = Math.round(d.v * 10);
+      }
+    };
+    document.addEventListener('pointerdown', e => {
+      const tr = e.target.closest?.('.lvtr');
+      if (!tr || e.button > 0) return;
+      lv = { tr, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false };
+      try {
+        tr.setPointerCapture(e.pointerId);
+      } catch {}
+      tr.classList.add('drag');
+      show(lv, vAt(tr, e.clientX));
+    });
+    document.addEventListener('pointermove', e => {
+      if (!lv || e.pointerId !== lv.id) return;
+      lv.moved = true;
+      show(lv, vAt(lv.tr, e.clientX));
+    });
+    document.addEventListener(
+      'touchmove',
+      e => {
+        if (lv) e.preventDefault();
+      },
+      { passive: false }
+    );
+    const end = e => {
+      if (!lv || (e.pointerId != null && e.pointerId !== lv.id)) return;
+      const d = lv;
+      lv = null;
+      d.tr.classList.remove('drag');
+      if (e.type === 'pointercancel') return renderLevel();
+      setLevel(Math.max(0.02, d.v));
+    };
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    document.addEventListener('keydown', e => {
+      const tr = e.target.closest?.('.lvtr');
+      if (!tr || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+      e.preventDefault();
+      const v = levelNow() ?? 0.5;
+      setLevel(Math.max(0.02, Math.min(1, v + (/Right|Up/.test(e.key) ? 0.05 : -0.05))));
+    });
+    // „Günstigste in Reichweite“ öffnet die Tankstelle
+    document.addEventListener('click', e => {
+      const g = e.target.closest?.('.lvgo[data-id]');
+      if (g) showDetail(g.dataset.id);
+    });
   }
 
   /* ---------- Deine beste Tankzeit (aus eigenen Messungen) ---------- */
