@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.39';
+  const APP_VERSION = '2026-12-30.40';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2990,7 +2990,7 @@
         (byD[key] = byD[key] || { d, a: [] }).a.push(p.v);
       }
       const dd = Object.values(byD)
-        .filter(x => x.a.length >= 2)
+        .filter(x => x.a.length >= 1)
         .map(x => ({ d: x.d, v: x.a.reduce((s, v) => s + v, 0) / x.a.length }));
       const bd = dd.length >= 2 ? dd.reduce((a, b) => (b.v < a.v ? b : a)) : null;
       const tr = prev.length >= 5 ? avg(cur) - avg(prev) : null;
@@ -2998,22 +2998,28 @@
         const d = new Date(t);
         return `${WD[(d.getDay() + 6) % 7]} ${d.getHours()} Uhr`;
       };
-      // Tagesverlauf der Woche als Mini-Balken
-      const spark =
-        dd.length >= 2
-          ? (() => {
-              const lo = Math.min(...dd.map(x => x.v)),
-                hi = Math.max(...dd.map(x => x.v)),
-                sp = Math.max(0.001, hi - lo);
-              return `<div class="wkb" aria-hidden="true">${[...dd]
-                .sort((a, b) => a.d - b.d)
-                .map(
-                  (x, i) =>
-                    `<div class="${bd && x === bd ? 'lo' : ''}" style="--k:${i}">${bd && x === bd ? `<em>${f3.format(x.v)}</em>` : ''}<i style="--h:${Math.round(22 + ((x.v - lo) / sp) * 78)}%"></i><span>${WD[(x.d.getDay() + 6) % 7].slice(0, 2)}</span></div>`
-                )
-                .join('')}</div>`;
-            })()
-          : '';
+      // Die letzten 7 Tage als Balken: Durchschnittspreis je Tag, auch Tage ohne Daten
+      const spark = (() => {
+        const t0 = new Date(now);
+        t0.setHours(0, 0, 0, 0);
+        const slots = [...Array(7)].map((_, i) => {
+          const d = new Date(t0.getTime() - (6 - i) * DAY),
+            a = byD[d.toDateString()]?.a || [];
+          return { d, v: a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, today: i === 6 };
+        });
+        const have = slots.filter(x => x.v != null);
+        if (have.length < 2) return '';
+        const lo = Math.min(...have.map(x => x.v)),
+          hi = Math.max(...have.map(x => x.v)),
+          sp = Math.max(0.001, hi - lo);
+        return `<div class="wkb2"><div class="wkbr">${slots
+          .map((x, i) => {
+            const k = x.v == null ? 'no' : x.v === lo ? 'lo' : x.v === hi ? 'hi' : '';
+            const day = x.today ? 'Heute' : WD[(x.d.getDay() + 6) % 7].slice(0, 2);
+            return `<div class="${k}" style="--k:${i}">${x.v == null ? '<em>–</em><i></i>' : `<em>${f2.format(x.v)}</em><i style="--h:${Math.round(28 + ((x.v - lo) / sp) * 72)}%"></i>`}<span>${day}</span></div>`;
+          })
+          .join('')}</div><p class="wkbl"><span class="lo">günstigster Tag</span><span class="hi">teuerster Tag</span><span>Ø-Preis pro Tag</span></p></div>`;
+      })();
       wk += `${spark}<div class="wk3">
       <div><span>Tiefstwert</span><b>${price(mn.v)}</b><small>${when(mn.t)}</small></div>
       <div><span>Höchstwert</span><b>${price(mx.v)}</b><small>${when(mx.t)}</small></div>
@@ -3985,6 +3991,8 @@
       if (i !== st.heroI) {
         st.heroI = i;
         hero.dataset.id = P[i]?.r.id || '';
+        // Rahmen der Auswahl in der Farbe der gewählten Schrift
+        if (P[i]) hero.style.setProperty('--hk', HKC[P[i].k]);
         tabs.forEach((t, k) => {
           t.classList.toggle('on', k === i);
           t.setAttribute('aria-selected', k === i);

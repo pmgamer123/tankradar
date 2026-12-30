@@ -7121,7 +7121,7 @@ html.dark .lpr .r .sv {
   border-radius: 14px;
   background: color-mix(in srgb, var(--hk) 16%, var(--glass2));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--hk) 40%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--hk) 60%, transparent),
     0 2px 8px color-mix(in srgb, var(--hk) 20%, transparent);
   transition:
     background 0.35s,
@@ -12236,4 +12236,120 @@ body.mapmode .mapleg:not([hidden]) {
 }
 .haptest:active {
   transform: scale(0.97);
+}
+/* Gewählte Chips: Rahmen in der Schriftfarbe */
+.chip.on,
+.chip[aria-expanded='true'],
+.chip.tg:has(input:checked) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent) !important;
+}
+/* Bester Deal / Nächste / Zweitbeste: Los-Knopf und Preis-Rahmen in der Farbe der gewählten Option */
+.hgo,
+.hero .xgo {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hk) 82%, #fff), var(--hk));
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--hk) 38%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.hbx {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hk) 50%, transparent) !important;
+}
+
+/* Preis-Radar: letzte 7 Tage */
+.wkb2 {
+  margin-bottom: 8px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 0.5px var(--stroke);
+}
+.wkbr {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  height: 120px;
+}
+.wkbr > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.wkbr i {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  height: var(--h);
+  border-radius: 8px;
+  background: color-mix(in srgb, #5856d6 50%, var(--fill));
+  animation: wkH 0.6s calc(var(--k) * 50ms + 0.1s) cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.wkbr em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.wkbr span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.wkbr .lo i {
+  background: linear-gradient(#34d27a, #1fae5d);
+  box-shadow: 0 4px 12px rgba(52, 199, 89, 0.35);
+}
+.wkbr .lo em,
+.wkbr .lo span {
+  color: var(--good);
+  font-weight: 800;
+}
+.wkbr .hi i {
+  background: linear-gradient(#ffb340, #ff9500);
+}
+.wkbr .hi em,
+.wkbr .hi span {
+  color: #ff9f0a;
+  font-weight: 800;
+}
+.wkbr .no i {
+  height: 12%;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink3) 45%, transparent);
+  border: 0;
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ink3) 25%, transparent) 4px 5px);
+}
+.wkbr .no em {
+  color: var(--ink3);
+}
+.wkbl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.wkbl span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wkbl .lo::before,
+.wkbl .hi::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #34c759;
+}
+.wkbl .hi::before {
+  background: #ff9f0a;
 }
