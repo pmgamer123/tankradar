@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.29';
+  const APP_VERSION = '2026-12-30.30';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -367,6 +367,134 @@
     for (let i = w.length; i > 0 && !f; i--) f = LOGOS.n[w.slice(0, i).join(' ')] || null;
     logoCache.set(n, f);
     return f;
+  }
+  /* ---------- Farben der Kopfkarte aus dem Logo ---------- */
+  // Die häufigste kräftige Farbe im Logo wird zum Verlauf der Kopfkarte; zu helle Farben
+  // (Shell-Gelb, JET-Gelb) werden so weit abgedunkelt, dass weiße Schrift lesbar bleibt.
+  const HC = load('tankradar-hc', {});
+  const rgb2hsl = (r, g, b) => {
+    ((r /= 255), (g /= 255), (b /= 255));
+    const mx = Math.max(r, g, b),
+      mn = Math.min(r, g, b),
+      l = (mx + mn) / 2,
+      d = mx - mn;
+    if (!d) return [0, 0, l];
+    const s2 = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, s2, l];
+  };
+  const hsl2rgb = (h, s2, l) => {
+    const c = (1 - Math.abs(2 * l - 1)) * s2,
+      x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+      m = l - c / 2,
+      [r, g, b] =
+        h < 60
+          ? [c, x, 0]
+          : h < 120
+            ? [x, c, 0]
+            : h < 180
+              ? [0, c, x]
+              : h < 240
+                ? [0, x, c]
+                : h < 300
+                  ? [x, 0, c]
+                  : [c, 0, x];
+    return [r, g, b].map(v => Math.round((v + m) * 255));
+  };
+  const lum = c =>
+    c
+      .map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const onWhite = c => 1.05 / (lum(c) + 0.05);
+  // So weit abdunkeln, bis weiße Schrift den gewünschten Kontrast hat; Gelb wird dabei
+  // Richtung Orange gedreht, damit es nicht oliv wird
+  const deepen = (c, want) => {
+    let [h, s2, l] = rgb2hsl(...c);
+    s2 = Math.min(1, Math.max(s2, 0.55));
+    let out = hsl2rgb(h, s2, l);
+    for (let i = 0; i < 40 && onWhite(out) < want; i++) {
+      l -= 0.015;
+      if (h > 38 && h < 75) h -= 0.8;
+      out = hsl2rgb(h, s2, l);
+    }
+    return out;
+  };
+  const hdist = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+  const css = c => `rgb(${c.join(' ')})`;
+  function heroVars([c1, c2]) {
+    const h1 = rgb2hsl(...c1)[0];
+    // Zweite Logofarbe nur im Verlauf, wenn sie farblich passt – sonst als Leuchten in der Ecke
+    const near = c2 && hdist(h1, rgb2hsl(...c2)[0]) <= 100;
+    const [s2, l] = rgb2hsl(...c1).slice(1);
+    const end = near ? c2 : hsl2rgb((h1 + 345) % 360, s2, l * 0.8);
+    const [a, b] = lum(c1) >= lum(end) ? [c1, end] : [end, c1];
+    const top = deepen(a, 2.6),
+      bot = deepen(b, 4.6),
+      glow = c2 && !near ? c2 : hsl2rgb((h1 + 30) % 360, 0.9, 0.6);
+    return `--hc1:${css(top)};--hc2:${css(bot)};--hc3:${css(glow)}`;
+  }
+  function logoCols(src) {
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const N = 48,
+            cv = document.createElement('canvas');
+          cv.width = cv.height = N;
+          const x = cv.getContext('2d', { willReadFrequently: true });
+          x.drawImage(im, 0, 0, N, N);
+          const d = x.getImageData(0, 0, N, N).data,
+            B = Array.from({ length: 36 }, () => ({ n: 0, r: 0, g: 0, b: 0 }));
+          let all = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] < 200) continue;
+            all++;
+            const [h, s2, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]);
+            if (s2 < 0.35 || l < 0.12 || l > 0.9) continue;
+            const k = Math.floor(h / 10) % 36;
+            B[k].n += s2;
+            B[k].r += d[i] * s2;
+            B[k].g += d[i + 1] * s2;
+            B[k].b += d[i + 2] * s2;
+          }
+          const win = k => [-1, 0, 1].map(o => B[(k + o + 36) % 36]),
+            score = k => win(k).reduce((a, x) => a + x.n, 0),
+            col = k => {
+              const w = win(k),
+                n = w.reduce((a, x) => a + x.n, 0);
+              return ['r', 'g', 'b'].map(c => Math.round(w.reduce((a, x) => a + x[c], 0) / n));
+            };
+          const ks = [...B.keys()].sort((a, b) => score(b) - score(a));
+          const k1 = ks[0];
+          if (!all || score(k1) < all * 0.04) return res(null);
+          const k2 = ks.find(
+            k => Math.min(Math.abs(k - k1), 36 - Math.abs(k - k1)) >= 4 && score(k) >= score(k1) * 0.12
+          );
+          res([col(k1), k2 != null ? col(k2) : null]);
+        } catch {
+          res(null);
+        }
+      };
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+  // Ohne bekannte Logofarbe: Markenfarbe aus der Farbtabelle
+  const heroStyle = n => {
+    const f = logoFile(n);
+    if (f && HC[f]) return HC[f];
+    const h = hue(n);
+    return heroVars([hsl2rgb(h, 0.75, 0.5), null]);
+  };
+  function heroTint(n, el) {
+    const f = logoFile(n);
+    if (!f || HC[f] || !el) return;
+    logoCols(`logos/${encodeURIComponent(f)}.png?v=${LOGOS._v || 1}`).then(c => {
+      if (!c) return;
+      HC[f] = heroVars(c);
+      store('tankradar-hc', HC);
+      if (el.isConnected) el.style.cssText = HC[f];
+    });
   }
   const dropLogo = img => {
     badLogo.add(img.dataset.d);
@@ -4434,7 +4562,7 @@
     const others = ['e5', 'e10', 'diesel'].filter(f => f !== S.fuel);
     const k = NAVS[S.nav] ? S.nav : 'apple';
     const html = `
-    <div class="dhero"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
+    <div class="dhero bc" id="dHero" style="${heroStyle(title(r))}"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills dmeta">${open}<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-5.5h7.4l1.8 5.5"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg>${way2}</span></div>
     <div class="dvp dprice">
       <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? trTxt : st.at ? `<em class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Stand ${ago(st.at)}</em>` : ''}</small></div>
@@ -4458,6 +4586,7 @@
     ${r.at ? `<p class="hint">Preis von E-Control. Österreich meldet nur Super 95 – gilt hier für E5 und E10.</p>` : ''}
     ${st.demo ? '<p class="hint">Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}`;
     openSheet(html, title(r));
+    heroTint(title(r), $('dHero'));
     const drawFlow = () =>
       fillFlow($('dFlow'), pts, 7, { noon: regime() === 'r12', end: st.demo ? 0 : HIST.seen[r.id] });
     drawFlow();
