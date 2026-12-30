@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-29.27';
+  const APP_VERSION = '2026-12-30.28';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2919,7 +2919,7 @@
     body += `<div class="wks"><div><span>Mit Tankradar gespart</span><b class="${tot >= 0 ? 'gd' : 'bd'}">${tot < 0 ? '−' : ''}${eur(Math.abs(tot))}</b><small>${fl.length ? `${fl.length}× getankt${fw.length ? ` · diese Woche ${eur(totW)}` : ''} · gegenüber dem Schnitt im Umkreis` : 'Tippe bei einer Tankstelle auf „Hier getankt“'}</small></div>${fl.length ? '<button type="button" class="pillbtn" id="fillsB">Verlauf</button>' : ''}</div>`;
     const RM = new Date().getDate() <= 7 ? monthStats(1) : null;
     if (RM && RM.fl.length)
-      body += `<button type="button" class="wmr" id="mrB"><span>${ARI('#ff9f0a', '<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>')}</span><div><b>Dein ${RM.name}-Rückblick ist da</b><small>${eur(Math.max(0, RM.sv))} gespart · ${RM.fl.length}× getankt</small></div><i class="chev" aria-hidden="true">›</i></button>`;
+      body += `<button type="button" class="wmr" id="mrB"><span>${ARI('#ff9f0a', '<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.8z"/>')}</span><div><b>${EN ? `Your ${RM.name} recap is here` : `Dein ${RM.name}-Rückblick ist da`}</b><small>${eur(Math.max(0, RM.sv))} gespart · ${RM.fl.length}× getankt</small></div><i class="chev" aria-hidden="true">›</i></button>`;
     if (fl.length)
       body += `<div class="wgoal" role="button" tabindex="0" id="goalB">${goalRing()}<div><span>Spar-Ziel ${new Date().getFullYear()}</span><b>${eur(Math.max(0, yearSave()))} <small>von ${eur(S.saveGoal || 100)}</small></b></div><i class="chev" aria-hidden="true">›</i></div>${badgesHTML(true)}`;
     // Preis-Radar: Prognose für die nächsten 24 h und Rückblick auf die letzten 7 Tage
@@ -3178,7 +3178,7 @@
     const tot = fl.reduce((a, x) => a + sv(x), 0);
     const M = recapPick();
     openSheet(
-      `<h2>Deine Ersparnis</h2><p class="lead">Gegenüber dem Schnitt im Umkreis hast du <b>${eur(tot)}</b> gespart.</p>${M ? recapHTML(M) : ''}
+      `<h2>Deine Ersparnis</h2><p class="lead">${EN ? `Compared with the local average you have saved <b>${eur(tot)}</b>.` : `Gegenüber dem Schnitt im Umkreis hast du <b>${eur(tot)}</b> gespart.`}</p>${M ? recapHTML(M) : ''}
     <div class="pvc fgoal">${goalRing(96)}<div><span>Spar-Ziel ${new Date().getFullYear()}</span><b>${eur(Math.max(0, yearSave()))}</b><small>von ${eur(S.saveGoal || 100)} · ${yearSave() >= (S.saveGoal || 100) ? 'geschafft 🎉' : `noch ${eur((S.saveGoal || 100) - Math.max(0, yearSave()))}`}</small></div></div>
     <div class="ocard"><div class="ohd">${ARI('#34c759', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')}<b>Jahresziel</b></div>${segH(
       'goalSeg',
@@ -5034,7 +5034,9 @@
       '🇨🇿',
       'Tschechien',
       'Finanzministerium ČR · OpenStreetMap',
-      'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.',
+      EN
+        ? 'The government sets a <b>maximum price</b> every day. On site it is often a little cheaper – you can enter the real price at the station yourself.'
+        : 'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.',
       'cz',
       S.cz !== false,
       `${cap ? `<div class="lcap"><div><span>Benzin max.</span><b>${kc(cap.benzin)} Kč</b><small>≈ ${price(cap.benzin / CZ.rate)} €</small></div><div><span>Diesel max.</span><b>${kc(cap.nafta)} Kč</b><small>≈ ${price(cap.nafta / CZ.rate)} €</small></div></div><p class="lsm">${czD ? `Höchstpreis ${czD} · ` : ''}1 € = ${kc(CZ.rate)} Kč (EZB)</p>` : ''}<div class="lft">${stat(nCz, S.cz !== false, nearCZ(S.pos))}</div>`
@@ -5106,7 +5108,7 @@
       : installEv
         ? `<div class="ainst"><div><b>Als App installieren</b><span>Startet dann im Vollbild – ohne Browserleiste.</span></div><button type="button" class="btn pri" id="instBtn">Installieren</button></div>`
         : `<div class="ainst"><div><b>Als App installieren</b><span>So startet Tankradar im Vollbild – ohne Browserleiste.</span></div></div>
-       <ol class="asteps"><li><span>1</span>${isIOS ? `In Safari auf ${SH} <b>Teilen</b> tippen` : 'Das Browser-Menü öffnen'}</li><li><span>2</span>${isIOS ? '<b>Zum Home-Bildschirm</b> wählen' : '<b>App installieren</b> wählen'}</li><li><span>3</span>Tankradar auf dem Home-Bildschirm öffnen</li></ol>`;
+       <ol class="asteps"><li><span>1</span>${isIOS ? (EN ? `In Safari, tap ${SH} <b>Share</b>` : `In Safari auf ${SH} <b>Teilen</b> tippen`) : 'Das Browser-Menü öffnen'}</li><li><span>2</span>${isIOS ? (EN ? 'Choose <b>Add to Home Screen</b>' : '<b>Zum Home-Bildschirm</b> wählen') : '<b>App installieren</b> wählen'}</li><li><span>3</span>Tankradar auf dem Home-Bildschirm öffnen</li></ol>`;
     return `<div class="ahero"><img src="icon-180.png" alt=""><b>Tankradar</b><span>Version ${APP_VERSION}</span>
       <div class="apills"><i>Kostenlos</i><i>Ohne Werbung</i><i>Ohne Konto</i></div></div>
     <p class="aline">Günstig tanken in Deutschland, Österreich und Tschechien – mit Umweg-Rechnung.</p>
@@ -5184,7 +5186,7 @@
         act = S.theme === 'auto' || S.theme === (m === 'd' ? 'dark' : 'light');
       return `<button type="button" class="lkm ${m}${act ? ' on' : ''}" data-th="${m === 'd' ? 'dark' : 'light'}" aria-label="${name}"><div class="scr">
       <div class="h"><b>Tankradar</b><i></i></div><div class="q"></div>
-      <div class="c"><span class="t" style="background:${a};color:${on}">Bester Deal</span><div class="r"><i class="lg"></i><div><b>Shell</b><small>2,1 km</small></div><em>1,79<sup>9</sup></em></div><span class="go" style="background:${a};color:${on}">Los</span></div>
+      <div class="c"><span class="t" style="background:${a};color:${on}">Bester Deal</span><div class="r"><i class="lg"></i><div><b>Shell</b><small>${f1.format(2.1)} km</small></div><em>${f2.format(1.79)}<sup>9</sup></em></div><span class="go" style="background:${a};color:${on}">Los</span></div>
       <div class="c s"></div><div class="c s"></div></div><span class="cap">${act && S.theme !== 'auto' ? '✓ ' : ''}${name}</span></button>`;
     };
     el.innerHTML = `<div class="pvh"><span>Vorschau</span><b>${S.theme === 'auto' ? 'Folgt deinem iPhone' : S.theme === 'dark' ? 'Immer dunkel' : 'Immer hell'}</b></div><div class="lkms">${mock('l', 'Hell')}${mock('d', 'Dunkel')}</div><button type="button" class="lkauto${S.theme === 'auto' ? ' on' : ''}" role="switch" aria-checked="${S.theme === 'auto'}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></i><span><b>Wie das iPhone</b><small>Hell am Tag, dunkel am Abend – automatisch</small></span><em aria-hidden="true"></em></button>`;
@@ -5195,12 +5197,13 @@
     const p = st.cheap || 1.799,
       rt = S.right || 'save',
       dm = S.distMode || 'both';
-    const dist = dm === 'km' ? '2,1 km' : dm === 'min' ? '4 Min' : '4 Min · 2,1 km';
-    const rv = rt === 'full' ? eur(S.liters * p) : rt === 'diff' ? '−3 ct' : 'spart 1,20 €';
+    const km = v => `${f1.format(v)} km`;
+    const dist = dm === 'km' ? km(2.1) : dm === 'min' ? '4 Min' : `4 Min · ${km(2.1)}`;
+    const rv = rt === 'full' ? eur(S.liters * p) : rt === 'diff' ? '−3 ct' : `spart ${eur(1.2)}`;
     const row = (n, sub, pr, tag, best) =>
-      `<div class="lpr${S.compact ? ' cp' : ''}">${logo(n)}<div class="t"><b>${n}</b><small>${sub}</small>${!S.compact ? `<small class="${best ? 'ok' : ''}">${best ? 'geöffnet · 24 h' : 'geöffnet bis 22:00'}</small>` : ''}</div><div class="r"><b>${price(pr)}</b><span class="${tag}">${best ? rv : rt === 'save' ? '+0,40 €' : rt === 'full' ? eur(S.liters * pr) : '+2 ct'}</span></div></div>`;
+      `<div class="lpr${S.compact ? ' cp' : ''}">${logo(n)}<div class="t"><b>${n}</b><small>${sub}</small>${!S.compact ? `<small class="${best ? 'ok' : ''}">${best ? 'geöffnet · 24 h' : 'geöffnet bis 22:00'}</small>` : ''}</div><div class="r"><b>${price(pr)}</b><span class="${tag}">${best ? rv : rt === 'save' ? `+${eur(0.4)}` : rt === 'full' ? eur(S.liters * pr) : '+2 ct'}</span></div></div>`;
     el.innerHTML = `<div class="pvh"><span>So sieht deine Liste aus</span><b>${S.compact ? 'Kompakt' : 'Normal'} · ${{ save: 'mit Ersparnis', full: 'mit Tankfüllung', diff: 'mit Abstand zum Schnitt' }[rt]}</b></div>
-    <div class="lps">${row('Shell', 'Hauptstraße · ' + dist, p, 'sv', true)}${row('Aral', 'Bahnhofstraße · ' + (dm === 'km' ? '3,4 km' : dm === 'min' ? '6 Min' : '6 Min · 3,4 km'), p + 0.01, 'nv', false)}</div>`;
+    <div class="lps">${row('Shell', 'Hauptstraße · ' + dist, p, 'sv', true)}${row('Aral', 'Bahnhofstraße · ' + (dm === 'km' ? km(3.4) : dm === 'min' ? '6 Min' : `6 Min · ${km(3.4)}`), p + 0.01, 'nv', false)}</div>`;
   }
   function drvPrev() {
     const el = $('drvPrev');
@@ -5631,7 +5634,7 @@
       'minSeg',
       [
         ['0', 'Immer'],
-        ['0.5', '0,50 €'],
+        ['0.5', eur(0.5)],
         ['1', '1 €'],
         ['2', '2 €'],
       ],
@@ -6358,7 +6361,7 @@
         : `<div class="step"><b>2. Live-Preise (kostenlos)</b><p>Für echte Preise brauchst du einen kostenlosen Key von Tankerkönig – dauert eine Minute. Bis dahin: Beispielpreise.</p>
       <div class="two"><a class="btn" href="https://onboarding.tankerkoenig.de" target="_blank" rel="noopener">Key holen</a><button type="button" class="btn" id="obKey">${apiKey() ? '✓ Key eingetragen' : 'Key eintragen'}</button></div></div>`
     }
-    ${standalone() ? '' : `<div class="step"><b>${KEY0 ? 2 : 3}. Als App installieren</b><p>${isIOS ? 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.' : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar wie eine echte App.</p></div>`}
+    ${standalone() ? '' : `<div class="step"><b>${KEY0 ? 2 : 3}. Als App installieren</b><p>${isIOS ? (EN ? 'In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.' : 'In Safari auf <b>Teilen</b> und dann <b>Zum Home-Bildschirm</b> tippen.') : 'Im Browser-Menü <b>App installieren</b> wählen.'} Dann startet Tankradar wie eine echte App.</p></div>`}
     <button type="button" class="btn pri wbtn2" id="obGo">Los geht's</button>
     <p class="note" style="text-align:center">Dein Gerät fragt Preise und Karten direkt bei den Diensten ab. <a href="#" id="obPriv">Datenschutz</a></p>`,
       'Willkommen'
@@ -7110,10 +7113,10 @@
     return new Date().getDate() <= 7 && b.fl.length ? b : a.fl.length ? a : b.fl.length ? b : null;
   }
   function recapHTML(M) {
-    return `<div class="mrc" id="mrc"><div class="mrh"><span>Dein ${M.name}</span><button type="button" class="mrs" id="mrShare">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>'}Als Bild teilen</button></div>
+    return `<div class="mrc" id="mrc"><div class="mrh"><span>${EN ? 'Your' : 'Dein'} ${M.name}</span><button type="button" class="mrs" id="mrShare">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>'}Als Bild teilen</button></div>
     <div class="mrb"><b class="${M.sv >= 0 ? 'gd' : 'bd'}">${M.sv < 0 ? '−' : ''}${eur(Math.abs(M.sv))}</b><small>gespart gegenüber dem Schnitt im Umkreis</small></div>
     <div class="mrt"><div><b>${M.fl.length}×</b><span>getankt</span></div><div><b>${f0.format(M.l)} l</b><span>Sprit</span></div><div><b>${f0.format(M.eur)} €</b><span>bezahlt</span></div></div>
-    ${M.best ? `<p class="mrp">Bester Preis: <b>${f3.format(M.best.p)} €</b> bei ${esc(M.best.n)} am ${new Date(M.best.t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}</p>` : ''}</div>`;
+    ${M.best ? `<p class="mrp">${EN ? 'Best price' : 'Bester Preis'}: <b>${f3.format(M.best.p)} €</b> ${EN ? 'at' : 'bei'} ${esc(M.best.n)} ${EN ? 'on' : 'am'} ${new Date(M.best.t).toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}</p>` : ''}</div>`;
   }
   async function recapCard(M) {
     const W = 1080,
@@ -7227,7 +7230,7 @@
     const u = URL.createObjectURL(blob);
     sheet.dataset.mode = 'shimg';
     openSheet(
-      `<h2>Dein ${M.name}</h2><img class="shimg" src="${u}" alt="Monats-Rückblick"><div class="setbtns"><a class="btn pri" href="${u}" download="${file.name}">Bild speichern</a></div>`,
+      `<h2>${EN ? 'Your' : 'Dein'} ${M.name}</h2><img class="shimg" src="${u}" alt="Monats-Rückblick"><div class="setbtns"><a class="btn pri" href="${u}" download="${file.name}">Bild speichern</a></div>`,
       'Monats-Rückblick'
     );
   }
