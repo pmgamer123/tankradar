@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.37';
+  const APP_VERSION = '2026-12-30.38';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -136,8 +136,7 @@
     store('tankradar', S);
   };
   // Haptik (iPhone: über einen versteckten Schalter, sonst Vibration) und leise Töne
-  let hapEl = null,
-    hapT = 0,
+  let hapT = 0,
     actx = null;
   function haptic(kind) {
     const now = Date.now();
@@ -150,15 +149,24 @@
         } catch {}
       } else
         try {
-          if (!hapEl) {
-            hapEl = document.createElement('label');
-            hapEl.setAttribute('aria-hidden', 'true');
-            hapEl.style.cssText =
-              'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
-            hapEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-            document.body.appendChild(hapEl);
-          }
-          hapEl.click();
+          // iPhone (ab iOS 18): Klick auf einen frischen, unsichtbaren Schalter löst einen kurzen Tick aus.
+          // Muss direkt im Tipp passieren; der Schalter wird jedes Mal neu angelegt und gleich wieder entfernt.
+          const l = document.createElement('label');
+          l.setAttribute('aria-hidden', 'true');
+          l.style.display = 'none';
+          const i = document.createElement('input');
+          i.type = 'checkbox';
+          i.setAttribute('switch', '');
+          l.appendChild(i);
+          document.head.appendChild(l);
+          l.click();
+          l.remove();
+          if (kind === 'ok')
+            setTimeout(() => {
+              document.head.appendChild(l);
+              l.click();
+              l.remove();
+            }, 90);
         } catch {}
     }
     if (S.sound)
@@ -184,7 +192,7 @@
       if (
         e.isTrusted &&
         e.target.closest?.(
-          '.seg button, .tabs button, .chip, .tg, .lvg button, .carc, .stb, .favbtn, .htabs button, .chl, .xgo, .btn.pri, .lkm'
+          '.seg button, .tabs button, .chip, .tg, .lvg button, .carc, .stb, .favbtn, .htabs button, .chl, .xgo, .btn.pri, .lkm, .dvx button, .oth button, .dva .ic, .srow, .tl, .updb, #mRef'
         )
       )
         haptic();
@@ -6539,8 +6547,10 @@
     const ico = p =>
       `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
     const tile = (bg, p) => `<i class="srci" style="background:${bg}">${ico(p)}</i>`;
-    const row = (t, name, what) => `<div class="srcr">${t}<span class="srct"><b>${name}</b><small>${what}</small></span></div>`;
-    const NO = (p, b, sm) => `<div class="pvn"><i>${ico(p)}<em>${ico('<path d="M5 19 19 5"/>')}</em></i><b>${b}</b><small>${sm}</small></div>`;
+    const row = (t, name, what) =>
+      `<div class="srcr">${t}<span class="srct"><b>${name}</b><small>${what}</small></span></div>`;
+    const NO = (p, b, sm) =>
+      `<div class="pvn"><i>${ico(p)}<em>${ico('<path d="M5 19 19 5"/>')}</em></i><b>${b}</b><small>${sm}</small></div>`;
     openSheet(
       `<div class="srch"><i class="srcbig pvbig">${ico('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>')}</i>
       <h2>Datenschutz</h2><p>Deine Daten gehören dir. Tankradar sammelt nichts über dich.</p></div>
@@ -8966,13 +8976,15 @@
       if (v && v !== APP_VERSION) {
         updOffered = true;
         const b = document.createElement('div');
-        b.className = 'banner g';
+        b.className = 'banner g upd';
+        b.setAttribute('role', 'button');
+        b.tabIndex = 0;
         b.innerHTML =
-          '<div><b>Neue Version verfügbar</b><p>Tippe hier, um Tankradar zu aktualisieren.</p></div><button type="button" class="pillbtn">Aktualisieren</button>';
-        b.querySelector('button').addEventListener('click', async e => {
-          const btn = e.currentTarget;
-          btn.disabled = true;
-          btn.textContent = 'Lädt …';
+          '<i class="updi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></i><div class="updt"><b>Update bereit</b><p>Neue Version von Tankradar</p></div><span class="updb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg><span>Laden</span></span>';
+        const go = async () => {
+          if (b.classList.contains('busy')) return;
+          b.classList.add('busy');
+          b.querySelector('.updb span').textContent = 'Lädt …';
           // Neue Version holen, kurz warten bis sie übernimmt, dann die Seite frisch öffnen (ohne weißen Bildschirm)
           try {
             const sw = navigator.serviceWorker,
@@ -8987,7 +8999,9 @@
               ]);
           } catch {}
           location.replace(location.pathname + '?u=' + Date.now());
-        });
+        };
+        b.addEventListener('click', go);
+        b.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && go());
         $('banner').before(b);
       }
     } catch {}
