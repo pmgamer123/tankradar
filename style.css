@@ -13511,3 +13511,31 @@ button:disabled > .hpov {
   appearance: none;
   cursor: pointer;
 }
+
+/* Wert rechts wie in den iPhone-Einstellungen: graue Schrift + kleiner Pfeil, ohne Kästchen */
+.opill {
+  height: 44px;
+  max-width: 44%;
+  margin-right: -4px;
+  padding: 0 4px 0 8px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink3);
+  background: none;
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+.opill:active {
+  opacity: 0.55;
+  transform: none;
+}
+.opill svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+.otx b {
+  text-wrap: balance;
+}
