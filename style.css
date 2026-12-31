@@ -13669,3 +13669,11 @@ html.compact #list .st .sv {
   background: none !important;
   font-size: 12px !important;
 }
+
+.hit .hw {
+  display: inline !important;
+  margin: 0 !important;
+  font-size: inherit !important;
+  font-weight: 700;
+  color: var(--ink);
+}

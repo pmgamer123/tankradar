@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.58';
+  const APP_VERSION = '2026-12-31.59';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4237,7 +4237,7 @@
             ? ''
             : r.save > 0.005
               ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
-              : `<span class="hsv bad">${eur(-r.save)} teurer</span>`;
+              : `<span class="hsv bad">${eur(-r.save)} teurer${EN ? ` for ${f0.format(S.liters)} l` : ` bei ${f0.format(S.liters)} l`}</span>`;
     const m = heroMsg(
       x,
       st.best,
@@ -4254,9 +4254,36 @@
     const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
     if (x.k === 'best')
       return `<b>Gerechnet gegen ${esc(title(ref))}</b><span>die nächste Tankstelle · ${wkm(ref)} · ${f0.format(S.liters)} l inkl. Anfahrt</span>${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
-    if (x.k === 'top') return 'Weiter fahren lohnt sich nicht – die nächste ist schon die beste Wahl.';
+    // Ab wie vielen Litern sich eine billigere, aber weiter entfernte Tankstelle lohnt
+    const worthL = q => {
+      if (!ref || q.isRef || q.save == null) return null;
+      const dp = ref.p - q.p;
+      if (dp <= 0.001) return null;
+      const extra = S.liters * dp - q.save; // Mehrkosten der Anfahrt
+      return extra > 0 ? extra / dp : 0;
+    };
+    const few = S.liters <= Math.max(10, S.tank * 0.25);
+    if (x.k === 'top')
+      return few
+        ? EN
+          ? `Driving further isn't worth it – you only need ${f0.format(S.liters)} l${S.autoL ? ' (per fuel level)' : ''}, so the drive eats the saving.`
+          : `Weiter fahren lohnt sich nicht – du tankst gerade nur ${f0.format(S.liters)} l${S.autoL ? ' (laut Tankstand)' : ''}, da frisst die Anfahrt die Ersparnis.`
+        : 'Weiter fahren lohnt sich nicht – die nächste ist schon die beste Wahl.';
     if (x.k === 'cheap') {
-      const d = avg - r.p;
+      const d = avg - r.p,
+        L = worthL(r);
+      if (r.save != null && r.save < -0.005 && L != null) {
+        if (EN) {
+          const why = `Cheapest price${ref ? ` – ${ct(ref.p - r.p)} below ${esc(tname(ref))}` : ''}. For ${f0.format(S.liters)} l the drive (${wkm(r)}${S.round ? ' there & back' : ''}) eats the saving`;
+          return L <= S.tank
+            ? `${why} – <span class="hw">worth it from approx. ${f0.format(Math.ceil(L))} l</span>.`
+            : `${why} – <span class="hw">not worth it even with a full tank</span>.`;
+        }
+        const why = `Günstigster Preis${ref ? ` – ${ct(ref.p - r.p)} unter ${esc(tname(ref))}` : ''}. Bei ${f0.format(S.liters)} l frisst die Anfahrt (${wkm(r)}${S.round ? ' hin & zurück' : ''}) die Ersparnis`;
+        return L <= S.tank
+          ? `${why} – <span class="hw">lohnt sich erst ab ca. ${f0.format(Math.ceil(L))} l</span>.`
+          : `${why} – <span class="hw">lohnt sich selbst bei vollem Tank nicht</span>.`;
+      }
       return `Der niedrigste Preis im Umkreis${d > 0.0005 ? ` – ${ct(d)} unter dem Schnitt` : ''}${b && r.id !== b.id && b.save != null && r.save != null && b.save - r.save > 0.005 ? `. Mit der Anfahrt sparst du bei ${esc(tname(b))} aber mehr.` : '.'}`;
     }
     if (x.k === 'near') {
@@ -4264,6 +4291,16 @@
       return d > 0.0005
         ? `Am schnellsten erreicht – ${ct(d)} teurer als ${esc(tname(b))}.`
         : 'Am schnellsten erreicht.';
+    }
+    if (r.save != null && r.save < -0.005) {
+      const L = worthL(r);
+      if (EN)
+        return L != null && L <= S.tank
+          ? `For ${f0.format(S.liters)} l the drive isn't worth it – <span class="hw">only from approx. ${f0.format(Math.ceil(L))} l</span>.`
+          : `For ${f0.format(S.liters)} l the drive isn't worth it.`;
+      return L != null && L <= S.tank
+        ? `Bei ${f0.format(S.liters)} l lohnt sich die Anfahrt nicht – <span class="hw">erst ab ca. ${f0.format(Math.ceil(L))} l</span>.`
+        : `Bei ${f0.format(S.liters)} l lohnt sich die Anfahrt nicht.`;
     }
     return `Die zweitbeste Wahl, Anfahrt eingerechnet – falls die erste nicht passt.`;
   }
