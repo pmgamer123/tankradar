@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-30.52';
+  const APP_VERSION = '2026-12-31.53';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -6159,7 +6159,7 @@
       ],
       String(S.minSave || 0)
     )}
-    <p class="note">So viel musst du mindestens sparen, damit Tankradar eine weiter entfernte Tankstelle empfiehlt.</p>
+    <p class="note">Mindest-Ersparnis, damit eine weiter entfernte Tankstelle empfohlen wird.</p>
     <p class="sub-lbl">Höchstens so viel Umweg</p>
     ${segH(
       'detSeg',
@@ -6171,7 +6171,7 @@
       ],
       String(S.maxDet || 0)
     )}
-    <p class="note">Was weiter weg liegt, wird nie als „Bester Deal“ empfohlen. Gezählt wird nur der Mehrweg gegenüber der nächsten Tankstelle.</p>
+    <p class="note">Mehrweg gegenüber der nächsten Tankstelle – was weiter weg liegt, wird nie empfohlen.</p>
     <p class="sub-lbl">Kosten pro Kilometer</p>
     ${segH(
       'kmSeg',
@@ -6183,7 +6183,7 @@
       ],
       String(S.kmCost || 0)
     )}
-    <p class="note">Zusätzlich zum Sprit: Abnutzung von Reifen, Bremsen & Co. für jeden Kilometer Anfahrt.</p>
+    <p class="note">Abnutzung von Reifen, Bremsen & Co. – zusätzlich zum Sprit.</p>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <div class="pvc" id="lookPrev"></div>

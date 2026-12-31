@@ -13385,3 +13385,52 @@ button:disabled > .hpov {
   display: block;
   margin-top: 2px;
 }
+
+/* Gruppierte Auswahl-Karten: kompakt und aus einem Guss */
+.ocwrap {
+  padding: 2px 12px;
+}
+.ocwrap > .ocard {
+  padding: 12px 0 !important;
+}
+.ocwrap > .ocard .ohd {
+  gap: 9px;
+  margin: 0 2px 8px !important;
+}
+.ocwrap > .ocard .ohd .sico {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+  box-shadow: none;
+}
+.ocwrap > .ocard .ohd .sico svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+.ocwrap > .ocard .ohd b {
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+.ocwrap > .ocard .seg {
+  padding: 3px !important;
+  border-radius: 14px;
+}
+.ocwrap > .ocard .seg button {
+  height: 34px;
+  border-radius: 11px;
+  font-size: 13.5px;
+}
+.ocwrap > .ocard .note,
+.ocwrap > .ocard .snote {
+  display: block;
+  margin: 7px 2px 0 !important;
+  font-size: 12px !important;
+  line-height: 1.35;
+}
+.ocwrap > .ocard .note::before,
+.ocwrap > .ocard .snote::before {
+  content: none;
+}
+.ocwrap > .ocard + .ocard {
+  border-top-color: color-mix(in srgb, var(--ink3) 25%, transparent);
+}

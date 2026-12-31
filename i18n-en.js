@@ -172,6 +172,11 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Mindest-Ersparnis, damit eine weiter entfernte Tankstelle empfohlen wird.':
+      'Minimum saving before a station further away is recommended.',
+    'Mehrweg gegenüber der nächsten Tankstelle – was weiter weg liegt, wird nie empfohlen.':
+      'Extra distance compared to the nearest station – anything further is never recommended.',
+    'Abnutzung von Reifen, Bremsen & Co. – zusätzlich zum Sprit.': 'Wear on tyres, brakes & co. – on top of fuel.',
     'Im Tank': 'In tank',
     'von # l': 'of # l',
     Volltanken: 'Fill up',
