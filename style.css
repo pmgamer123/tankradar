@@ -13677,3 +13677,8 @@ html.compact #list .st .sv {
   font-weight: 700;
   color: var(--ink);
 }
+
+.hsv.chp {
+  background: color-mix(in srgb, #30b0c7 20%, transparent);
+  color: #30b0c7;
+}

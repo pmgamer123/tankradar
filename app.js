@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.59';
+  const APP_VERSION = '2026-12-31.60';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4230,14 +4230,17 @@
   };
   function heroBot(x) {
     const r = x.r,
+      refR = st.rows.find(q => q.isRef),
       sv =
         x.k === 'top' || r.isRef
           ? '<span class="hsv ref">nächste Tankstelle</span>'
-          : r.save == null
-            ? ''
-            : r.save > 0.005
-              ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
-              : `<span class="hsv bad">${eur(-r.save)} teurer${EN ? ` for ${f0.format(S.liters)} l` : ` bei ${f0.format(S.liters)} l`}</span>`;
+          : x.k === 'cheap' && (r.save == null || r.save <= 0.005)
+            ? `<span class="hsv chp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>${EN ? 'Cheapest' : 'Günstigste'}${refR && refR.p - r.p > 0.0005 ? ` · −${f1.format((refR.p - r.p) * 100)} ct/l` : ''}</span>`
+            : r.save == null
+              ? ''
+              : r.save > 0.005
+                ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+                : `<span class="hsv bad">${eur(-r.save)} teurer${EN ? ` for ${f0.format(S.liters)} l` : ` bei ${f0.format(S.liters)} l`}</span>`;
     const m = heroMsg(
       x,
       st.best,
