@@ -172,6 +172,10 @@
     'Weitere # anzeigen': 'Show # more',
     'Alle # Tankstellen anzeigen': 'Show all # stations',
     'Weniger anzeigen': 'Show less',
+    'Öffnet sich bei „Los“ und „Route“': 'Opens on “Go” and “Route”',
+    'Abnutzung zusätzlich zum Sprit': 'Wear on top of fuel',
+    'Mehrweg gegenüber der nächsten Tankstelle': 'Extra distance compared to the nearest station',
+    'Mindest-Ersparnis für eine weiter entfernte Tankstelle': 'Minimum saving for a station further away',
     'Mindest-Ersparnis, damit eine weiter entfernte Tankstelle empfohlen wird.':
       'Minimum saving before a station further away is recommended.',
     'Mehrweg gegenüber der nächsten Tankstelle – was weiter weg liegt, wird nie empfohlen.':

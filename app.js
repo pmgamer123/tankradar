@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.53';
+  const APP_VERSION = '2026-12-31.54';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -6024,6 +6024,68 @@
         });
       });
   }
+  // Zusammengefasste Auswahl-Karten als iPhone-Liste: Name links, Wert rechts als Auswahlmenü
+  function optRows() {
+    $('sheetBody')
+      .querySelectorAll('.ocwrap')
+      .forEach(w => {
+        const cards = [...w.children].filter(c => c.matches('.ocard'));
+        cards.forEach(card => {
+          if (card.dataset.row) return;
+          const seg = card.querySelector('.seg');
+          if (!seg || seg.matches('.chhid') || card.querySelector('.rng1, .chl, input[type=range]')) return;
+          const btns = [...seg.querySelectorAll(':scope > button')];
+          if (btns.length < 2) return;
+          card.dataset.row = '1';
+          card.classList.add('orow');
+          const hd = card.querySelector('.ohd'),
+            nt = card.querySelector(':scope > .note, :scope > .snote');
+          const sel = document.createElement('select');
+          sel.className = 'osel';
+          sel.setAttribute('aria-label', hd?.textContent.trim() || '');
+          sel.innerHTML = btns.map((b, i) => `<option value="${i}">${esc(b.textContent.trim())}</option>`).join('');
+          const sync = () => {
+            const bs = [...card.querySelectorAll('.seg > button')],
+              i = bs.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+            if (i >= 0) sel.value = String(i);
+            const o = sel.options[sel.selectedIndex],
+              t = o ? o.textContent : '';
+            if (pill.firstChild.textContent !== t) pill.firstChild.textContent = t;
+          };
+          const pill = document.createElement('label');
+          pill.className = 'opill';
+          pill.innerHTML = `<span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg>`;
+          pill.appendChild(sel);
+          sel.addEventListener('change', () => {
+            haptic();
+            card.querySelectorAll('.seg > button')[+sel.value]?.click();
+            setTimeout(sync, 0);
+          });
+          const txt = document.createElement('div');
+          txt.className = 'otx';
+          if (hd) {
+            const b = hd.querySelector('b');
+            if (b) txt.appendChild(b);
+          }
+          if (nt) {
+            const sm = document.createElement('small');
+            sm.innerHTML = nt.innerHTML;
+            txt.appendChild(sm);
+            nt.hidden = true;
+          }
+          hd?.appendChild(txt);
+          hd?.appendChild(pill);
+          seg.classList.add('ohid');
+          sync();
+          new MutationObserver(sync).observe(seg.parentElement, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['aria-pressed'],
+            childList: true,
+          });
+        });
+      });
+  }
   // Einstellungen mit Erklärung: Liste mit Häkchen
   function choiceLists() {
     const L = {
@@ -6159,7 +6221,7 @@
       ],
       String(S.minSave || 0)
     )}
-    <p class="note">Mindest-Ersparnis, damit eine weiter entfernte Tankstelle empfohlen wird.</p>
+    <p class="note">Mindest-Ersparnis für eine weiter entfernte Tankstelle</p>
     <p class="sub-lbl">Höchstens so viel Umweg</p>
     ${segH(
       'detSeg',
@@ -6171,7 +6233,7 @@
       ],
       String(S.maxDet || 0)
     )}
-    <p class="note">Mehrweg gegenüber der nächsten Tankstelle – was weiter weg liegt, wird nie empfohlen.</p>
+    <p class="note">Mehrweg gegenüber der nächsten Tankstelle</p>
     <p class="sub-lbl">Kosten pro Kilometer</p>
     ${segH(
       'kmSeg',
@@ -6183,7 +6245,7 @@
       ],
       String(S.kmCost || 0)
     )}
-    <p class="note">Abnutzung von Reifen, Bremsen & Co. – zusätzlich zum Sprit.</p>
+    <p class="note">Abnutzung zusätzlich zum Sprit</p>
     </div>
     <div class="spg" data-pg="look" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Darstellung</h2><p class="lead">So sieht Tankradar für dich aus.</p>
     <div class="pvc" id="lookPrev"></div>
@@ -6217,7 +6279,7 @@
       ],
       NAVS[S.nav] ? S.nav : 'apple'
     )}
-    <p class="note">Damit startet die Navigation, wenn du auf „Los“ oder „Route“ tippst.</p>
+    <p class="note">Öffnet sich bei „Los“ und „Route“</p>
     <p class="sub-lbl">Anzeige & Karte</p>
     <div class="set">
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
@@ -6337,6 +6399,7 @@
     openSheet(html, 'Einstellungen');
     choiceLists();
     optCards();
+    optRows();
     // Unterseiten: großes Symbol über dem Titel, wie in der Übersicht
     sheet.querySelectorAll('.spg[data-pg]:not([data-pg=main]):not([data-pg=about]):not([data-pg=auto])').forEach(p => {
       const k = SICO[p.dataset.pg],
