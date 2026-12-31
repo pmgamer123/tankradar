@@ -13578,3 +13578,94 @@ button:disabled > .hpov {
   border-top: 0.5px solid color-mix(in srgb, var(--ink3) 30%, transparent) !important;
   background: none !important;
 }
+
+/* Auswahl-Leisten in Karten: dieselbe ziehbare Blase wie bei Super/E10/Diesel – in der Farbe der Karte */
+.ocard .seg {
+  gap: 0 !important;
+  padding: 3px !important;
+}
+.ocard .seg > .th {
+  display: block !important;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 88%, #fff), var(--oc));
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--oc) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1),
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.ocard .seg > .th.lift,
+html.dark .ocard .seg > .th.lift {
+  background: color-mix(in srgb, var(--oc) 62%, rgba(255, 255, 255, 0.25));
+  -webkit-backdrop-filter: blur(3px) saturate(1.8);
+  backdrop-filter: blur(3px) saturate(1.8);
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--oc) 35%, rgba(0, 0, 0, 0.3)),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .ocard .seg > .th.lift {
+    background: color-mix(in srgb, var(--oc) 62%, rgba(255, 255, 255, 0.25));
+  }
+}
+.ocard .seg button,
+.ocard .seg button[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+  background: none !important;
+  box-shadow: none !important;
+}
+.ocard .seg button[aria-pressed='true'],
+.ocard .seg button.hov {
+  color: #fff;
+}
+.ocard .seg button:active {
+  transform: none;
+}
+
+/* Kompakte Liste: eine schmale Zeile pro Tankstelle – Logo, Name, Entfernung, Preis */
+html.compact #list {
+  gap: 6px !important;
+}
+html.compact #list .st {
+  min-height: 0 !important;
+  padding: 8px 12px 8px 8px !important;
+  gap: 10px !important;
+  border-radius: 18px !important;
+  align-items: center !important;
+}
+html.compact #list .st .logo {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+}
+html.compact #list .st .ad,
+html.compact #list .st .ohrow,
+html.compact #list .st .capl {
+  display: none !important;
+}
+html.compact #list .st .nm {
+  font-size: 15px !important;
+  -webkit-line-clamp: 1;
+}
+html.compact #list .st .meta {
+  margin-top: 1px !important;
+  font-size: 12.5px !important;
+}
+html.compact #list .st .rt {
+  gap: 2px !important;
+}
+html.compact #list .st .pr {
+  font-size: 19px !important;
+}
+html.compact #list .st .sv {
+  padding: 0 !important;
+  background: none !important;
+  font-size: 12px !important;
+}
