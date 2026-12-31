@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.57';
+  const APP_VERSION = '2026-12-31.58';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3068,6 +3068,7 @@
     compute();
     render();
     lvlSetRender();
+    drvPrev();
     if ($('lvlSh')) lvlPaint($('lvlSh'), 'lvlSeg3');
     haptic('ok');
     toast(
@@ -5723,18 +5724,21 @@
     const w = S.warnKm || 80,
       lv = levelNow(),
       left = lv != null ? ((lv * S.tank) / S.cons) * 100 : null;
-    const a = Math.min(1, (w - 20) / 180),
+    // Skala passt sich an: 0 bis etwa das Doppelte der Warnung oder knapp über die Reichweite
+    const M = Math.min(1500, Math.max(200, Math.ceil((Math.max(w * 2, (left || 0) * 1.15) || 200) / 100) * 100));
+    const a = Math.min(1, w / M),
       ang = Math.PI * (1 - a),
       cx = 90 + 70 * Math.cos(ang),
       cy = 84 - 70 * Math.sin(ang);
-    const b = left != null ? Math.min(1, left / 200) : null,
-      bang = b != null ? Math.PI * (1 - b) : 0;
+    const b = left != null ? Math.min(1, left / M) : null,
+      bang = b != null ? Math.PI * (1 - b) : 0,
+      low = left != null && left <= w;
     el.innerHTML = `<div class="pvh"><span>Reichweiten-Warnung</span><b>Ab ${w} km Restreichweite</b></div>
     <svg class="gau" viewBox="0 0 180 96" aria-hidden="true">
       <path d="M20 84a70 70 0 0 1 140 0" fill="none" stroke="var(--glass2)" stroke-width="12" stroke-linecap="round"/>
       <path class="ga" pathLength="1" d="M20 84a70 70 0 0 1 ${f1n(cx - 20)} ${f1n(cy - 84)}" fill="none" stroke="#ff9f0a" stroke-width="12" stroke-linecap="round"/>
-      ${b != null ? `<line class="gn" x1="90" y1="84" x2="${f1n(90 + 56 * Math.cos(bang))}" y2="${f1n(84 - 56 * Math.sin(bang))}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><circle cx="90" cy="84" r="6" fill="var(--ink)"/>` : ''}
-      <text x="20" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">20</text><text x="160" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">200 km</text></svg>
+      ${b != null ? `<circle class="gn" cx="${f1n(90 + 70 * Math.cos(bang))}" cy="${f1n(84 - 70 * Math.sin(bang))}" r="8" fill="${low ? '#ff453a' : '#fff'}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><text x="90" y="74" font-size="20" font-weight="800" fill="${low ? '#ff453a' : 'var(--ink)'}" text-anchor="middle">${f0.format(left)} km</text><text x="90" y="86" font-size="8" fill="var(--ink3)" text-anchor="middle">${EN ? 'range left' : 'Reichweite'}</text>` : ''}
+      <text x="20" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">0</text><text x="160" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">${f0.format(M)} km</text></svg>
     <p class="pvt">${left != null ? `Laut deinem Tankstand kommst du noch ca. <b>${f0.format(left)} km</b>${left <= w ? ' – <b class="wr">die Warnung wäre jetzt an</b>' : ''}.` : 'Im Fahrmodus warnt Tankradar, sobald dein Tank nur noch für diese Strecke reicht.'}</p>`;
   }
   const f1n = v => (Math.round(v * 10) / 10).toFixed(1);
