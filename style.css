@@ -643,7 +643,8 @@ sup {
   font-size: 14px;
 }
 .seg,
-.tabs {
+.tabs,
+.htabs {
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
@@ -13538,4 +13539,42 @@ button:disabled > .hpov {
 }
 .otx b {
   text-wrap: balance;
+}
+
+/* Listen-Zeilen: volle Breite, Werte bündig rechts auf einer Linie */
+.ocard.orow {
+  display: block !important;
+}
+.ocard.orow .ohd {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  min-height: 44px;
+}
+.ocard.orow .opill {
+  margin-left: auto;
+  margin-right: -2px;
+  justify-content: flex-end;
+}
+.ocwrap > .ocard.orow {
+  position: relative;
+}
+.ocwrap > .ocard.orow + .ocard.orow {
+  border-top: 0 !important;
+}
+/* eine Trennlinie, eingerückt bis zum Text – wie in den iPhone-Einstellungen */
+.ocwrap > .ocard.orow::before {
+  content: none !important;
+}
+.ocwrap > .ocard.orow + .ocard.orow::before {
+  content: '' !important;
+  position: absolute;
+  top: 0;
+  left: 37px !important;
+  right: 0 !important;
+  width: auto !important;
+  height: 0 !important;
+  border: 0 !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ink3) 30%, transparent) !important;
+  background: none !important;
 }

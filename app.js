@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.55';
+  const APP_VERSION = '2026-12-31.56';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -171,37 +171,47 @@
      Darum liegt in jedem Knopf ein unsichtbarer echter Schalter (<label><input switch>) über dem Inhalt.
      Der Tipp landet auf dem Label (und läuft wie gewohnt zum Knopf hoch), der Schalter kippt – und iOS tickt. */
   const HAPOV = !navigator.vibrate || localStorage.getItem('tankradar-hapov') === '1';
+  // Haptik aus: unsichtbare Schalter weg und echte Schalter ohne „switch“ – dann tickt iOS dort auch nicht mehr
+  function hapMode() {
+    const off = S.haptic === false;
+    document.documentElement.classList.toggle('nohap', off);
+    if (!HAPOV) return;
+    document.querySelectorAll('input.sw, .chip.tg input, input[data-sw]').forEach(i => {
+      if (off) {
+        if (i.hasAttribute('switch')) {
+          i.removeAttribute('switch');
+          i.dataset.sw = '1';
+        }
+      } else if (!i.hasAttribute('switch') && (i.dataset.sw || i.closest('.chip.tg'))) i.setAttribute('switch', '');
+    });
+  }
   function hapScan() {
     hapScan.q = 0;
-    document.documentElement.classList.toggle('nohap', S.haptic === false);
-    document
-      .querySelectorAll('button:not([data-hp]), a[href]:not([data-hp]), .chip.tg input:not([switch])')
-      .forEach(b => {
-        if (b.tagName === 'INPUT') return b.setAttribute('switch', '');
-        b.dataset.hp = '1';
-        // Nicht in Knöpfen, die selbst Eingaben oder Links enthalten
-        if (b.parentElement?.closest('a, label, button') || b.querySelector('button, input, select, textarea, a'))
-          return;
-        if (getComputedStyle(b).position === 'static') {
-          // Absolut platzierte Kinder würden sich sonst an diesem Knopf ausrichten
-          const absKid = [...b.querySelectorAll('*')].some(x => /absolute|fixed/.test(getComputedStyle(x).position));
-          const absPseudo = ['::before', '::after'].some(p => getComputedStyle(b, p).position === 'absolute');
-          if (absKid || absPseudo) return;
-          b.style.position = 'relative';
-        }
-        const l = document.createElement('label');
-        l.className = 'hpov';
-        l.setAttribute('aria-hidden', 'true');
-        const i = document.createElement('input');
-        i.type = 'checkbox';
-        i.tabIndex = -1;
-        i.setAttribute('switch', '');
-        // Der Klick des Schalters selbst soll nicht noch einmal beim Knopf ankommen
-        i.addEventListener('click', e => e.stopPropagation());
-        i.addEventListener('change', e => e.stopPropagation());
-        l.appendChild(i);
-        b.appendChild(l);
-      });
+    hapMode();
+    document.querySelectorAll('button:not([data-hp]), a[href]:not([data-hp])').forEach(b => {
+      b.dataset.hp = '1';
+      // Nicht in Knöpfen, die selbst Eingaben oder Links enthalten
+      if (b.parentElement?.closest('a, label, button') || b.querySelector('button, input, select, textarea, a')) return;
+      if (getComputedStyle(b).position === 'static') {
+        // Absolut platzierte Kinder würden sich sonst an diesem Knopf ausrichten
+        const absKid = [...b.querySelectorAll('*')].some(x => /absolute|fixed/.test(getComputedStyle(x).position));
+        const absPseudo = ['::before', '::after'].some(p => getComputedStyle(b, p).position === 'absolute');
+        if (absKid || absPseudo) return;
+        b.style.position = 'relative';
+      }
+      const l = document.createElement('label');
+      l.className = 'hpov';
+      l.setAttribute('aria-hidden', 'true');
+      const i = document.createElement('input');
+      i.type = 'checkbox';
+      i.tabIndex = -1;
+      i.setAttribute('switch', '');
+      // Der Klick des Schalters selbst soll nicht noch einmal beim Knopf ankommen
+      i.addEventListener('click', e => e.stopPropagation());
+      i.addEventListener('change', e => e.stopPropagation());
+      l.appendChild(i);
+      b.appendChild(l);
+    });
   }
   function hapWire() {
     if (!HAPOV) return;
@@ -6279,7 +6289,6 @@
       ],
       NAVS[S.nav] ? S.nav : 'apple'
     )}
-    <p class="note">Öffnet sich bei „Los“ und „Route“</p>
     <p class="sub-lbl">Anzeige & Karte</p>
     <div class="set">
       ${tgl('logos', 'Marken-Logos', 'Zeigt die echten Logos der Tankstellen', S.logos !== false)}
@@ -6583,6 +6592,7 @@
       const t = e.target;
       if (t.dataset.k) {
         S[t.dataset.k] = t.checked;
+        if (t.dataset.k === 'haptic') hapMode();
         if (t.dataset.k === 'noRecent' && t.checked) S.recent = [];
         if (t.dataset.k === 'compact' || t.dataset.k === 'calm') applyTheme();
         if (t.dataset.k === 'tiles') {
@@ -8982,7 +8992,7 @@
   }
   document.addEventListener('pointerdown', e => {
     if (e.button > 0 || segDrag) return;
-    const seg = e.target.closest('.seg, .tabs');
+    const seg = e.target.closest('.seg, .tabs, .htabs');
     if (!seg) return;
     const th = seg.querySelector(':scope > .th'),
       btns = [...seg.querySelectorAll(':scope > button')];
@@ -9093,7 +9103,7 @@
   document.addEventListener(
     'click',
     e => {
-      if (Date.now() - segNoClick < 350 && e.isTrusted && e.target.closest('.seg, .tabs')) {
+      if (Date.now() - segNoClick < 350 && e.isTrusted && e.target.closest('.seg, .tabs, .htabs')) {
         e.stopPropagation();
         e.preventDefault();
       }
