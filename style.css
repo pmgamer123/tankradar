@@ -15111,3 +15111,79 @@ html.srch body:not(.mapmode) .sticky::before {
     opacity: 0;
   }
 }
+
+/* ---------- Rechnung: Einordnung als Infozeilen ---------- */
+.tins2 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tin2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  --c: #34c759;
+  background: color-mix(in srgb, var(--c) 11%, var(--fill));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
+}
+.tin2.warn {
+  --c: #ff9f0a;
+}
+.tin2.bad {
+  --c: #ff453a;
+}
+.tin2 > i {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.tin2 > i svg {
+  width: 19px;
+  height: 19px;
+}
+.tin2 > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tin2 b {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.tin2 small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+.tbas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 2px 2px;
+}
+.tbas small {
+  font-size: 12.5px;
+  color: var(--ink3);
+  margin-right: 2px;
+}
+.tbas span {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink2);
+  background: var(--fill);
+}

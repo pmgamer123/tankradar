@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.79';
+  const APP_VERSION = '2027-01-01.80';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -5404,19 +5404,40 @@
       bars = `<div class="tcs">${bar('Hier', tot, true)}${bar(esc(tname(ref)), rtot, false)}</div>`;
     } else if (v === 'ref')
       hero = `<div class="tvh"><span class="tvl">${I('<path d="M20 4 4 11l7 2 2 7z"/>')}Vergleichsbasis</span><b class="tvn tvx">Nächste Tankstelle</b><span class="tvs">Mit ihr werden alle anderen verglichen.</span></div>`;
+    // Einordnung als Infozeilen: lohnt sich die Entfernung, ab wie viel Litern
+    const row = (k, ico, t, sub) =>
+      `<div class="tin2 ${k}"><i aria-hidden="true">${I(ico)}</i><span><b>${t}</b><small>${sub}</small></span></div>`;
+    const IR =
+        '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+      IF =
+        '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+      IX = '<circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/>';
     if (ref && !r.isRef && r.p < ref.p && isFinite(r.be)) {
-      const minL = Math.ceil((r.trip - ref.trip) / (ref.p - r.p));
+      const minL = Math.ceil((r.trip - ref.trip) / (ref.p - r.p)),
+        be = km(Math.max(0, r.be));
       hint =
         (v === 'good'
-          ? `Bei ${f0.format(L)} l würde sich die Fahrt sogar bis ca. <b>${km(Math.max(0, r.be))}</b> Entfernung noch lohnen.`
-          : `Bei ${f0.format(L)} l dürfte diese Tankstelle höchstens <b>${km(Math.max(0, r.be))}</b> entfernt sein, damit sich die Fahrt lohnt.`) +
+          ? row('ok', IR, `Lohnt sich bis ${be}`, `So weit dürfte die Tankstelle bei ${f0.format(L)} l entfernt sein.`)
+          : row('bad', IR, 'Zu weit weg', `Bei ${f0.format(L)} l lohnt sich die Fahrt nur bis ca. ${be}.`)) +
         (minL > tankL
-          ? ` Für diese Anfahrt müsstest du mindestens <b>${f0.format(minL)} l</b> tanken – mehr, als in deinen Tank passt.`
+          ? row('bad', IF, `Erst ab ${f0.format(minL)} l`, `Mehr, als in deinen Tank passt (${f0.format(tankL)} l).`)
           : minL > 0
-            ? ` Die Fahrt lohnt sich ab <b>${f0.format(minL)} l</b> Tankmenge.`
+            ? minL <= L
+              ? row('ok', IF, `Lohnt sich ab ${f0.format(minL)} l`, `Du tankst ${f0.format(L)} l – passt.`)
+              : row(
+                  'warn',
+                  IF,
+                  `Lohnt sich ab ${f0.format(minL)} l`,
+                  `Du tankst nur ${f0.format(L)} l – mehr tanken, dann lohnt es sich.`
+                )
             : '');
     } else if (ref && !r.isRef && r.p >= ref.p)
-      hint = 'Hier ist der Liter nicht billiger als bei der nächsten Tankstelle – ein Umweg lohnt sich also nicht.';
+      hint = row(
+        'bad',
+        IX,
+        'Kein günstigerer Preis',
+        'Der Liter kostet hier nicht weniger als bei der nächsten Tankstelle.'
+      );
     const tiles =
       P.opts.length > 1 || (P.opts.length && P.opts[0].L !== L)
         ? `<p class="dtq">Wie viel tankst du?</p>
@@ -5438,8 +5459,8 @@
     </div>`;
     return `<div class="tvw" data-v="${v}">${hero}${bars}${tiles}
     <div class="tk"><div><small>Gesamt</small><b>${eur(tot)}</b></div><div><small>Pro Liter</small><b>${f3.format(tot / L)} €</b></div><div><small>Anfahrt</small><b>${eur(r.trip ?? 0)}</b></div></div>
-    <details class="dvd tcalc"${tripBody.open ? ' open' : ''}><summary>${I('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>')}<span>Rechnung ansehen</span><i class="tch" aria-hidden="true"></i></summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
-      <p class="hint">Gerechnet mit ${f0.format(L)} l Tankmenge, ${f1.format(S.cons)} l/100 km Verbrauch und der echten Fahrstrecke.</p></details></div>`;
+    <details class="dvd tcalc"${tripBody.open ? ' open' : ''}><summary>${I('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>')}<span>Rechnung ansehen</span><i class="tch" aria-hidden="true"></i></summary>${calc}${hint ? `<div class="tins2">${hint}</div>` : ''}
+      <div class="tbas"><small>Basis:</small><span>${f0.format(L)} l</span><span>${f1.format(S.cons)} l/100 km</span><span>echte Strecke</span></div></details></div>`;
   }
   function tripCard(r) {
     const P = planOpts(r),
