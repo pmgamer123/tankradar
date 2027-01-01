@@ -13686,3 +13686,423 @@ html.compact #list .st .sv {
   white-space: nowrap;
   max-width: 100%;
 }
+
+/* ---------- Startseite: Erinnerungen & Heimweg ---------- */
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.quick[hidden] {
+  display: none;
+}
+.qway,
+.qrem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  text-align: left;
+  color: var(--ink);
+}
+.qway > span,
+.qrem > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.qway b,
+.qrem b {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.qway small,
+.qrem small {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.qwi {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.qwi svg {
+  width: 20px;
+  height: 20px;
+}
+.qway .chev {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--ink3);
+  border-top: 2px solid var(--ink3);
+  transform: rotate(45deg);
+  margin-right: 4px;
+}
+.qway:active {
+  transform: scale(0.98);
+}
+.qrem.late b {
+  color: var(--bad);
+}
+.qrem .pillbtn {
+  flex: none;
+}
+
+/* ---------- Siri-Kurzbefehl: Start-Overlay & Einstellungen ---------- */
+.goov {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  animation: goIn 0.25s ease both;
+}
+@keyframes goIn {
+  from {
+    opacity: 0;
+  }
+}
+.gobx {
+  width: min(340px, 100%);
+  border-radius: 30px;
+  padding: 24px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  background: var(--glass2);
+}
+.gobx > span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--good);
+}
+.gobx > b {
+  font-size: 20px;
+}
+.gobx > em {
+  font-style: normal;
+  color: var(--ink2);
+  font-size: 15px;
+}
+.gobx .btn {
+  width: 100%;
+  margin-top: 6px;
+}
+.siris {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.siri {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--fill);
+}
+.siri > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.siri b {
+  font-size: 15.5px;
+}
+.siri small {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.siri .pillbtn {
+  flex: none;
+}
+.siristp {
+  margin: 0;
+  padding: 14px 16px 14px 34px;
+  border-radius: 18px;
+  background: var(--fill);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.siristp li + li {
+  margin-top: 4px;
+}
+
+/* ---------- Erinnerungen ---------- */
+.rems {
+  padding: 4px 0;
+}
+.remr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.remr + .remr {
+  border-top: 0.5px solid var(--fill);
+}
+.remr label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.remr label b {
+  font-size: 15.5px;
+}
+.remr label small {
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.remr input {
+  flex: none;
+  width: auto;
+  max-width: 132px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.remr .rmx {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--ink2);
+  font-size: 12px;
+}
+
+/* ---------- Lohnt sich E10? ---------- */
+.e10v {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--goodbg);
+  margin-top: 8px;
+}
+.e10v.n {
+  background: var(--badbg);
+}
+.e10v > i {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  background: #34c759;
+}
+.e10v.n > i {
+  background: #ff3b30;
+}
+.e10v b {
+  display: block;
+  font-size: 18px;
+}
+.e10v small {
+  font-size: 14px;
+  color: var(--ink2);
+}
+.e10v small b {
+  display: inline;
+  font-size: inherit;
+  color: var(--ink);
+}
+.e10t {
+  margin-top: 12px;
+}
+.e10c {
+  padding: 4px 0;
+}
+.e10c > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  font-size: 15px;
+}
+.e10c > div + div {
+  border-top: 0.5px solid var(--fill);
+}
+.e10c span {
+  color: var(--ink2);
+}
+.e10c b {
+  text-align: right;
+}
+.e10go {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* ---------- Einrichtung beim ersten Start ---------- */
+.supt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.supt > span:first-child,
+.supb {
+  width: 36px;
+  height: 36px;
+}
+.supb {
+  border-radius: 18px;
+  background: var(--fill);
+  color: var(--accent);
+  font-size: 24px;
+  line-height: 1;
+}
+.supd {
+  display: flex;
+  gap: 6px;
+}
+.supd i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--fill);
+  transition:
+    width 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.3s;
+}
+.supd i.ok {
+  background: var(--accent);
+  opacity: 0.55;
+}
+.supd i.on {
+  width: 24px;
+  background: var(--accent);
+}
+.supn {
+  width: 36px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink3);
+}
+.sup h2 {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 0 0 6px;
+}
+.supo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.supc {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--fill);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition:
+    box-shadow 0.25s,
+    background 0.25s,
+    transform 0.2s;
+  animation: supIn 0.45s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.supc:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.supc:nth-child(3) {
+  animation-delay: 0.1s;
+}
+@keyframes supIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.supc:active {
+  transform: scale(0.98);
+}
+.supc > i {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.supc > i svg {
+  width: 24px;
+  height: 24px;
+}
+.supc > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.supc b {
+  font-size: 17px;
+}
+.supc small {
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.supc > em {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--ink3);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.supc.on {
+  background: color-mix(in srgb, var(--c) 16%, var(--fill));
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.supc.on > em {
+  background: var(--c)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+  box-shadow: none;
+}
+
+.costlnk[hidden] {
+  display: none !important;
+}

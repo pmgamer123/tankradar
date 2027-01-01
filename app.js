@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.62';
+  const APP_VERSION = '2027-01-01.63';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -96,7 +96,8 @@
       return false;
     }
   })();
-  let S = { ...DEF, ...load('tankradar', {}) };
+  let S = { ...DEF, ...load('tankradar', {}) },
+    st0go = null;
   delete S.icon; // früher wählbares App-Symbol
 
   // Tankerkönig-API-Key der App. Er steckt in einer Web-App ohnehin im Browser,
@@ -104,6 +105,17 @@
   const KEY0 = 'e20ef3e9-95cf-41fc-9640-34cd7b2ae8e9';
   const apiKey = () => KEY0;
 
+  // Siri-Kurzbefehl: Link mit ?go= öffnet die App und startet gleich die Navigation
+  const GOQ = new URLSearchParams(location.search);
+  if (['best', 'cheap', 'near'].includes(GOQ.get('go'))) {
+    st0go = GOQ.get('go');
+    if (['e5', 'e10', 'diesel'].includes(GOQ.get('f'))) S.fuel = GOQ.get('f');
+    if (+GOQ.get('l') >= 5 && +GOQ.get('l') <= 150) S.liters = +GOQ.get('l');
+    if (+GOQ.get('r') >= 1 && +GOQ.get('r') <= 50) S.rad = +GOQ.get('r');
+    if (GOQ.get('n') === 'google' || GOQ.get('n') === 'apple') S.nav = GOQ.get('n');
+    S.onb = S.onb || 1;
+    S.locAsked = true;
+  }
   // Ältere Speicherstände: Einstellungen von entfernten Funktionen aufräumen
   if (S.nav !== 'apple' && S.nav !== 'google') S.nav = 'apple';
   if (S.sort === 'name') S.sort = 'price';
@@ -116,7 +128,7 @@
   if (!FRESH && !S.onb) S.onb = 1;
   // Mehrere Autos: das aktive Auto spiegelt Verbrauch, Tank, Menge, Sprit und Tankstand
   const CARC = ['#ff9500', '#007aff', '#34c759', '#ff2d55', '#5856d6', '#30b0c7'];
-  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL'];
+  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL', 'rem'];
   // Tankstand bestimmt die Tankmenge nicht mehr: alte automatische Menge zurücksetzen
   const unAuto = o => {
     if (o && o.autoL) {
@@ -137,6 +149,7 @@
     S.carI = i;
     const c = S.cars[i];
     for (const k of CARK) if (c[k] !== undefined) S[k] = c[k];
+    if (c.rem === undefined) S.rem = {};
   }
   const carName = () => S.cars[S.carI]?.n || 'Mein Auto',
     carCol = (i = S.carI) => CARC[(S.cars[i]?.c ?? i) % CARC.length];
@@ -4457,7 +4470,16 @@
       st.avg = avg;
       heroRender(hero, rows, b, ref, avg);
     }
-    for (const f of [renderLevel, renderFavs, renderWeek, renderDrive, renderGreet, renderTiles]) {
+    for (const f of [
+      renderLevel,
+      renderFavs,
+      renderWeek,
+      renderDrive,
+      renderGreet,
+      renderTiles,
+      renderQuick,
+      goCheck,
+    ]) {
       try {
         f();
       } catch (e) {
@@ -4826,6 +4848,10 @@
     document.body.style.removeProperty('--bs');
     sheet.style.transform = '';
     if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
+    if (sheet.dataset.mode === 'setup') {
+      st.tourNext = !S.tour;
+      if (!S.pos) locate();
+    }
     if (sheet.dataset.mode === 'welcome' && !S.onb) {
       S.onb = 1;
       st.tourNext = !S.tour;
@@ -5846,6 +5872,7 @@
     }
     for (const k of ord) ts.appendChild($(N[k]));
     $('hero').after($('tiles'));
+    $('tiles').after($('quick'));
   }
   // Startseiten-Einstellung: Vorschau in der echten Reihenfolge
   function startPrev() {
@@ -6188,6 +6215,8 @@
     <div class="car" id="aSum"></div>
     <button type="button" class="linkrow costlnk" id="costBtn">${ARI('#34c759', '<path d="M4 17h16M6 17l2-6h8l2 6M9 11V8h6v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>')}<span><b>Fahrtkosten berechnen</b><small>Was kostet die Fahrt nach …?</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="discBtn">${ARI('#ff9f0a', '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h3"/>')}<span><b>Tankkarten & Rabatte</b><small id="discSub">${discSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button type="button" class="linkrow costlnk" id="e10Btn"${S.fuel === 'diesel' ? ' hidden' : ''}>${ARI('#30b0c7', '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>')}<span><b>Lohnt sich E10?</b><small>Super 95 und E10 im Vergleich</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button type="button" class="linkrow costlnk" id="remBtn">${ARI('#ff3b30', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span><b>Erinnerungen</b><small id="remSub">${remSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <p class="sub-lbl">Deine Werte</p>
     <div class="set stps">
       ${[
@@ -6390,6 +6419,8 @@
       ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
       ${tgl('wake', 'Bildschirm anlassen', 'Im Fahrmodus geht das Display nicht aus', S.wake !== false)}
     </div>
+    <p class="sub-lbl">Siri</p>
+    <button type="button" class="linkrow costlnk" id="siriBtn">${ARI('#bf5af2', '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span><b>Siri-Kurzbefehl</b><small>„Hey Siri, billig tanken“ startet die Navigation</small></span><i class="chev" aria-hidden="true"></i></button>
     </div>
     <div class="spg" data-pg="orte" hidden><button type="button" class="sback" data-go="main">‹ Einstellungen</button><h2>Standort & Orte</h2><p class="lead">Zuhause und Arbeit speichern – mit einem Tipp bist du dort.</p>
     <div class="pvc" id="ortPrev"></div>
@@ -6675,6 +6706,18 @@
     $('discBtn')?.addEventListener('click', () => {
       sheet.dataset.back = 'auto';
       showDisc();
+    });
+    $('e10Btn')?.addEventListener('click', () => {
+      sheet.dataset.back = 'auto';
+      showE10();
+    });
+    $('remBtn')?.addEventListener('click', () => {
+      sheet.dataset.back = 'auto';
+      showRem();
+    });
+    $('siriBtn')?.addEventListener('click', () => {
+      sheet.dataset.back = 'unterw';
+      showSiri();
     });
     $('famBtn')?.addEventListener('click', () => shareFamily());
     $('carBar').addEventListener('click', e => {
@@ -6970,15 +7013,161 @@
     });
     $('obGo').addEventListener('click', () => {
       S.onb = 1;
-      st.tourNext = !S.tour;
       save();
-      closeSheet();
-      if (!S.pos) locate();
+      showSetup(0);
     });
     $('obPriv').addEventListener('click', e => {
       e.preventDefault();
       showPrivacy();
     });
+  }
+
+  // Erster Start: vier kurze Fragen, damit die App gleich passt – danach die Einführung
+  const SUQ = [
+    {
+      k: 'theme',
+      q: 'Wie soll Tankradar aussehen?',
+      o: [
+        [
+          'light',
+          'Hell',
+          'Klar und freundlich',
+          '#ffcc00',
+          '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+        ],
+        [
+          'dark',
+          'Dunkel',
+          'Schont die Augen, nachts ideal',
+          '#5856d6',
+          '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+        ],
+        [
+          'auto',
+          'Wie mein iPhone',
+          'Wechselt automatisch mit dem System',
+          '#8e8e93',
+          '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 6v12" /><path d="M12 6a6 6 0 0 1 0 12" fill="currentColor"/>',
+        ],
+      ],
+    },
+    {
+      k: 'fuel',
+      q: 'Was tankst du?',
+      o: [
+        [
+          'e5',
+          'Super 95',
+          'Benzin (E5)',
+          '#34c759',
+          '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>',
+        ],
+        [
+          'e10',
+          'E10',
+          'Benzin mit 10 % Ethanol',
+          '#30b0c7',
+          '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>',
+        ],
+        [
+          'diesel',
+          'Diesel',
+          '',
+          '#ff9500',
+          '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>',
+        ],
+      ],
+    },
+    {
+      k: 'liters',
+      q: 'Wie viel tankst du meistens?',
+      n: 'Damit rechnet Tankradar, ob sich ein Umweg lohnt.',
+      o: [
+        [
+          20,
+          '20 Liter',
+          'Kleinwagen oder halber Tank',
+          '#ff2d55',
+          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 15h8"/>',
+        ],
+        [
+          40,
+          '40 Liter',
+          'Die meisten Autos',
+          '#34c759',
+          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 11h8"/>',
+        ],
+        [
+          60,
+          '60 Liter',
+          'Großes Auto oder Transporter',
+          '#007aff',
+          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 7h8"/>',
+        ],
+      ],
+    },
+    {
+      k: 'nav',
+      q: 'Womit navigierst du?',
+      n: 'Öffnet sich, wenn du auf „Los“ tippst.',
+      o: [
+        [
+          'apple',
+          'Apple Karten',
+          'Schon auf jedem iPhone',
+          '#34c759',
+          '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/>',
+        ],
+        [
+          'google',
+          'Google Maps',
+          '',
+          '#007aff',
+          '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
+        ],
+      ],
+    },
+  ];
+  function showSetup(i) {
+    const Q = SUQ[i];
+    sheet.dataset.mode = 'setup';
+    const cur = S[Q.k];
+    openSheet(
+      `<div class="sup" style="--i:${i}">
+    <div class="supt">${i ? `<button type="button" class="supb" data-sb aria-label="Zurück">‹</button>` : '<span></span>'}<div class="supd">${SUQ.map((_, j) => `<i class="${j < i ? 'ok' : j === i ? 'on' : ''}"></i>`).join('')}</div><span class="supn">${i + 1} / ${SUQ.length}</span></div>
+    <h2>${Q.q}</h2>${Q.n ? `<p class="lead">${Q.n}</p>` : ''}
+    <div class="supo">${Q.o
+      .map(
+        ([v, t, d, c, ic]) =>
+          `<button type="button" class="supc${String(cur) === String(v) ? ' on' : ''}" data-sv="${v}" style="--c:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></i><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em aria-hidden="true"></em></button>`
+      )
+      .join('')}</div>
+    <p class="note" style="text-align:center">Alles lässt sich später in den Einstellungen ändern.</p></div>`,
+      'Einrichtung'
+    );
+    const body = $('sheetBody');
+    body.querySelector('[data-sb]')?.addEventListener('click', () => showSetup(i - 1));
+    body.querySelectorAll('[data-sv]').forEach(b =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.sv;
+        S[Q.k] = Q.k === 'liters' ? +v : v;
+        if (Q.k === 'liters') S.autoL = false;
+        if (Q.k === 'theme') applyTheme();
+        save();
+        haptic();
+        body.querySelectorAll('.supc').forEach(x => x.classList.toggle('on', x === b));
+        setTimeout(() => {
+          if (sheet.dataset.mode !== 'setup') return;
+          if (i + 1 < SUQ.length) showSetup(i + 1);
+          else {
+            compute();
+            render();
+            closeSheet(); // startet danach die Einführung
+            toast('Fertig – Tankradar ist eingerichtet');
+          }
+        }, 380);
+      })
+    );
   }
   // Vor der iOS-Abfrage: eigener, schöner Hinweis – iOS selbst zeigt leider immer die Web-Adresse
   const PIN =
@@ -7028,7 +7217,7 @@
     try {
       state = (await navigator.permissions?.query({ name: 'geolocation' }))?.state || '';
     } catch {}
-    if (state === 'granted' || !navigator.geolocation) return locate();
+    if (state === 'granted' || !navigator.geolocation || (st0go && state !== 'denied')) return locate();
     if (state === 'denied') {
       if (S.pos) loadStations();
       else {
@@ -7890,6 +8079,266 @@
       compute();
       render();
     };
+  }
+
+  /* ---------- Siri-Kurzbefehl ---------- */
+  const GOK = { best: 'Bester Deal', cheap: 'Günstigste', near: 'Nächste' };
+  const goLink = k => `${location.origin}${location.pathname}?go=${k}&f=${S.fuel}&l=${S.liters}&r=${S.rad}&n=${S.nav}`;
+  function goPick(k) {
+    const rows = st.rows || [];
+    if (!rows.length) return null;
+    if (k === 'cheap') return rows.reduce((a, r) => (r.p < a.p ? r : a), rows[0]);
+    if (k === 'near')
+      return st.ref || rows.reduce((a, r) => ((r.road ?? r.dist) < (a.road ?? a.dist) ? r : a), rows[0]);
+    return st.best || st.ref || rows[0];
+  }
+  function goCheck() {
+    if (
+      !st0go ||
+      st.locating ||
+      st.loading ||
+      !S.pos?.gps ||
+      !S.gpsAt ||
+      Date.now() - S.gpsAt > 10 * 60e3 ||
+      !(st.rows || []).length
+    )
+      return;
+    const k = st0go,
+      r = goPick(k);
+    st0go = null;
+    history.replaceState(null, '', location.pathname);
+    if (!r) return toast(EN ? 'No station found nearby' : 'Keine Tankstelle in der Nähe gefunden');
+    const app =
+      S.nav === 'google'
+        ? `comgooglemaps://?daddr=${r.lat},${r.lng}&directionsmode=driving`
+        : `maps://?daddr=${r.lat},${r.lng}&dirflg=d`;
+    const ov = document.createElement('div');
+    ov.className = 'goov';
+    ov.innerHTML = `<div class="gobx g"><span>${GOK[k]}</span>${logo(title(r))}<b>${esc(tname(r))}</b><em>${price(r.p)} · ${wkm(r)}</em>
+      <a class="btn pri" href="${navUrl(r)}" target="_blank" rel="noopener">${EN ? 'Start navigation' : 'Navigation starten'}</a>
+      <button type="button" class="btn" data-x>${EN ? 'Stay in the app' : 'In der App bleiben'}</button></div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('[data-x]') || e.target.closest('a')) ov.remove();
+    });
+    haptic('ok');
+    setTimeout(() => {
+      if (ov.isConnected) location.href = app;
+    }, 900);
+  }
+  function showSiri() {
+    sheet.dataset.mode = 'siri';
+    const card = k =>
+      `<div class="siri"><div><b>„${k === 'best' ? 'Billig tanken' : k === 'cheap' ? 'Günstigste Tankstelle' : 'Nächste Tankstelle'}“</b><small>${{ best: 'Navigation zum besten Deal – Anfahrt eingerechnet', cheap: 'Navigation zum niedrigsten Preis im Umkreis', near: 'Navigation zur nächsten Tankstelle' }[k]}</small></div><button type="button" class="pillbtn" data-cp="${k}">${EN ? 'Copy link' : 'Link kopieren'}</button></div>`;
+    openSheet(
+      `<h2>Siri-Kurzbefehl</h2><p class="lead">Sag „Hey Siri, billig tanken“ – Tankradar sucht und startet sofort die Navigation.</p>
+    <div class="siris">${card('best')}${card('cheap')}${card('near')}</div>
+    <p class="sub-lbl">So richtest du es ein</p>
+    <ol class="siristp"><li>Oben einen <b>Link kopieren</b></li><li>App <b>Kurzbefehle</b> öffnen → <b>+</b></li><li><b>Aktion hinzufügen</b> → „URL öffnen“ suchen</li><li>Den Link einfügen</li><li>Oben den Namen eingeben, z. B. <b>Billig tanken</b> – das sagst du dann zu Siri</li></ol>
+    <p class="note">Der Link merkt sich deine Sorte (${FUEL[S.fuel]}), ${f0.format(S.liters)} l Tankmenge und ${S.rad} km Umkreis. Änderst du die, kopier den Link neu. Er öffnet Safari; beim ersten Mal fragt Safari nach dem Standort.</p>`,
+      'Siri-Kurzbefehl'
+    );
+    $('sheetBody').addEventListener('click', async e => {
+      const b = e.target.closest('[data-cp]');
+      if (!b) return;
+      const u = goLink(b.dataset.cp);
+      try {
+        await navigator.clipboard.writeText(u);
+        haptic('ok');
+        b.textContent = EN ? 'Copied ✓' : 'Kopiert ✓';
+        setTimeout(() => (b.textContent = EN ? 'Copy link' : 'Link kopieren'), 1800);
+      } catch {
+        prompt(EN ? 'Copy this link:' : 'Diesen Link kopieren:', u);
+      }
+    });
+  }
+
+  /* ---------- Auf dem Weg nach Hause / zur Arbeit ---------- */
+  function wayBtns() {
+    const P = S.places || {},
+      me0 = S.pos;
+    if (!me0) return '';
+    return ['home', 'work']
+      .filter(k => P[k] && hav(me0.lat, me0.lng, P[k].lat, P[k].lng) > 2)
+      .map(
+        k =>
+          `<button type="button" class="qway g" data-way="${k}"><i class="qwi" style="background:${k === 'home' ? '#ff9500' : '#5856d6'}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${k === 'home' ? '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>' : '<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2"/>'}</svg></i><span><b>${k === 'home' ? (EN ? 'On the way home' : 'Auf dem Weg nach Hause') : EN ? 'On the way to work' : 'Auf dem Weg zur Arbeit'}</b><small>${EN ? 'Best station along the route' : 'Beste Tankstelle an der Strecke'} · ${km(hav(me0.lat, me0.lng, P[k].lat, P[k].lng) * (S.factor || 1.3))}</small></span><i class="chev" aria-hidden="true"></i></button>`
+      )
+      .join('');
+  }
+
+  /* ---------- Auto-Erinnerungen (TÜV, Öl, Reifen) ---------- */
+  const REM = {
+    tuv: [
+      'TÜV',
+      '#34c759',
+      24,
+      '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    ],
+    oil: [
+      'Ölwechsel',
+      '#ff9500',
+      12,
+      '<path d="M4 15c0-2 3-3 5-3l3-3h5l2 3v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M20 9s1.5 2 1.5 3a1.5 1.5 0 0 1-3 0c0-1 1.5-3 1.5-3z"/>',
+    ],
+    tire: [
+      'Reifenwechsel',
+      '#007aff',
+      6,
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
+    ],
+  };
+  // Fälligkeit als Datum: TÜV ist ein Monat (Ende des Monats), die anderen ein Tag
+  const remDue = k => {
+    const v = S.rem?.[k];
+    if (!v) return null;
+    const [y, m, d] = v.split('-').map(Number);
+    return d ? new Date(y, m - 1, d) : new Date(y, m, 0);
+  };
+  const remDays = k => {
+    const d = remDue(k);
+    if (!d) return null;
+    const t = new Date();
+    t.setHours(0, 0, 0, 0);
+    return Math.round((d - t) / DAY);
+  };
+  const remTxt = n =>
+    n < 0
+      ? `überfällig seit ${-n} ${-n === 1 ? 'Tag' : 'Tagen'}`
+      : n === 0
+        ? 'heute fällig'
+        : n < 45
+          ? `fällig in ${n} ${n === 1 ? 'Tag' : 'Tagen'}`
+          : `fällig in ${Math.round(n / 30.4)} Monaten`;
+  const remDate = k =>
+    remDue(k)?.toLocaleDateString(
+      EN ? 'en-GB' : 'de-DE',
+      k === 'tuv' ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }
+    );
+  function remDone(k) {
+    const d = remDue(k) || new Date(),
+      base = remDays(k) < -60 ? new Date() : d;
+    const n = new Date(base.getFullYear(), base.getMonth() + REM[k][2], base.getDate());
+    const p2 = x => String(x).padStart(2, '0');
+    S.rem = {
+      ...(S.rem || {}),
+      [k]:
+        k === 'tuv'
+          ? `${n.getFullYear()}-${p2(n.getMonth() + 1)}`
+          : `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}`,
+    };
+    save();
+    haptic('ok');
+    toast(`${REM[k][0]}: ${EN ? 'next' : 'nächster Termin'} ${remDate(k)}`);
+  }
+  const remIco = k =>
+    `<i class="qwi" style="background:${REM[k][1]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${REM[k][3]}</svg></i>`;
+  function renderQuick() {
+    if ($('e10Btn')) $('e10Btn').hidden = S.fuel === 'diesel';
+    const el = $('quick');
+    if (!el) return;
+    const due = Object.keys(REM)
+      .map(k => [k, remDays(k)])
+      .filter(([, n]) => n != null && n <= 30)
+      .sort((a, b) => a[1] - b[1]);
+    const H = due.map(
+      ([k, n]) =>
+        `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
+    );
+    const w = S.tab === 'start' || !S.tab ? wayBtns() : '';
+    el.innerHTML = H.join('') + w;
+    el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
+  }
+  function showRem() {
+    sheet.dataset.mode = 'rem';
+    const row = k => {
+      const n = remDays(k);
+      return `<div class="remr">${remIco(k)}<label for="rem-${k}"><b>${REM[k][0]}</b><small>${n == null ? (EN ? 'Not set' : 'Noch kein Termin') : remTxt(n)}</small></label>
+      <input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${S.rem?.[k] || ''}">${S.rem?.[k] ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen">✕</button>` : ''}</div>`;
+    };
+    openSheet(
+      `<h2>Erinnerungen</h2><p class="lead">Trag die nächsten Termine für ${esc(carName())} ein. 30 Tage vorher erscheint ein Hinweis auf der Startseite.</p>
+    <div class="set rems">${Object.keys(REM).map(row).join('')}</div>
+    <p class="note">Tippst du auf der Startseite „Erledigt“, rückt der Termin automatisch weiter: TÜV um 2 Jahre, Ölwechsel um 1 Jahr, Reifen um ein halbes Jahr.</p>`,
+      'Erinnerungen'
+    );
+    const body = $('sheetBody');
+    body.addEventListener('change', e => {
+      const i = e.target.closest('[data-rem]');
+      if (!i) return;
+      S.rem = { ...(S.rem || {}), [i.dataset.rem]: i.value };
+      if (!i.value) delete S.rem[i.dataset.rem];
+      save();
+      renderQuick();
+      haptic();
+      showRem();
+    });
+    body.addEventListener('click', e => {
+      const b = e.target.closest('[data-remx]');
+      if (!b) return;
+      S.rem = { ...(S.rem || {}) };
+      delete S.rem[b.dataset.remx];
+      save();
+      renderQuick();
+      haptic();
+      showRem();
+    });
+  }
+  const remSub = () => {
+    const n = Object.keys(REM).filter(k => S.rem?.[k]);
+    if (!n.length) return 'TÜV, Ölwechsel, Reifen';
+    const k = n.sort((a, b) => remDays(a) - remDays(b))[0];
+    return `${REM[k][0]} ${remTxt(remDays(k))}`;
+  };
+
+  /* ---------- Lohnt sich E10? ---------- */
+  const E10X = 0.015; // E10 braucht laut ADAC bis zu etwa 1,5 % mehr
+  function e10Calc() {
+    const L = (st.stations || []).filter(x => x.e5 > 0 && x.e10 > 0 && !x.cz && (x.dist ?? 0) <= S.rad);
+    if (L.length < 2) return null;
+    const p5 = L.reduce((a, x) => a + x.e5, 0) / L.length,
+      p10 = L.reduce((a, x) => a + x.e10, 0) / L.length,
+      eff = p10 * (1 + E10X),
+      d = p5 - eff;
+    return {
+      n: L.length,
+      p5,
+      p10,
+      d,
+      fill: d * S.liters,
+      k1: (d * S.cons * 10) / 1,
+      yr: (d * S.cons * 120) / 1,
+      be: p10 * E10X,
+    };
+  }
+  function showE10() {
+    sheet.dataset.mode = 'e10';
+    const c = e10Calc(),
+      ct = v => `${f1.format(v * 100)} ct`;
+    const yes = c && c.d > 0.0005;
+    openSheet(
+      `<h2>Lohnt sich E10?</h2>
+    ${
+      !c
+        ? '<div class="pvc dempty"><span>Noch keine Preise</span><b>Lade erst Tankstellen mit Super 95 und E10 in deiner Nähe.</b></div>'
+        : `<div class="e10v ${yes ? 'y' : 'n'}"><i aria-hidden="true">${yes ? '✓' : '✕'}</i><div><b>${yes ? 'Ja, E10 ist günstiger' : 'Nein, Super 95 ist günstiger'}</b><small>${yes ? `Du sparst ca. <b>${eur(c.yr)}</b> im Jahr` : 'Der Preisunterschied ist kleiner als der Mehrverbrauch'}</small></div></div>
+    <div class="lvxs e10t"><div class="lvx"><small>Super 95</small><b>${price(c.p5)}</b><span>Ø hier</span></div><div class="lvx"><small>E10</small><b>${price(c.p10)}</b><span>${ct(c.p5 - c.p10)} billiger</span></div><div class="lvx"><small>Tankfüllung</small><b>${c.fill >= 0 ? '−' : '+'}${eur(Math.abs(c.fill))}</b><span>${f0.format(S.liters)} l mit E10</span></div></div>
+    <p class="sub-lbl">So ist gerechnet</p>
+    <div class="set e10c"><div><span>E10 braucht etwa</span><b>1,5 % mehr</b></div><div><span>Lohnt sich ab</span><b>${ct(c.be)} Preisunterschied</b></div><div><span>Pro 1.000 km</span><b>${c.k1 >= 0 ? 'spart' : 'kostet'} ${eur(Math.abs(c.k1))}</b></div><div><span>Pro Jahr (12.000 km, ${f1.format(S.cons)} l/100 km)</span><b>${c.yr >= 0 ? 'spart' : 'kostet'} ${eur(Math.abs(c.yr))}</b></div></div>
+    ${yes && S.fuel === 'e5' ? '<button type="button" class="btn pri e10go" id="e10Go">Auf E10 umstellen</button>' : ''}`
+    }
+    <p class="note">Nur tanken, wenn dein Auto E10 verträgt – das steht im Tankdeckel oder in der Bedienungsanleitung. Gerechnet mit dem Schnitt von ${c ? c.n : 0} Tankstellen im Umkreis.</p>`,
+      'Lohnt sich E10?'
+    );
+    $('e10Go')?.addEventListener('click', () => {
+      S.fuel = 'e10';
+      save();
+      compute();
+      render();
+      haptic('ok');
+      toast('Sorte: E10');
+      showE10();
+    });
   }
 
   /* ---------- Fahrtkosten-Rechner ---------- */
@@ -9310,6 +9759,20 @@
     if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet();
   });
 
+  $('quick').addEventListener('click', e => {
+    const w = e.target.closest('[data-way]');
+    if (w) {
+      haptic();
+      const P = S.places || {};
+      showRoute(P[w.dataset.way]);
+      return;
+    }
+    const d = e.target.closest('[data-remok]');
+    if (d) {
+      remDone(d.dataset.remok);
+      renderQuick();
+    }
+  });
   $('tFav').addEventListener('click', e => {
     const sb = e.target.closest('#favFuel button');
     if (sb) {
