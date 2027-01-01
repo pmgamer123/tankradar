@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.83';
+  const APP_VERSION = '2027-01-01.84';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -9017,12 +9017,32 @@
       }
       const i = e.target.closest('[data-rem]');
       if (!i) return;
+      // iOS meldet schon beim Drehen am Rad eine Änderung: nur speichern und den Knopf anpassen –
+      // neu gezeichnet wird erst, wenn die Auswahl zu ist (sonst klappt sie sofort wieder zu)
       S.rem = { ...(S.rem || {}), [i.dataset.rem]: i.value };
       if (!i.value) delete S.rem[i.dataset.rem];
       save();
       renderQuick();
+      const lb = i.closest('.remp');
+      if (lb && i.value) {
+        const [y, m] = i.value.split('-').map(Number);
+        lb.querySelector('span').textContent = new Date(y, m - 1, 1).toLocaleDateString(EN ? 'en-GB' : 'de-DE', {
+          month: 'short',
+          year: 'numeric',
+        });
+        lb.classList.add('set');
+        lb.querySelector('i')?.remove();
+      }
+      i.dataset.dirty = 1;
+      if (document.activeElement !== i) setTimeout(showRem, 150);
+    });
+    body.addEventListener('focusout', e => {
+      const i = e.target.closest?.('[data-rem]');
+      if (!i || !i.dataset.dirty) return;
       haptic();
-      showRem();
+      setTimeout(() => {
+        if (sheet.dataset.mode === 'rem' && document.activeElement !== i) showRem();
+      }, 150);
     });
     body.addEventListener('click', e => {
       const iv = e.target.closest('#oilIv button');
