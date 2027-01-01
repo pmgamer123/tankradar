@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2026-12-31.60';
+  const APP_VERSION = '2027-01-01.61';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4255,6 +4255,18 @@
     const r = x.r,
       also = x.also.map(k => HK[k].toLowerCase());
     const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
+    if (x.k === 'best' && ref && r.save != null) {
+      // Warum Bester Deal: Preisvorteil × Liter minus Mehrkosten der Anfahrt
+      const dp = ref.p - r.p,
+        gross = S.liters * dp,
+        extra = Math.max(0, gross - r.save),
+        detKm = r.det || 0,
+        mind = isCap(r) ? (EN ? 'at least ' : 'mind. ') : '';
+      const why = EN
+        ? `<b>Why it's the best deal</b><span>${ct(dp)}/l cheaper than ${esc(tname(ref))} (nearest, ${wkm(ref)}). For ${f0.format(S.liters)} l that's ${eur(gross)} less${extra > 0.005 ? `, the extra ${f1.format(detKm)} km cost ${eur(extra)}` : ''} – you save ${mind}<span class="hw">${eur(r.save)}</span>.</span>`
+        : `<b>Warum Bester Deal?</b><span>${ct(dp)} pro Liter günstiger als ${esc(tname(ref))} (nächste, ${wkm(ref)}). Bei ${f0.format(S.liters)} l sind das ${eur(gross)} weniger${extra > 0.005 ? `, der Umweg von ${f1.format(detKm)} km kostet ${eur(extra)}` : ''} – unterm Strich sparst du ${mind}<span class="hw">${eur(r.save)}</span>.</span>`;
+      return `${why}${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
+    }
     if (x.k === 'best')
       return `<b>Gerechnet gegen ${esc(title(ref))}</b><span>die nächste Tankstelle · ${wkm(ref)} · ${f0.format(S.liters)} l inkl. Anfahrt</span>${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
     // Ab wie vielen Litern sich eine billigere, aber weiter entfernte Tankstelle lohnt
