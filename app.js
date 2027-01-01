@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.88';
+  const APP_VERSION = '2027-01-01.89';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2193,23 +2193,39 @@
     loadStations();
   }
   const PL = { home: '🏠 Zuhause', work: '💼 Arbeit' };
+  // Vorschläge unter dem Suchfeld – als aufgeräumte Liste wie in der iPhone-Suche
+  const SGI = {
+    gps: ['#0a84ff', '<path d="M21 3 3 10.5l7.2 2.3L12.5 20z" fill="currentColor" stroke="none"/>'],
+    home: ['#34c759', '<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>'],
+    work: [
+      '#a2845e',
+      '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>',
+    ],
+    recent: ['#8e8e93', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+    route: ['#ff9500', '<path d="M7 20 10 4M17 20 14 4M12 7v2M12 12v2M12 17v2"/>'],
+    cost: [
+      '#30b0c7',
+      '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+    ],
+  };
   function renderSugg() {
     const el = $('sugg'),
       P = S.places || {};
-    const ch = [
-      `<button type="button" class="chip pri" data-g="gps">📍 Mein Standort</button>`,
-      `<button type="button" class="chip pri" data-g="route">🛣️ Strecke planen</button>`,
-      `<button type="button" class="chip pri" data-g="cost">💶 Fahrtkosten</button>`,
-    ];
+    const row = (g, ico, t, sub) =>
+      `<button type="button" class="sgr" data-g="${g}"><i style="background:${SGI[ico][0]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SGI[ico][1]}</svg></i><span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span><em class="sgc" aria-hidden="true"></em></button>`;
+    const A = [row('gps', 'gps', 'Mein Standort', S.pos?.gps ? `${esc(S.pos.label || '')} · jetzt` : 'Per GPS finden')];
     for (const k of ['home', 'work'])
-      if (P[k]) ch.push(`<button type="button" class="chip" data-g="${k}">${PL[k]}</button>`);
-    (S.recent || []).forEach((x, i) =>
-      ch.push(`<button type="button" class="chip" data-g="r${i}">🕘 ${esc(x.label)}</button>`)
-    );
-    const sv = S.pos
-      ? `<div class="sl">Diesen Ort merken als <button type="button" data-s="home">Zuhause</button><button type="button" data-s="work">Arbeit</button></div>`
-      : '';
-    el.innerHTML = ch.join('') + sv;
+      if (P[k]) A.push(row(k, k, k === 'home' ? 'Zuhause' : 'Arbeit', esc(P[k].label || '')));
+    (S.recent || []).slice(0, 4).forEach((x, i) => A.push(row(`r${i}`, 'recent', esc(x.label), 'Zuletzt gesucht')));
+    const B = [
+      row('route', 'route', 'Strecke planen', 'Günstig tanken auf dem Weg'),
+      row('cost', 'cost', 'Fahrtkosten', 'Was kostet die Fahrt?'),
+    ];
+    const sv =
+      S.pos && !(P.home && P.work)
+        ? `<div class="sl">${esc(S.pos.label || 'Diesen Ort')} merken als ${P.home ? '' : '<button type="button" data-s="home">Zuhause</button>'}${P.work ? '' : '<button type="button" data-s="work">Arbeit</button>'}</div>`
+        : '';
+    el.innerHTML = `<div class="sgl">${A.join('')}</div><div class="sgl">${B.join('')}</div>${sv}`;
   }
   function showSugg(on) {
     if (on) renderSugg();
@@ -10415,11 +10431,31 @@
       stkVis();
     }, 250)
   );
-  $('locLine').addEventListener('click', () => {
+  // Auf der Standort-Zeile liegt ein unsichtbares Eingabefeld: der Finger tippt direkt hinein,
+  // dadurch geht auf dem iPhone sicher die Tastatur auf – danach wandert der Fokus ins Suchfeld
+  function openSearch() {
+    if (srchOn()) return;
     haptic();
     document.documentElement.classList.add('srch');
     showSugg(true);
     $('q').focus();
+    stkVis();
+  }
+  $('locTap').addEventListener('focus', () => {
+    openSearch();
+    $('q').focus();
+    setTimeout(() => document.activeElement === $('locTap') && $('q').focus(), 60);
+  });
+  $('locLine').addEventListener('click', openSearch);
+  $('locLine').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+  $('srchX').addEventListener('click', () => {
+    $('q').value = '';
+    closeSearch();
   });
   // Tippen auf den abgedunkelten Hintergrund schließt die Suche
   document.querySelector('.sticky').addEventListener('click', e => {

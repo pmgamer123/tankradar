@@ -15292,3 +15292,188 @@ html.srch body:not(.mapmode) .sticky::before {
 .capb.old svg {
   color: #ff9f0a;
 }
+
+/* ---------- Suche wie am iPhone: Feld + „Abbrechen“, darunter eine Liste ---------- */
+.locl {
+  position: relative;
+  cursor: pointer;
+}
+.ltap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+}
+.scx {
+  display: none;
+}
+html.srch body:not(.mapmode) .scx {
+  display: block;
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: 0;
+  height: 52px;
+  padding: 0 4px 0 10px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--accent);
+}
+html.srch body:not(.mapmode) .sticky .search {
+  margin-right: 98px;
+}
+html.srch body:not(.mapmode) .sticky .search .loc,
+html.srch body:not(.mapmode) .sticky .search .gps {
+  display: none;
+}
+html.srch body:not(.mapmode) .sticky .search input {
+  opacity: 1;
+  pointer-events: auto;
+}
+html.srch body:not(.mapmode) .sticky::before {
+  background: rgba(242, 242, 247, 0.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+.sugg:has(.sgl) {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 14px;
+  padding: 0;
+  margin-top: 14px;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sugg:has(.sgl)[hidden] {
+  display: none;
+}
+.sgl {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--glass2, var(--glass));
+  box-shadow: inset 0 0 0 0.5px var(--stroke);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+}
+.sgr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 9px 14px;
+  text-align: left;
+  color: var(--ink);
+}
+.sgr + .sgr::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 62px;
+  right: 0;
+  border-top: 0.5px solid var(--stroke);
+}
+.sgr:active {
+  background: var(--fill);
+}
+.sgr > i {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.sgr > i svg {
+  width: 19px;
+  height: 19px;
+}
+.sgr > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sgr b {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sgr small {
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sgc {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-top: 2px solid var(--ink3);
+  border-right: 2px solid var(--ink3);
+  transform: rotate(45deg);
+}
+.sugg:has(.sgl) .sl {
+  justify-content: center;
+  margin: 0;
+  font-size: 13px;
+}
+html.srch body:not(.mapmode) .sticky .search input:placeholder-shown {
+  color: var(--ink);
+}
+html.srch body:not(.mapmode) .sticky .search input::placeholder {
+  color: var(--ink3);
+}
+html.srch body:not(.mapmode) .sticky .search > svg {
+  opacity: 0.6 !important;
+}
+.sugg:has(.sgl)::before {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light).srch body:not(.mapmode) .sticky::before {
+    background: rgba(0, 0, 0, 0.55);
+  }
+}
+html.dark.srch body:not(.mapmode) .sticky::before {
+  background: rgba(0, 0, 0, 0.55);
+}
+/* Auf der Karte: Liste fast deckend, damit sie über den Preisen gut lesbar bleibt */
+body.mapmode .sgl {
+  background: rgba(250, 250, 252, 0.95);
+}
+body.mapmode .sugg:has(.sgl) .sl {
+  align-self: center;
+  width: auto;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: rgba(250, 250, 252, 0.95);
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) body.mapmode .sgl,
+  html:not(.light) body.mapmode .sugg:has(.sgl) .sl {
+    background: rgba(30, 33, 46, 0.96);
+  }
+}
+html.dark body.mapmode .sgl,
+html.dark body.mapmode .sugg:has(.sgl) .sl {
+  background: rgba(30, 33, 46, 0.96);
+}
