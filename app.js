@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.85';
+  const APP_VERSION = '2027-01-01.86';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2390,9 +2390,10 @@
 
   /* ---------- Rechnen ---------- */
   // Tankkarten & Rabatte: z. B. −2 ct bei Aral
+  // In Tschechien gelten deutsche Kunden- und Clubkarten nicht – dort immer der normale Preis
   const discOf = s => {
     const L = S.disc || [];
-    if (!L.length) return 0;
+    if (!L.length || s.cz || /^cz-/.test(String(s.id))) return 0;
     const k = lnorm(title(s) + ' ' + (s.name || ''));
     const d = L.find(x => lnorm(x.n).length >= 2 && (' ' + k + ' ').includes(' ' + lnorm(x.n) + ' '));
     return d ? d.c / 100 : 0;
@@ -7793,7 +7794,7 @@
     <p class="sub-lbl">Marke hinzufügen</p>
     ${sug.length ? `<div class="dsug">${sug.map(n => `<button type="button" data-da="${esc(n)}">${logo(n, 'xs')}${esc(n)}</button>`).join('')}</div>` : ''}
     <form class="czf" id="discF"><input id="discQ" type="text" placeholder="Andere Marke, z. B. Aral" autocomplete="off" aria-label="Marke"><button class="btn pri" type="submit">Hinzufügen</button></form>
-    <p class="note">Gilt für alle Sorten und auch beim Planen einer Strecke. In der Detailansicht steht der Rabatt direkt beim Preis.</p>`,
+    <p class="note">Gilt für alle Sorten und auch beim Planen einer Strecke – nur nicht in Tschechien, dort zählt immer der normale Preis ohne Karte. In der Detailansicht steht der Rabatt direkt beim Preis.</p>`,
       'Tankkarten & Rabatte'
     );
     const upd = () => {
