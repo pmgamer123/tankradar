@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.63';
+  const APP_VERSION = '2027-01-01.64';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4849,6 +4849,8 @@
     sheet.style.transform = '';
     if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
     if (sheet.dataset.mode === 'setup') {
+      S.suDone = 1;
+      save();
       st.tourNext = !S.tour;
       if (!S.pos) locate();
     }
@@ -8585,7 +8587,7 @@
       $('tFav').innerHTML =
         top +
         alarmCard() +
-        `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf <b>„☆ Als Favorit speichern“</b>. Hier siehst du dann ihre Preise – auch außerhalb deines Umkreises.</div>`;
+        `<div class="empty g"><b>So speicherst du Favoriten</b>Öffne eine Tankstelle in der Liste oder auf der Karte und tippe auf den <strong>Stern ☆</strong>. Hier siehst du dann ihre Preise – auch außerhalb deines Umkreises.</div>`;
       return;
     }
     const hid = S.hideNoP && !edit ? list.filter(r => r.missing).length : 0;
@@ -8926,11 +8928,16 @@
       W = 76,
       H = 30,
       clu = !st.routeOn && S.cluster !== false;
-    for (const p of [...mapPins].sort((a, b) => a.pri - b.pri || a.r.p - b.r.p)) {
+    for (const p of [...mapPins].sort(
+      (a, b) => (b.r.id === mapSel) - (a.r.id === mapSel) || a.pri - b.pri || a.r.p - b.r.p
+    )) {
       const el = p.m.getElement()?.firstElementChild;
       if (!el) continue;
       const pt = map.latLngToLayerPoint(p.m.getLatLng());
-      const box = [pt.x - W / 2, pt.y - H - 8, pt.x + W / 2, pt.y - 8];
+      // echte Breite messen (Logo + Preis), plus Platz für die Anzahl-Blase
+      const bw = Math.max(W, (el.querySelector('.cln') ? el.offsetWidth - 26 : el.offsetWidth) + (clu ? 28 : 0)),
+        bh = Math.max(H, el.offsetHeight || H);
+      const box = [pt.x - bw / 2, pt.y - bh - 8, pt.x + bw / 2, pt.y - 8];
       const host =
         p.r.id === mapSel
           ? null
@@ -10164,6 +10171,11 @@
     render();
     showWelcome();
   } else startLoc();
+  // Wer die App schon vor der Einrichtung hatte, bekommt die Fragen einmal nachgereicht
+  if (S.onb && !S.suDone && !st0go)
+    setTimeout(() => {
+      if (!sheet.classList.contains('on') && !document.getElementById('tour')) showSetup(0);
+    }, 1600);
   setTimeout(() => {
     const sp = $('splash');
     if (!sp) return;
