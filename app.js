@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.87';
+  const APP_VERSION = '2027-01-01.88';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -2077,7 +2077,7 @@
           .join(', ') || r[0].display_name.split(',').slice(0, 2).join(',');
       goPlace({ lat: +r[0].lat, lng: +r[0].lon, label: lbl }, true);
       $('q').value = '';
-      $('q').blur();
+      closeSearch();
       st.locating = false;
       st.err = '';
       st.errAct = '';
@@ -10397,8 +10397,19 @@
     stkVis();
     showSugg(true);
   });
+  // Auf der Startseite bleibt die Suche offen, bis man daneben tippt oder einen Ort wählt –
+  // das iPhone nimmt dem Feld den Fokus manchmal gleich wieder weg (z. B. wenn die Tastatur nicht aufgeht)
+  const srchOn = () =>
+    document.documentElement.classList.contains('srch') && !document.body.classList.contains('mapmode');
+  function closeSearch() {
+    document.documentElement.classList.remove('srch');
+    showSugg(false);
+    if (document.activeElement === $('q')) $('q').blur();
+    stkVis();
+  }
   $('q').addEventListener('blur', () =>
     setTimeout(() => {
+      if (srchOn()) return;
       showSugg(false);
       if (document.activeElement !== $('q')) document.documentElement.classList.remove('srch');
       stkVis();
@@ -10407,7 +10418,15 @@
   $('locLine').addEventListener('click', () => {
     haptic();
     document.documentElement.classList.add('srch');
+    showSugg(true);
     $('q').focus();
+  });
+  // Tippen auf den abgedunkelten Hintergrund schließt die Suche
+  document.querySelector('.sticky').addEventListener('click', e => {
+    if (srchOn() && !e.target.closest('form, .sugg')) closeSearch();
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && srchOn()) closeSearch();
   });
   $('sugg').addEventListener('mousedown', e => e.preventDefault());
   $('sugg').addEventListener('click', e => {
@@ -10421,8 +10440,7 @@
       return;
     }
     const g = b.dataset.g;
-    $('q').blur();
-    showSugg(false);
+    closeSearch();
     if (g === 'gps') return locate();
     if (g === 'route') return showRoute();
     if (g === 'cost') return showCost();

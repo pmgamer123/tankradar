@@ -15079,7 +15079,8 @@ body:not(.mapmode) .sticky {
   max-width: 560px;
   margin: 0 auto;
   z-index: 40;
-  transform: translateY(calc(-100% - 12px));
+  /* bleibt im Bild (nur unsichtbar), sonst lässt das iPhone das Feld nicht fokussieren */
+  transform: translateY(-10px) scale(0.98);
   opacity: 0;
   pointer-events: none;
   transition:
