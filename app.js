@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.76';
+  const APP_VERSION = '2027-01-01.77';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -8728,11 +8728,110 @@
       'Spät abends steigen die Preise meist wieder – lieber vorher tanken.',
       null,
     ],
+    [
+      '#ff3b30',
+      '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><path d="M7 14h1M16 14h1M12 9v1"/>',
+      'Niedrige Drehzahl',
+      'Hohe Drehzahlen kosten viel Sprit – im höchsten passenden Gang fahren.',
+      0.03,
+    ],
+    [
+      '#ff9500',
+      '<rect x="3" y="12" width="6" height="5" rx="1.5"/><rect x="15" y="12" width="6" height="5" rx="1.5"/><path d="M10 14.5h4M12 6v4"/>',
+      'Abstand halten',
+      'Genug Abstand heißt: weniger bremsen und weniger neu beschleunigen.',
+      0.03,
+    ],
+    [
+      '#34c759',
+      '<rect x="8" y="3" width="8" height="18" rx="3"/><circle cx="12" cy="8" r="1.5"/><circle cx="12" cy="13" r="1.5"/><circle cx="12" cy="18" r="1" fill="currentColor"/>',
+      'Grüne Welle',
+      'Das Tempo an die Ampeln anpassen – wer nicht anhält, spart Sprit.',
+      0.02,
+    ],
+    [
+      '#007aff',
+      '<path d="M7 4v16M17 4v16M4 8h6M14 16h6"/>',
+      'Preise vergleichen',
+      'Schon im Umkreis von wenigen Kilometern liegen oft 5–10 ct/l dazwischen.',
+      null,
+      0.05,
+    ],
+    [
+      '#af52de',
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+      'Zielpreis setzen',
+      'Setz dir einen Zielpreis – der Tank-Tipp zeigt dir, wenn er erreicht ist.',
+      null,
+    ],
+    [
+      '#ffcc00',
+      '<path d="M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.3 6.6 19.3l1.3-6-4.5-4 6-.7z"/>',
+      'Favoriten speichern',
+      'Stamm-Tankstellen als Favoriten speichern – dann siehst du ihre Preise sofort.',
+      null,
+    ],
+    [
+      '#5856d6',
+      '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+      'Wege bündeln',
+      'Einkauf, Post und Co. in einer Runde statt in drei einzelnen Fahrten.',
+      null,
+    ],
+    [
+      '#8e8e93',
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6M5 16l5-3M19 16l-5-3"/>',
+      'Spur prüfen lassen',
+      'Zieht das Auto zur Seite? Eine falsche Spur kostet Sprit und Reifen.',
+      0.01,
+    ],
+    [
+      '#30d158',
+      '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 9h4"/>',
+      'E10 prüfen',
+      'Fährst du Benzin? Viele Autos vertragen E10 – es ist meist günstiger als Super.',
+      null,
+    ],
+    [
+      '#007aff',
+      '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+      'Vor langen Fahrten schauen',
+      'Vor der Fahrt kurz nachsehen, wo es unterwegs günstig ist.',
+      null,
+    ],
+    [
+      '#ff9f0a',
+      '<rect x="3" y="8" width="12" height="8" rx="1.5"/><path d="M15 13h6"/><circle cx="8" cy="18" r="2"/>',
+      'Mit Anhänger langsamer',
+      'Mit Anhänger oder Wohnwagen steigt der Luftwiderstand stark – lieber gemütlich.',
+      null,
+    ],
+    [
+      '#30b0c7',
+      '<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/><circle cx="12" cy="12" r="2"/>',
+      'Im Winter sparen',
+      'Im Winter braucht der kalte Motor mehr – kurze Fahrten möglichst zusammenlegen.',
+      null,
+    ],
   ];
-  const tipDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY);
+  // Zufälliger Tipp: erst wenn alle einmal dran waren, geht es von vorn los – nie zweimal derselbe hintereinander
+  function tipNext() {
+    let bag = (S.tipBag || []).filter(k => k < STIPS.length && k !== st.tipI);
+    if (!bag.length) {
+      bag = STIPS.map((_, k) => k).filter(k => k !== st.tipI);
+      for (let k = bag.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [bag[k], bag[j]] = [bag[j], bag[k]];
+      }
+    }
+    st.tipI = bag.pop();
+    S.tipBag = bag;
+    save();
+  }
   function tipHTML() {
     if (!S.onb) return '';
-    const i = (((tipDay() + (S.tipN || 0)) % STIPS.length) + STIPS.length) % STIPS.length,
+    if (st.tipI == null || st.tipI >= STIPS.length) tipNext();
+    const i = st.tipI,
       [c, ico, t, x, pct, ct] = STIPS[i],
       pr = st.avg || st.cheap || 1.75,
       L = S.liters || 40,
@@ -10307,8 +10406,7 @@
 
   $('greet').addEventListener('click', e => {
     if (e.target.closest('[data-tipn]')) {
-      S.tipN = (S.tipN || 0) + 1;
-      save();
+      tipNext();
       haptic();
       renderGreet();
     }
