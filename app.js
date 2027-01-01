@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.64';
+  const APP_VERSION = '2027-01-01.65';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -172,23 +172,60 @@
       }
       // iPhone: siehe hapWire() – dort tippt der Finger selbst auf einen unsichtbaren Schalter
     }
-    if (S.sound)
-      try {
-        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-        const o = actx.createOscillator(),
-          g = actx.createGain(),
-          t = actx.currentTime;
-        o.type = 'sine';
-        o.frequency.setValueAtTime(kind === 'ok' ? 880 : 1400, t);
-        if (kind === 'ok') o.frequency.setValueAtTime(1320, t + 0.07);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.06, t + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'ok' ? 0.18 : 0.05));
-        o.connect(g).connect(actx.destination);
-        o.start(t);
-        o.stop(t + 0.2);
-      } catch {}
+    if (S.sound) tick(kind);
   }
+  // Töne: iOS gibt Web-Audio erst nach einer Berührung frei – deshalb beim ersten Tippen entsperren
+  function sndCtx() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // mischt sich mit Musik statt sie zu stoppen
+      } catch {}
+      actx = new AC();
+    }
+    if (actx.state !== 'running') actx.resume?.().catch(() => {});
+    return actx;
+  }
+  let tickT = 0;
+  function tick(kind) {
+    const now = Date.now();
+    if (now - tickT < 60) return;
+    tickT = now;
+    try {
+      const c = sndCtx();
+      if (!c) return;
+      const o = c.createOscillator(),
+        g = c.createGain(),
+        t = c.currentTime + 0.005;
+      o.type = kind === 'ok' ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(kind === 'ok' ? 880 : 1700, t);
+      if (kind === 'ok') o.frequency.setValueAtTime(1320, t + 0.07);
+      else o.frequency.exponentialRampToValueAtTime(900, t + 0.03);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(kind === 'ok' ? 0.12 : 0.18, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'ok' ? 0.2 : 0.045));
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.22);
+    } catch {}
+  }
+  const sndUnlock = () => {
+    if (!S.sound) return;
+    const c = sndCtx();
+    if (!c) return;
+    try {
+      // ein stiller Mini-Ton schaltet die Ausgabe auf iOS frei
+      const b = c.createBuffer(1, 1, 22050),
+        src = c.createBufferSource();
+      src.buffer = b;
+      src.connect(c.destination);
+      src.start(0);
+    } catch {}
+  };
+  ['touchend', 'pointerup', 'click'].forEach(ev =>
+    document.addEventListener(ev, sndUnlock, { capture: true, passive: true })
+  );
   /* iPhone-Haptik: iOS vibriert in Web-Apps nur, wenn der Finger wirklich einen Schalter umlegt.
      Darum liegt in jedem Knopf ein unsichtbarer echter Schalter (<label><input switch>) über dem Inhalt.
      Der Tipp landet auf dem Label (und läuft wie gewohnt zum Knopf hoch), der Schalter kippt – und iOS tickt. */
@@ -261,6 +298,13 @@
         )
       )
         haptic();
+      // Töne auch bei allen anderen Knöpfen, Links und Schaltern – wie die Haptik
+      else if (
+        S.sound &&
+        e.isTrusted &&
+        e.target.closest?.('button, a[href], label, [role=button], [role=tab], input[type=checkbox]')
+      )
+        tick();
     },
     true
   );
@@ -5776,21 +5820,29 @@
     const w = S.warnKm || 80,
       lv = levelNow(),
       left = lv != null ? ((lv * S.tank) / S.cons) * 100 : null;
-    // Skala passt sich an: 0 bis etwa das Doppelte der Warnung oder knapp über die Reichweite
-    const M = Math.min(1500, Math.max(200, Math.ceil((Math.max(w * 2, (left || 0) * 1.15) || 200) / 100) * 100));
-    const a = Math.min(1, w / M),
-      ang = Math.PI * (1 - a),
-      cx = 90 + 70 * Math.cos(ang),
-      cy = 84 - 70 * Math.sin(ang);
-    const b = left != null ? Math.min(1, left / M) : null,
-      bang = b != null ? Math.PI * (1 - b) : 0,
+    // Skala passt sich an; Wurzel-Skala, damit der Warnbereich auch bei vollem Tank gut sichtbar bleibt
+    const M = Math.min(1500, Math.max(200, Math.ceil((Math.max(w * 2, (left || 0) * 1.1) || 200) / 100) * 100)),
+      pos = x => Math.sqrt(Math.max(0, Math.min(x, M)) / M),
+      pt = (f, r = 70) => [90 + r * Math.cos(Math.PI * (1 - f)), 84 - r * Math.sin(Math.PI * (1 - f))];
+    const a = pos(w),
+      [cx, cy] = pt(a),
+      [tx, ty] = pt(a, 88),
+      b = left != null ? pos(left) : null,
       low = left != null && left <= w;
+    const mid = [M / 4, M / 2].map(x => [pt(pos(x), 61), pt(pos(x), 79), x]);
     el.innerHTML = `<div class="pvh"><span>Reichweiten-Warnung</span><b>Ab ${w} km Restreichweite</b></div>
-    <svg class="gau" viewBox="0 0 180 96" aria-hidden="true">
+    <svg class="gau" viewBox="0 -6 180 ${left != null ? 138 : 110}" aria-hidden="true">
       <path d="M20 84a70 70 0 0 1 140 0" fill="none" stroke="var(--glass2)" stroke-width="12" stroke-linecap="round"/>
-      <path class="ga" pathLength="1" d="M20 84a70 70 0 0 1 ${f1n(cx - 20)} ${f1n(cy - 84)}" fill="none" stroke="#ff9f0a" stroke-width="12" stroke-linecap="round"/>
-      ${b != null ? `<circle class="gn" cx="${f1n(90 + 70 * Math.cos(bang))}" cy="${f1n(84 - 70 * Math.sin(bang))}" r="8" fill="${low ? '#ff453a' : '#fff'}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><text x="90" y="74" font-size="20" font-weight="800" fill="${low ? '#ff453a' : 'var(--ink)'}" text-anchor="middle">${f0.format(left)} km</text><text x="90" y="86" font-size="8" fill="var(--ink3)" text-anchor="middle">${EN ? 'range left' : 'Reichweite'}</text>` : ''}
-      <text x="20" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">0</text><text x="160" y="95" font-size="9" fill="var(--ink3)" text-anchor="middle">${f0.format(M)} km</text></svg>
+      <path class="ga" pathLength="1" d="M20 84a70 70 0 0 1 ${f1n(cx - 20)} ${f1n(cy - 84)}" fill="none" stroke="${low ? '#ff453a' : '#ff9f0a'}" stroke-width="12" stroke-linecap="round"/>
+      ${mid.map(([[x1, y1], [x2, y2]]) => `<line x1="${f1n(x1)}" y1="${f1n(y1)}" x2="${f1n(x2)}" y2="${f1n(y2)}" stroke="var(--ink3)" stroke-width="1" opacity=".5"/>`).join('')}
+      <text x="${f1n(tx)}" y="${f1n(ty + 3)}" font-size="8.5" font-weight="800" fill="${low ? '#ff453a' : '#ff9f0a'}" text-anchor="${a < 0.45 ? 'end' : a > 0.55 ? 'start' : 'middle'}">${w}</text>
+      ${
+        b != null
+          ? `<g class="gn"><path d="M${f1n(90 + 6 * Math.cos(Math.PI * (1 - b) + Math.PI / 2))} ${f1n(84 - 6 * Math.sin(Math.PI * (1 - b) + Math.PI / 2))} L${f1n(pt(b, 60)[0])} ${f1n(pt(b, 60)[1])} L${f1n(90 + 6 * Math.cos(Math.PI * (1 - b) - Math.PI / 2))} ${f1n(84 - 6 * Math.sin(Math.PI * (1 - b) - Math.PI / 2))} Z" fill="${low ? '#ff453a' : 'var(--ink)'}"/><circle cx="90" cy="84" r="9" fill="${low ? '#ff453a' : 'var(--ink)'}"/><circle cx="90" cy="84" r="3.5" fill="var(--glass2)"/></g>`
+          : ''
+      }
+      <text x="20" y="100" font-size="9" fill="var(--ink3)" text-anchor="middle">0</text><text x="160" y="100" font-size="9" fill="var(--ink3)" text-anchor="middle">${f0.format(M)} km</text>
+      ${b != null ? `<text x="90" y="118" font-size="20" font-weight="800" fill="${low ? '#ff453a' : 'var(--ink)'}" text-anchor="middle">${f0.format(left)} km</text><text x="90" y="129" font-size="8" fill="var(--ink3)" text-anchor="middle">${EN ? 'range left' : 'Reichweite'}</text>` : ''}</svg>
     <p class="pvt">${left != null ? `Laut deinem Tankstand kommst du noch ca. <b>${f0.format(left)} km</b>${left <= w ? ' – <b class="wr">die Warnung wäre jetzt an</b>' : ''}.` : 'Im Fahrmodus warnt Tankradar, sobald dein Tank nur noch für diese Strecke reicht.'}</p>`;
   }
   const f1n = v => (Math.round(v * 10) / 10).toFixed(1);
@@ -6358,7 +6410,7 @@
     <p class="sub-lbl">Bedienung</p>
     <div class="set">
       ${tgl('haptic', 'Haptik', 'Kurzes Vibrieren beim Umschalten und Speichern', S.haptic !== false)}
-      ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen', !!S.sound)}
+      ${tgl('sound', 'Töne', 'Leises Klicken beim Tippen – nicht, wenn das iPhone stumm ist', !!S.sound)}
       ${tgl('calm', 'Weniger Bewegung', 'Ruhiger, ohne Animationen', !!S.calm)}
     </div>
     </div>
@@ -7084,29 +7136,7 @@
       k: 'liters',
       q: 'Wie viel tankst du meistens?',
       n: 'Damit rechnet Tankradar, ob sich ein Umweg lohnt.',
-      o: [
-        [
-          20,
-          '20 Liter',
-          'Kleinwagen oder halber Tank',
-          '#ff2d55',
-          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 15h8"/>',
-        ],
-        [
-          40,
-          '40 Liter',
-          'Die meisten Autos',
-          '#34c759',
-          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 11h8"/>',
-        ],
-        [
-          60,
-          '60 Liter',
-          'Großes Auto oder Transporter',
-          '#007aff',
-          '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M8 7h8"/>',
-        ],
-      ],
+      slider: true,
     },
     {
       k: 'nav',
@@ -7138,17 +7168,85 @@
       `<div class="sup" style="--i:${i}">
     <div class="supt">${i ? `<button type="button" class="supb" data-sb aria-label="Zurück">‹</button>` : '<span></span>'}<div class="supd">${SUQ.map((_, j) => `<i class="${j < i ? 'ok' : j === i ? 'on' : ''}"></i>`).join('')}</div><span class="supn">${i + 1} / ${SUQ.length}</span></div>
     <h2>${Q.q}</h2>${Q.n ? `<p class="lead">${Q.n}</p>` : ''}
-    <div class="supo">${Q.o
-      .map(
-        ([v, t, d, c, ic]) =>
-          `<button type="button" class="supc${String(cur) === String(v) ? ' on' : ''}" data-sv="${v}" style="--c:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></i><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em aria-hidden="true"></em></button>`
-      )
-      .join('')}</div>
+    ${
+      Q.slider
+        ? `<div class="sul"><div class="sulv"><button type="button" class="sulb" data-d="-1" aria-label="Weniger">−</button><div class="suln"><b id="suLv">${S.liters}</b><span>Liter</span></div><button type="button" class="sulb" data-d="1" aria-label="Mehr">+</button></div>
+      <div class="sulc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/></svg><small id="suLt"></small></div>
+      <input type="range" id="suLr" min="5" max="100" step="1" value="${S.liters}" aria-label="Tankmenge in Litern" style="--p:${((S.liters - 5) / 95) * 100}%">
+      <div class="sulk"><span>5 l</span><span>100 l</span></div>
+      <div class="sulq">${[20, 30, 40, 50, 60]
+        .map(v => `<button type="button" data-q="${v}"${v === S.liters ? ' class="on"' : ''}>${v} l</button>`)
+        .join('')}</div></div>
+      <button type="button" class="btn pri supgo" id="suNext">Weiter</button>`
+        : `<div class="supo">${Q.o
+            .map(
+              ([v, t, d, c, ic]) =>
+                `<button type="button" class="supc${String(cur) === String(v) ? ' on' : ''}" data-sv="${v}" style="--c:${c}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></i><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><em aria-hidden="true"></em></button>`
+            )
+            .join('')}</div>`
+    }
     <p class="note" style="text-align:center">Alles lässt sich später in den Einstellungen ändern.</p></div>`,
       'Einrichtung'
     );
     const body = $('sheetBody');
     body.querySelector('[data-sb]')?.addEventListener('click', () => showSetup(i - 1));
+    const next = () => {
+      if (i + 1 < SUQ.length) showSetup(i + 1);
+      else {
+        compute();
+        render();
+        closeSheet(); // startet danach die Einführung
+        toast('Fertig – Tankradar ist eingerichtet');
+      }
+    };
+    if (Q.slider) {
+      const r = $('suLr');
+      let lastV = S.liters;
+      const setL = (v, fromRange) => {
+        v = Math.max(5, Math.min(100, Math.round(v)));
+        S.liters = v;
+        S.autoL = false;
+        $('suLv').textContent = v;
+        $('suLt').textContent =
+          v <= 15
+            ? 'Nur für zwischendurch'
+            : v <= 30
+              ? 'Kleinwagen oder halber Tank'
+              : v <= 50
+                ? 'Typisch für die meisten Autos'
+                : v <= 70
+                  ? 'Großer Tank – SUV oder Kombi'
+                  : 'Transporter oder Wohnmobil';
+        if (!fromRange) r.value = v;
+        r.style.setProperty('--p', ((v - 5) / 95) * 100 + '%');
+        body.querySelectorAll('.sulq button').forEach(b => b.classList.toggle('on', +b.dataset.q === v));
+        if (v !== lastV && (v % 5 === 0 || !fromRange)) haptic();
+        lastV = v;
+      };
+      setL(S.liters);
+      r.addEventListener('input', () => setL(+r.value, true));
+      body.querySelectorAll('.sulb').forEach(b => {
+        let t = 0;
+        const step = () => setL(S.liters + +b.dataset.d);
+        const stop = () => clearInterval(t);
+        b.addEventListener('click', step);
+        b.addEventListener('pointerdown', () => {
+          stop();
+          t = setTimeout(() => (t = setInterval(step, 70)), 380);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      });
+      body.querySelector('.sulq').addEventListener('click', e => {
+        const b = e.target.closest('[data-q]');
+        if (b) setL(+b.dataset.q);
+      });
+      $('suNext').addEventListener('click', () => {
+        save();
+        haptic();
+        next();
+      });
+      return;
+    }
     body.querySelectorAll('[data-sv]').forEach(b =>
       b.addEventListener('click', () => {
         const v = b.dataset.sv;
@@ -7159,14 +7257,7 @@
         haptic();
         body.querySelectorAll('.supc').forEach(x => x.classList.toggle('on', x === b));
         setTimeout(() => {
-          if (sheet.dataset.mode !== 'setup') return;
-          if (i + 1 < SUQ.length) showSetup(i + 1);
-          else {
-            compute();
-            render();
-            closeSheet(); // startet danach die Einführung
-            toast('Fertig – Tankradar ist eingerichtet');
-          }
+          if (sheet.dataset.mode === 'setup') next();
         }, 380);
       })
     );
@@ -8128,27 +8219,57 @@
       if (ov.isConnected) location.href = app;
     }, 900);
   }
+  const SIRI = {
+    best: [
+      'Billig tanken',
+      'Zum besten Deal – Anfahrt eingerechnet',
+      'linear-gradient(135deg, #34c759, #0a9d4a)',
+      '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    ],
+    cheap: [
+      'Günstigste Tankstelle',
+      'Zum niedrigsten Preis im Umkreis',
+      'linear-gradient(135deg, #32c5e0, #0a84ff)',
+      '<path d="M12 4v16M6 14l6 6 6-6"/>',
+    ],
+    near: [
+      'Nächste Tankstelle',
+      'Auf kürzestem Weg zur nächsten',
+      'linear-gradient(135deg, #ff9f0a, #ff5e3a)',
+      '<path d="M20 4 4 11l7 2 2 7z"/>',
+    ],
+  };
+  const siIco = (p, w = 2.2) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   function showSiri() {
     sheet.dataset.mode = 'siri';
-    const card = k =>
-      `<div class="siri"><div><b>„${k === 'best' ? 'Billig tanken' : k === 'cheap' ? 'Günstigste Tankstelle' : 'Nächste Tankstelle'}“</b><small>${{ best: 'Navigation zum besten Deal – Anfahrt eingerechnet', cheap: 'Navigation zum niedrigsten Preis im Umkreis', near: 'Navigation zur nächsten Tankstelle' }[k]}</small></div><button type="button" class="pillbtn" data-cp="${k}">${EN ? 'Copy link' : 'Link kopieren'}</button></div>`;
+    const tile = k =>
+      `<div class="sit" style="background:${SIRI[k][2]}"><i class="siti">${siIco(SIRI[k][3])}</i><b>„${SIRI[k][0]}“</b><small>${SIRI[k][1]}</small><button type="button" class="sitb" data-cp="${k}">${siIco('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 2)}<span>Link kopieren</span></button></div>`;
+    const stp = (n, ic, t, d) =>
+      `<li><i class="sisn">${n}</i><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><i class="sisi">${siIco(ic, 2)}</i></li>`;
     openSheet(
-      `<h2>Siri-Kurzbefehl</h2><p class="lead">Sag „Hey Siri, billig tanken“ – Tankradar sucht und startet sofort die Navigation.</p>
-    <div class="siris">${card('best')}${card('cheap')}${card('near')}</div>
-    <p class="sub-lbl">So richtest du es ein</p>
-    <ol class="siristp"><li>Oben einen <b>Link kopieren</b></li><li>App <b>Kurzbefehle</b> öffnen → <b>+</b></li><li><b>Aktion hinzufügen</b> → „URL öffnen“ suchen</li><li>Den Link einfügen</li><li>Oben den Namen eingeben, z. B. <b>Billig tanken</b> – das sagst du dann zu Siri</li></ol>
-    <p class="note">Der Link merkt sich deine Sorte (${FUEL[S.fuel]}), ${f0.format(S.liters)} l Tankmenge und ${S.rad} km Umkreis. Änderst du die, kopier den Link neu. Er öffnet Safari; beim ersten Mal fragt Safari nach dem Standort.</p>`,
+      `<div class="sih"><div class="siorb" aria-hidden="true"><i></i>${siIco('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 2.2)}</div>
+    <h2>Siri-Kurzbefehl</h2><p>Sag <b>„Hey Siri, billig tanken“</b> – Tankradar sucht und startet sofort die Navigation.</p></div>
+    <div class="sits">${tile('best')}<div class="sit2">${tile('cheap')}${tile('near')}</div></div>
+    <p class="sub-lbl">In 4 Schritten eingerichtet</p>
+    <ol class="sis">${stp(1, '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 'Oben einen Link kopieren', 'Zum Beispiel „Billig tanken“')}${stp(2, '<rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><path d="M17 13v8M13 17h8"/>', 'Kurzbefehle-App öffnen', 'Oben rechts auf <b>+</b> tippen')}${stp(3, '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', '„URL öffnen“ hinzufügen', 'In der Suche eingeben, dann den Link einfügen')}${stp(4, '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 'Namen geben – fertig', 'Der Name ist das, was du zu Siri sagst')}</ol>
+    <div class="sinote">${siIco('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 2)}<span>Der Link merkt sich <b>${FUEL[S.fuel]}</b>, <b>${f0.format(S.liters)} l</b> und <b>${S.rad} km</b> Umkreis. Änderst du die, kopier ihn neu. Er öffnet Safari – beim ersten Mal fragt Safari nach dem Standort.</span></div>`,
       'Siri-Kurzbefehl'
     );
     $('sheetBody').addEventListener('click', async e => {
       const b = e.target.closest('[data-cp]');
       if (!b) return;
-      const u = goLink(b.dataset.cp);
+      const u = goLink(b.dataset.cp),
+        t = b.querySelector('span');
       try {
         await navigator.clipboard.writeText(u);
         haptic('ok');
-        b.textContent = EN ? 'Copied ✓' : 'Kopiert ✓';
-        setTimeout(() => (b.textContent = EN ? 'Copy link' : 'Link kopieren'), 1800);
+        b.classList.add('ok');
+        t.textContent = EN ? 'Copied ✓' : 'Kopiert ✓';
+        setTimeout(() => {
+          b.classList.remove('ok');
+          t.textContent = EN ? 'Copy link' : 'Link kopieren';
+        }, 1800);
       } catch {
         prompt(EN ? 'Copy this link:' : 'Diesen Link kopieren:', u);
       }
@@ -8254,13 +8375,15 @@
   function showRem() {
     sheet.dataset.mode = 'rem';
     const row = k => {
-      const n = remDays(k);
-      return `<div class="remr">${remIco(k)}<label for="rem-${k}"><b>${REM[k][0]}</b><small>${n == null ? (EN ? 'Not set' : 'Noch kein Termin') : remTxt(n)}</small></label>
-      <input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${S.rem?.[k] || ''}">${S.rem?.[k] ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen">✕</button>` : ''}</div>`;
+      const n = remDays(k),
+        v = S.rem?.[k],
+        cls = n == null ? '' : n < 0 ? ' late' : n <= 30 ? ' soon' : ' ok';
+      return `<div class="remr${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${n == null ? `alle ${REM[k][2] >= 12 ? REM[k][2] / 12 + (REM[k][2] === 12 ? ' Jahr' : ' Jahre') : REM[k][2] + ' Monate'}` : remTxt(n).replace('fällig in ', 'in ')}</small></span>
+      <label class="remp${v ? ' set' : ''}"><span>${v ? remDue(k).toLocaleDateString(EN ? 'en-GB' : 'de-DE', k === 'tuv' ? { month: 'short', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'Termin'}</span>${v ? '' : '<i aria-hidden="true">+</i>'}<input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${v || ''}" aria-label="${REM[k][0]}: Termin"></label>${v ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</div>`;
     };
     openSheet(
-      `<h2>Erinnerungen</h2><p class="lead">Trag die nächsten Termine für ${esc(carName())} ein. 30 Tage vorher erscheint ein Hinweis auf der Startseite.</p>
-    <div class="set rems">${Object.keys(REM).map(row).join('')}</div>
+      `<div class="remh"><i class="remhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><h2>Erinnerungen</h2><p>Für ${esc(carName())} – 30 Tage vorher erscheint ein Hinweis auf der Startseite.</p></div>
+    <div class="rems">${Object.keys(REM).map(row).join('')}</div>
     <p class="note">Tippst du auf der Startseite „Erledigt“, rückt der Termin automatisch weiter: TÜV um 2 Jahre, Ölwechsel um 1 Jahr, Reifen um ein halbes Jahr.</p>`,
       'Erinnerungen'
     );
