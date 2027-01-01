@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.61';
+  const APP_VERSION = '2027-01-01.62';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -117,6 +117,15 @@
   // Mehrere Autos: das aktive Auto spiegelt Verbrauch, Tank, Menge, Sprit und Tankstand
   const CARC = ['#ff9500', '#007aff', '#34c759', '#ff2d55', '#5856d6', '#30b0c7'];
   const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL'];
+  // Tankstand bestimmt die Tankmenge nicht mehr: alte automatische Menge zurücksetzen
+  const unAuto = o => {
+    if (o && o.autoL) {
+      o.autoL = false;
+      o.liters = Math.min(40, o.tank || S.tank || 40);
+    }
+  };
+  unAuto(S);
+  if (Array.isArray(S.cars)) S.cars.forEach(unAuto);
   if (!Array.isArray(S.cars) || !S.cars.length) S.cars = [{ n: 'Mein Auto', c: 0 }];
   S.carI = Math.max(0, Math.min(S.cars.length - 1, S.carI | 0));
   function syncCar() {
@@ -3059,11 +3068,6 @@
   };
   function setLevel(v) {
     S.level = { v, t: Date.now() };
-    const fill = Math.round(S.tank * (1 - v));
-    if (fill >= 5) {
-      S.liters = fill;
-      S.autoL = true;
-    }
     save();
     compute();
     render();
@@ -3071,11 +3075,7 @@
     drvPrev();
     if ($('lvlSh')) lvlPaint($('lvlSh'), 'lvlSeg3');
     haptic('ok');
-    toast(
-      fill >= 5
-        ? `Reichweite ≈ ${f0.format(rangeKm())} km · gerechnet mit ${fill} l`
-        : `Reichweite ≈ ${f0.format(rangeKm())} km`
-    );
+    toast(`Reichweite ≈ ${f0.format(rangeKm())} km`);
   }
   function renderLevel() {
     lvlPaint($('lvl'), 'lvlSeg');
@@ -4235,12 +4235,12 @@
         x.k === 'top' || r.isRef
           ? '<span class="hsv ref">nächste Tankstelle</span>'
           : x.k === 'cheap' && (r.save == null || r.save <= 0.005)
-            ? `<span class="hsv chp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>${EN ? 'Cheapest' : 'Günstigste'}${refR && refR.p - r.p > 0.0005 ? ` · −${f1.format((refR.p - r.p) * 100)} ct/l` : ''}</span>`
+            ? `<span class="hsv chp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>${refR && refR.p - r.p > 0.0005 ? `−${f1.format((refR.p - r.p) * 100)} ct/l` : EN ? 'Cheapest' : 'Günstigste'}</span>`
             : r.save == null
               ? ''
               : r.save > 0.005
                 ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
-                : `<span class="hsv bad">${eur(-r.save)} teurer${EN ? ` for ${f0.format(S.liters)} l` : ` bei ${f0.format(S.liters)} l`}</span>`;
+                : `<span class="hsv bad">+${eur(-r.save)}</span>`;
     const m = heroMsg(
       x,
       st.best,
@@ -4254,70 +4254,42 @@
   function heroMsg(x, b, ref, avg) {
     const r = x.r,
       also = x.also.map(k => HK[k].toLowerCase());
-    const ct = v => `${f1.format(Math.abs(v) * 100)} ct`;
-    if (x.k === 'best' && ref && r.save != null) {
-      // Warum Bester Deal: Preisvorteil × Liter minus Mehrkosten der Anfahrt
-      const dp = ref.p - r.p,
-        gross = S.liters * dp,
-        extra = Math.max(0, gross - r.save),
-        detKm = r.det || 0,
-        mind = isCap(r) ? (EN ? 'at least ' : 'mind. ') : '';
-      const why = EN
-        ? `<b>Why it's the best deal</b><span>${ct(dp)}/l cheaper than ${esc(tname(ref))} (nearest, ${wkm(ref)}). For ${f0.format(S.liters)} l that's ${eur(gross)} less${extra > 0.005 ? `, the extra ${f1.format(detKm)} km cost ${eur(extra)}` : ''} – you save ${mind}<span class="hw">${eur(r.save)}</span>.</span>`
-        : `<b>Warum Bester Deal?</b><span>${ct(dp)} pro Liter günstiger als ${esc(tname(ref))} (nächste, ${wkm(ref)}). Bei ${f0.format(S.liters)} l sind das ${eur(gross)} weniger${extra > 0.005 ? `, der Umweg von ${f1.format(detKm)} km kostet ${eur(extra)}` : ''} – unterm Strich sparst du ${mind}<span class="hw">${eur(r.save)}</span>.</span>`;
-      return `${why}${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
+    const ct = v => `${f1.format(Math.abs(v) * 100)} ct`,
+      sn = q => esc(q?.brand || tname(q)),
+      T = (de, en) => (EN ? en : de),
+      ok = also.length
+        ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('Auch die', 'Also the')} ${also.join(' & ')}</em>`
+        : '';
+    if (x.k === 'best') {
+      if (!ref || r.save == null) return `<b>${T('Gerechnet gegen', 'Compared with')} ${sn(ref)}</b>${ok}`;
+      // Warum Bester Deal: Preisvorteil pro Liter, Umweg-Kosten
+      const extra = Math.max(0, S.liters * (ref.p - r.p) - r.save);
+      return `<b>${T('Warum Bester Deal?', 'Why best deal?')}</b><span>${ct(ref.p - r.p)}/l ${T('billiger als', 'cheaper than')} ${sn(ref)}${extra > 0.005 ? `, ${T('Umweg kostet', 'detour costs')} ${eur(extra)}` : ''}.</span>${ok}`;
     }
-    if (x.k === 'best')
-      return `<b>Gerechnet gegen ${esc(title(ref))}</b><span>die nächste Tankstelle · ${wkm(ref)} · ${f0.format(S.liters)} l inkl. Anfahrt</span>${also.length ? `<em class="hok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Auch die ${also.join(' & ')}</em>` : ''}`;
     // Ab wie vielen Litern sich eine billigere, aber weiter entfernte Tankstelle lohnt
-    const worthL = q => {
-      if (!ref || q.isRef || q.save == null) return null;
+    const worth = q => {
+      if (!ref || q.isRef || q.save == null || q.save >= -0.005) return '';
       const dp = ref.p - q.p;
-      if (dp <= 0.001) return null;
-      const extra = S.liters * dp - q.save; // Mehrkosten der Anfahrt
-      return extra > 0 ? extra / dp : 0;
+      if (dp <= 0.001) return '';
+      const L = (S.liters * dp - q.save) / dp;
+      return L <= S.tank
+        ? `<span class="hw">${T('Lohnt sich erst ab ca.', 'Worth it from approx.')} ${f0.format(Math.ceil(L))} l.</span>`
+        : `<span class="hw">${T('Anfahrt zu weit – lohnt sich nicht.', 'Too far – not worth the drive.')}</span>`;
     };
-    const few = S.liters <= Math.max(10, S.tank * 0.25);
-    if (x.k === 'top')
-      return few
-        ? EN
-          ? `Driving further isn't worth it – you only need ${f0.format(S.liters)} l${S.autoL ? ' (per fuel level)' : ''}, so the drive eats the saving.`
-          : `Weiter fahren lohnt sich nicht – du tankst gerade nur ${f0.format(S.liters)} l${S.autoL ? ' (laut Tankstand)' : ''}, da frisst die Anfahrt die Ersparnis.`
-        : 'Weiter fahren lohnt sich nicht – die nächste ist schon die beste Wahl.';
+    if (x.k === 'top') return T('Die nächste ist schon die beste Wahl.', 'The nearest is already the best choice.');
     if (x.k === 'cheap') {
-      const d = avg - r.p,
-        L = worthL(r);
-      if (r.save != null && r.save < -0.005 && L != null) {
-        if (EN) {
-          const why = `Cheapest price${ref ? ` – ${ct(ref.p - r.p)} below ${esc(tname(ref))}` : ''}. For ${f0.format(S.liters)} l the drive (${wkm(r)}${S.round ? ' there & back' : ''}) eats the saving`;
-          return L <= S.tank
-            ? `${why} – <span class="hw">worth it from approx. ${f0.format(Math.ceil(L))} l</span>.`
-            : `${why} – <span class="hw">not worth it even with a full tank</span>.`;
-        }
-        const why = `Günstigster Preis${ref ? ` – ${ct(ref.p - r.p)} unter ${esc(tname(ref))}` : ''}. Bei ${f0.format(S.liters)} l frisst die Anfahrt (${wkm(r)}${S.round ? ' hin & zurück' : ''}) die Ersparnis`;
-        return L <= S.tank
-          ? `${why} – <span class="hw">lohnt sich erst ab ca. ${f0.format(Math.ceil(L))} l</span>.`
-          : `${why} – <span class="hw">lohnt sich selbst bei vollem Tank nicht</span>.`;
-      }
-      return `Der niedrigste Preis im Umkreis${d > 0.0005 ? ` – ${ct(d)} unter dem Schnitt` : ''}${b && r.id !== b.id && b.save != null && r.save != null && b.save - r.save > 0.005 ? `. Mit der Anfahrt sparst du bei ${esc(tname(b))} aber mehr.` : '.'}`;
+      const w = worth(r);
+      if (w) return `${T('Niedrigster Preis.', 'Lowest price.')} ${w}`;
+      const d = avg - r.p;
+      return `${T('Niedrigster Preis', 'Lowest price')}${d > 0.0005 ? ` – ${ct(d)} ${T('unter Schnitt', 'below average')}` : ''}.`;
     }
     if (x.k === 'near') {
       const d = r.p - (b?.p ?? r.p);
       return d > 0.0005
-        ? `Am schnellsten erreicht – ${ct(d)} teurer als ${esc(tname(b))}.`
-        : 'Am schnellsten erreicht.';
+        ? `${T('Am schnellsten da', 'Quickest to reach')} – ${ct(d)} ${T('teurer als', 'dearer than')} ${sn(b)}.`
+        : T('Am schnellsten da.', 'Quickest to reach.');
     }
-    if (r.save != null && r.save < -0.005) {
-      const L = worthL(r);
-      if (EN)
-        return L != null && L <= S.tank
-          ? `For ${f0.format(S.liters)} l the drive isn't worth it – <span class="hw">only from approx. ${f0.format(Math.ceil(L))} l</span>.`
-          : `For ${f0.format(S.liters)} l the drive isn't worth it.`;
-      return L != null && L <= S.tank
-        ? `Bei ${f0.format(S.liters)} l lohnt sich die Anfahrt nicht – <span class="hw">erst ab ca. ${f0.format(Math.ceil(L))} l</span>.`
-        : `Bei ${f0.format(S.liters)} l lohnt sich die Anfahrt nicht.`;
-    }
-    return `Die zweitbeste Wahl, Anfahrt eingerechnet – falls die erste nicht passt.`;
+    return worth(r) || T('Zweitbeste Wahl, Anfahrt eingerechnet.', 'Second-best choice, drive included.');
   }
   function heroRender(hero, rows, b, ref, avg) {
     const P = heroPicks(rows, b, ref);
@@ -8826,7 +8798,6 @@
     if (d >= 0.25) {
       if (levelNow() != null && d < 20) {
         S.level.v = Math.max(0, S.level.v - (d * S.factor * S.cons) / 100 / S.tank);
-        if (S.autoL) S.liters = Math.max(5, Math.round(S.tank * (1 - S.level.v)));
       }
       S.pos.lat = me.lat;
       S.pos.lng = me.lng;

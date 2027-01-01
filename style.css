@@ -13682,3 +13682,7 @@ html.compact #list .st .sv {
   background: color-mix(in srgb, #30b0c7 20%, transparent);
   color: #30b0c7;
 }
+.hsv {
+  white-space: nowrap;
+  max-width: 100%;
+}
