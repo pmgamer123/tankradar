@@ -14989,28 +14989,110 @@ html.dark .stky {
 .sptop {
   position: relative;
   z-index: 11;
-  margin: 14px 0 calc(4px - env(safe-area-inset-top));
+  margin: 14px 0 12px;
   animation: cardUp 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .sptop[hidden] {
   display: none !important;
 }
-/* Ohne Spartipp: keine Lücke über der Suchleiste */
-#greet[hidden] + .sticky {
-  margin-top: calc(6px - env(safe-area-inset-top));
+/* ---------- Standort unter dem Titel; Suche klappt oben auf ---------- */
+.hd {
+  align-items: center;
 }
-/* Los-Leiste sichtbar: Standort-Leiste schiebt sich nach oben weg */
-.sticky .search {
+.locl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 2px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink2);
+  text-align: left;
+}
+.locl svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--accent, #0a84ff);
+}
+.locl span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.locl .lv {
+  flex: none;
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: #30d158;
+  border: 1.5px solid color-mix(in srgb, #30d158 70%, transparent);
+}
+.locl .lv[hidden] {
+  display: none;
+}
+.locl .ch {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 0 0 4px;
+  border-right: 2px solid var(--ink3);
+  border-bottom: 2px solid var(--ink3);
+  transform: rotate(45deg);
+}
+.locl:active {
+  opacity: 0.6;
+}
+.locl.busy svg {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.hd > div:first-child {
+  min-width: 0;
+}
+body:not(.mapmode) .sticky {
+  position: fixed;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  z-index: 40;
+  transform: translateY(calc(-100% - 12px));
+  opacity: 0;
+  pointer-events: none;
   transition:
     transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
     opacity 0.3s;
 }
-html.stkon .sticky .search,
-html.stkon .sticky .sugg {
-  transform: translateY(calc(-100% - 20px - env(safe-area-inset-top)));
-  opacity: 0;
-  pointer-events: none;
+html.srch body:not(.mapmode) .sticky {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
 }
-html.stkon .sticky {
-  pointer-events: none;
+html.srch body:not(.mapmode) .sticky .search {
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px var(--stroke);
+}
+html.srch body:not(.mapmode) .sticky::before {
+  content: '';
+  position: fixed;
+  inset: -200px 0 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: fadeIn 0.25s ease both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
 }

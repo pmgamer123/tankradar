@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.77';
+  const APP_VERSION = '2027-01-01.78';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3005,6 +3005,12 @@
     $('locLive').hidden = !live;
     $('loc').classList.toggle('live', live);
     $('btnLoc').classList.toggle('busy', st.locating);
+    // Standort-Zeile unter dem Titel
+    if ($('locLn')) {
+      $('locLn').textContent = $('locLbl').textContent;
+      $('locLv').hidden = !live;
+      $('locLine').classList.toggle('busy', !!st.locating);
+    }
   }
   function setSeg(el, v) {
     const b = [...el.querySelectorAll('button')],
@@ -8408,13 +8414,12 @@
       !sheet.classList.contains('on') &&
       !document.documentElement.classList.contains('mini') &&
       !$('tour') &&
+      !document.documentElement.classList.contains('srch') &&
       h.offsetParent !== null &&
       h.getBoundingClientRect().bottom < 30;
     if (on !== el.classList.contains('on')) {
       el.classList.toggle('on', on);
       el.inert = !on;
-      // Standort-Leiste macht Platz für die Los-Leiste
-      document.documentElement.classList.toggle('stkon', on);
     }
   }
   addEventListener('scroll', () => requestAnimationFrame(stkVis), { passive: true });
@@ -10219,8 +10224,24 @@
     },
     true
   );
-  $('q').addEventListener('focus', () => showSugg(true));
-  $('q').addEventListener('blur', () => setTimeout(() => showSugg(false), 200));
+  // Suche klappt oben auf, wenn man auf die Standort-Zeile tippt (oder die App das Suchfeld öffnet)
+  $('q').addEventListener('focus', () => {
+    document.documentElement.classList.add('srch');
+    stkVis();
+    showSugg(true);
+  });
+  $('q').addEventListener('blur', () =>
+    setTimeout(() => {
+      showSugg(false);
+      if (document.activeElement !== $('q')) document.documentElement.classList.remove('srch');
+      stkVis();
+    }, 250)
+  );
+  $('locLine').addEventListener('click', () => {
+    haptic();
+    document.documentElement.classList.add('srch');
+    $('q').focus();
+  });
   $('sugg').addEventListener('mousedown', e => e.preventDefault());
   $('sugg').addEventListener('click', e => {
     const b = e.target.closest('button');
