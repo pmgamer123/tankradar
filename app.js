@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.75';
+  const APP_VERSION = '2027-01-01.76';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -8408,13 +8408,13 @@
       !sheet.classList.contains('on') &&
       !document.documentElement.classList.contains('mini') &&
       !$('tour') &&
-      document.activeElement?.id !== 'q' &&
-      !$('sugg')?.offsetParent &&
       h.offsetParent !== null &&
       h.getBoundingClientRect().bottom < 30;
     if (on !== el.classList.contains('on')) {
       el.classList.toggle('on', on);
       el.inert = !on;
+      // Standort-Leiste macht Platz für die Los-Leiste
+      document.documentElement.classList.toggle('stkon', on);
     }
   }
   addEventListener('scroll', () => requestAnimationFrame(stkVis), { passive: true });

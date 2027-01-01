@@ -14673,7 +14673,7 @@ html.compact #list .st .sv {
 .stky {
   position: fixed;
   z-index: 25;
-  top: calc(env(safe-area-inset-top) + 70px);
+  top: calc(env(safe-area-inset-top) + 8px);
   left: 12px;
   right: 12px;
   max-width: 520px;
@@ -14998,4 +14998,19 @@ html.dark .stky {
 /* Ohne Spartipp: keine Lücke über der Suchleiste */
 #greet[hidden] + .sticky {
   margin-top: calc(6px - env(safe-area-inset-top));
+}
+/* Los-Leiste sichtbar: Standort-Leiste schiebt sich nach oben weg */
+.sticky .search {
+  transition:
+    transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.3s;
+}
+html.stkon .sticky .search,
+html.stkon .sticky .sugg {
+  transform: translateY(calc(-100% - 20px - env(safe-area-inset-top)));
+  opacity: 0;
+  pointer-events: none;
+}
+html.stkon .sticky {
+  pointer-events: none;
 }
