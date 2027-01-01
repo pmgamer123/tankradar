@@ -1,0 +1,38 @@
+name: Ferien-Daten
+
+on:
+  schedule:
+    - cron: '23 4 3 * *'   # einmal im Monat: neue Schulferien und Feiertage übernehmen
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/ferien_data.py', '.github/workflows/ferien-data.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ferien-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Daten holen
+        run: |
+          git clone -q --depth 1 https://github.com/openpotato/openholidaysapi.data /tmp/ohd
+          python scripts/ferien_data.py /tmp/ohd
+      - name: Speichern
+        run: |
+          git config user.name "tankradar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ferien.json
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git commit -m "Ferien-Daten aktualisiert"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.89';
+  const APP_VERSION = '2027-01-01.90';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -129,7 +129,7 @@
   if (!FRESH && !S.onb) S.onb = 1;
   // Mehrere Autos: das aktive Auto spiegelt Verbrauch, Tank, Menge, Sprit und Tankstand
   const CARC = ['#ff9500', '#007aff', '#34c759', '#ff2d55', '#5856d6', '#30b0c7'];
-  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL', 'rem'];
+  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL', 'rem', 'acost'];
   // Tankstand bestimmt die Tankmenge nicht mehr: alte automatische Menge zurücksetzen
   const unAuto = o => {
     if (o && o.autoL) {
@@ -1047,6 +1047,24 @@
     if (live === true) return { s: 'ok', txt: 'geöffnet' };
     const nx = iv.find(x => x[0] > m);
     return { s: 'no', txt: nx ? 'geschlossen · öffnet ' + at(nx[0]) : 'geschlossen' };
+  }
+  // Schließt-bald: Minuten, bis die Tankstelle zumacht (null: 24 h, unbekannt oder gerade zu)
+  function closeMin(r, d = new Date()) {
+    const h = hrsOf(r);
+    if (!h || !h.ok || h.all || r.isOpen === false) return null;
+    const [k, m] = nowKM(d),
+      cur = hSpans(h, k).find(x => x[0] <= m && m < x[1]);
+    return !cur || cur[1] - m >= 6 * 1440 ? null : cur[1] - m;
+  }
+  // Fahrzeit: echte Route, sonst grob mit 45 km/h geschätzt
+  const etaMin = r => (r.min != null ? r.min : ((r.one ?? r.dist ?? 0) / 45) * 60 + 1);
+  // „late“: zu, bevor man da ist (5 Min Puffer zum Tanken) · „tight“: wird knapp (unter 20 Min Luft)
+  function closeRisk(r) {
+    const c = closeMin(r);
+    if (c == null) return null;
+    const eta = etaMin(r),
+      at = time(Date.now() + c * 60e3);
+    return c < eta + 5 ? { k: 'late', c, eta, at } : c < eta + 20 ? { k: 'tight', c, eta, at } : null;
   }
   // Kurz für Listen: „· geöffnet bis 22:00“
   const ohSpan = r => {
@@ -2049,6 +2067,7 @@
         `${GEO}/reverse?format=jsonv2&zoom=16&accept-language=de&lat=${pos.lat}&lon=${pos.lng}`
       ).then(r => r.json());
       const a = r.address || {};
+      blFrom(a);
       const place = a.city || a.town || a.village || a.municipality || '';
       const part = a.suburb || a.city_district || a.road || '';
       const lbl = [part, place].filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ');
@@ -2071,6 +2090,7 @@
       ).then(r => r.json());
       if (!r.length) throw new Error('nf');
       const a = r[0].address || {};
+      blFrom(a);
       const lbl =
         [a.road || a.suburb || a.postcode, a.city || a.town || a.village || a.municipality]
           .filter(Boolean)
@@ -2629,11 +2649,11 @@
     st.rows = rows;
     st.ref = ref && rows.find(r => r.isRef);
     st.cheap = rows.length ? Math.min(...rows.map(r => r.p)) : null;
-    st.best = rows.reduce(
-      (a, b) =>
-        b.save > Math.max(0.005, S.minSave || 0) && (!S.maxDet || b.det <= S.maxDet) && (!a || b.save > a.save) ? b : a,
-      null
-    );
+    const okBest = b => b.save > Math.max(0.005, S.minSave || 0) && (!S.maxDet || b.det <= S.maxDet);
+    // Nie eine Tankstelle empfehlen, die zu ist, bevor man ankommt
+    st.best = rows.reduce((a, b) => (okBest(b) && closeRisk(b)?.k !== 'late' && (!a || b.save > a.save) ? b : a), null);
+    const bl = rows.reduce((a, b) => (okBest(b) && (!a || b.save > a.save) ? b : a), null);
+    st.bestLate = bl && bl !== st.best && closeRisk(bl)?.k === 'late' ? bl : null;
     st.goal = S.alarm?.on && S.alarm[S.fuel] ? S.alarm[S.fuel] : null;
     st.hits = st.goal ? rows.filter(r => r.p <= st.goal + 1e-9).sort((a, b) => a.p - b.p || a.dist - b.dist) : [];
   }
@@ -3719,6 +3739,281 @@
           .join('')}<span>${n} von ${L.length} Abzeichen ›</span></div>`
       : `<div class="bgrid">${L.map(b => `<div class="${b[4] ? 'on' : ''}">${BI(b)}<b>${esc(b[2])}</b><small>${esc(b[3])}</small></div>`).join('')}</div>`;
   }
+  /* ---------- Tankquittung fotografieren ---------- */
+  // Texterkennung (Tesseract) läuft komplett auf dem Gerät – wird erst beim ersten Scan geladen (ca. 9 MB)
+  let OCR = null;
+  const vurl = p => new URL('vendor/tesseract/' + p, location.href).href;
+  const simdOK = () => {
+    try {
+      return WebAssembly.validate(
+        new Uint8Array([
+          0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11,
+        ])
+      );
+    } catch {
+      return false;
+    }
+  };
+  function ocrLoad(log) {
+    if (OCR) return OCR;
+    OCR = new Promise((ok, bad) => {
+      const sc = document.createElement('script');
+      sc.src = vurl('tesseract.min.js');
+      sc.onload = () =>
+        window.Tesseract.createWorker('deu', 1, {
+          workerPath: vurl('worker.min.js'),
+          // SIMD können alle aktuellen iPhones (ab iOS 16.4) – sonst die langsamere Fassung
+          corePath: vurl(simdOK() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'),
+          langPath: vurl('').replace(/\/$/, ''),
+          logger: m => log?.(m),
+        }).then(ok, bad);
+      sc.onerror = bad;
+      document.head.appendChild(sc);
+    }).catch(e => {
+      OCR = null;
+      throw e;
+    });
+    return OCR;
+  }
+  // Foto verkleinern, grau und kontrastreich machen – das liest sich deutlich besser
+  async function ocrPrep(file) {
+    const bm = await createImageBitmap(file),
+      k = Math.min(1, 2000 / Math.max(bm.width, bm.height)),
+      w = Math.round(bm.width * k),
+      h = Math.round(bm.height * k),
+      cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const cx = cv.getContext('2d');
+    cx.drawImage(bm, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h),
+      a = d.data;
+    let lo = 255,
+      hi = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const g = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11;
+      a[i] = g;
+      if (g < lo) lo = g;
+      if (g > hi) hi = g;
+    }
+    const sp = Math.max(40, hi - lo);
+    for (let i = 0; i < a.length; i += 4)
+      a[i] = a[i + 1] = a[i + 2] = Math.max(0, Math.min(255, ((a[i] - lo) / sp) * 290 - 20));
+    cx.putImageData(d, 0, 0);
+    return cv;
+  }
+  // Aus dem erkannten Text: Liter, Preis pro Liter, Summe, Sorte, Marke, Datum
+  function rcptParse(txt) {
+    const T = String(txt || '')
+        .replace(/[Oo](?=[,.]\d)|(?<=\d[,.]?)[Oo]/g, '0')
+        .replace(/(?<=\d)\s*[,.]\s*(?=\d)/g, ','),
+      U = T.toUpperCase(),
+      lines = T.split(/\n/)
+        .map(x => x.trim())
+        .filter(Boolean),
+      num = x => parseFloat(x.replace(',', '.'));
+    const all = [...T.matchAll(/(?<![\d,])(\d{1,4}),(\d{2,3})(?![\d,])/g)].map(m => ({
+      v: num(m[0]),
+      d: m[2].length,
+      i: m.index,
+    }));
+    const P = all.filter(x => x.d === 3 && x.v >= 0.8 && x.v <= 3.5),
+      L = all.filter(x => x.v >= 1 && x.v <= 200),
+      Sm = all.filter(x => x.d === 2 && x.v >= 2 && x.v <= 600);
+    let best = null;
+    // 1. Am sichersten: drei Zahlen, die zusammenpassen (Liter × Preis = Summe)
+    for (const p of P)
+      for (const l of L) {
+        if (l === p) continue;
+        for (const sm of Sm) {
+          if (sm === l) continue;
+          const e = Math.abs(l.v * p.v - sm.v);
+          if (e < 0.03 && (!best || e < best.e)) best = { e, l: l.v, p: p.v, s: sm.v };
+        }
+      }
+    const near = (re, arr) => {
+      for (const ln of lines)
+        if (re.test(ln.toUpperCase())) {
+          const m = [...ln.matchAll(/(\d{1,4}),(\d{2,3})/g)].map(x => num(x[0])).filter(v => arr.some(a => a.v === v));
+          if (m.length) return m[m.length - 1];
+        }
+      return null;
+    };
+    let l =
+        best?.l ??
+        (T.match(/(\d{1,3},\d{2,3})\s*(?:L\b|LTR|LITER|l\b|I\b|1\b)/i)
+          ? num(T.match(/(\d{1,3},\d{2,3})\s*(?:L\b|LTR|LITER|l\b|I\b|1\b)/i)[1])
+          : near(/MENGE|LITER|LTR/, L)),
+      p = best?.p ?? near(/\/\s*L|PREIS|EUR\/|€\//, P) ?? (P.length === 1 ? P[0].v : null),
+      sm = best?.s ?? near(/SUMME|GESAMT|BETRAG|TOTAL|ZU ZAHLEN|BAR\b|EC\b|KARTE|GIROCARD|VISA|MASTER/, Sm);
+    if (sm == null && Sm.length) sm = Math.max(...Sm.map(x => x.v).filter(v => v !== l));
+    if (l == null && p && sm) l = Math.round((sm / p) * 100) / 100;
+    if (p == null && l && sm) p = Math.round((sm / l) * 1000) / 1000;
+    if (p && !(p >= 0.8 && p <= 3.5)) p = null;
+    const f = /DIESEL/.test(U)
+      ? 'diesel'
+      : /E\s?10\b/.test(U)
+        ? 'e10'
+        : /SUPER|E\s?5\b|BENZIN|ULTIMATE|V-?POWER|\b95\b|\b98\b/.test(U)
+          ? 'e5'
+          : null;
+    const lo = T.toLowerCase(),
+      br = Object.keys(HUES)
+        .filter(k => k.length > 2)
+        .find(k => new RegExp('\\b' + k + '\\b').test(lo));
+    const BRN = {
+      aral: 'Aral',
+      shell: 'Shell',
+      esso: 'Esso',
+      total: 'TotalEnergies',
+      totalenergies: 'TotalEnergies',
+      jet: 'JET',
+      star: 'star',
+      avia: 'AVIA',
+      hem: 'HEM',
+      agip: 'Agip',
+      eni: 'Eni',
+      bft: 'bft',
+      raiffeisen: 'Raiffeisen',
+      westfalen: 'Westfalen',
+      omv: 'OMV',
+      orlen: 'Orlen',
+      tamoil: 'Tamoil',
+      globus: 'Globus',
+      markant: 'Markant',
+    };
+    const place = (T.match(/\b\d{5}\s+([A-ZÄÖÜ][\wäöüß.-]+(?:\s[A-ZÄÖÜ][\wäöüß.-]+)?)/) || [])[1];
+    const n = br
+      ? (BRN[br] || br[0].toUpperCase() + br.slice(1)) + (place ? ' ' + place : '')
+      : lines.find(x => /[A-Za-zÄÖÜ]{3}/.test(x))?.slice(0, 40) || '';
+    const O = String(txt || ''),
+      dm = O.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2}|\d{2})\b/),
+      tm = O.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b/) || O.match(/\b([01]?\d|2[0-3])\.([0-5]\d)\s*UHR\b/i);
+    let t = null;
+    if (dm) {
+      const y = +dm[3] < 100 ? 2000 + +dm[3] : +dm[3],
+        d = new Date(y, +dm[2] - 1, +dm[1], tm ? +tm[1] : 12, tm ? +tm[2] : 0);
+      if (!isNaN(d) && d <= Date.now() + 864e5 && d > Date.now() - 400 * 864e5) t = d.getTime();
+    }
+    return { l, p, s: sm, f, n, t, sure: !!best };
+  }
+  function showScan() {
+    sheet.dataset.mode = 'scan';
+    const ic = p =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    openSheet(
+      `<div class="remh"><i class="remhi schi" aria-hidden="true">${ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>')}</i><h2>Quittung scannen</h2><p>Fotografiere deinen Tankbeleg – Liter, Preis und Tankstelle trägt die App dann ins Tankbuch ein.</p></div>
+    <div id="scBody"><div class="scbtns"><label class="scb pri">${ic('<path d="M4 8a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>')}<span>Foto machen</span><input type="file" accept="image/*" capture="environment" data-scan hidden></label><label class="scb">${ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>')}<span>Aus Fotos wählen</span><input type="file" accept="image/*" data-scan hidden></label></div>
+    <ul class="sctips"><li>Beleg flach hinlegen, gutes Licht</li><li>Ganzer Beleg im Bild, möglichst gerade</li></ul></div>
+    <p class="note">Die Texterkennung läuft direkt auf deinem iPhone – das Foto verlässt es nicht. Beim ersten Mal lädt die App dafür einmalig ca. 9 MB.</p>`,
+      'Quittung'
+    );
+    // am eigenen Bereich lauschen (der Sheet-Rahmen bleibt, sonst käme jeder Scan mehrfach an)
+    $('scBody').addEventListener('change', e => {
+      const i = e.target.closest('[data-scan]');
+      if (i?.files?.[0]) scanRun(i.files[0]);
+    });
+  }
+  async function scanRun(file) {
+    const B = $('scBody');
+    if (!B) return;
+    const url = URL.createObjectURL(file);
+    const prog = (t, p) => {
+      if (!$('scBody')) return;
+      B.innerHTML = `<div class="scprog"><img src="${url}" alt=""><div><b>${t}</b><u><i style="width:${Math.round((p || 0) * 100)}%"></i></u></div></div>`;
+    };
+    prog('Bereite Foto vor …', 0.05);
+    let r;
+    try {
+      const cv = await ocrPrep(file);
+      prog('Lade Texterkennung …', 0.1);
+      const w = await ocrLoad(m => {
+        if (m.status === 'recognizing text') prog('Lese Quittung …', 0.3 + m.progress * 0.7);
+        else if (/load|initializ/.test(m.status || '')) prog('Lade Texterkennung …', 0.1 + (m.progress || 0) * 0.2);
+      });
+      prog('Lese Quittung …', 0.3);
+      const res = await w.recognize(cv);
+      r = rcptParse(res.data.text);
+      r.raw = res.data.text;
+    } catch {
+      if (!$('scBody')) return;
+      B.innerHTML = `<div class="scerr"><b>Das hat nicht geklappt</b><small>Die Texterkennung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.</small></div>`;
+      return;
+    }
+    if ($('scBody')) scanForm(r, url);
+  }
+  function scanForm(r, url) {
+    const B = $('scBody'),
+      d = new Date(r.t || Date.now()),
+      p2 = x => String(x).padStart(2, '0'),
+      dv = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`,
+      fmt = (v, n) => (v == null ? '' : v.toFixed(n).replace('.', DEC)),
+      miss = k => (r[k] == null ? ' miss' : ''),
+      got = ['l', 'p', 's'].filter(k => r[k] != null).length;
+    B.innerHTML = `<div class="scres ${got === 3 ? 'ok' : got ? 'part' : 'bad'}"><img src="${url}" alt="Dein Foto"><div><b>${got === 3 ? (r.sure ? 'Alles erkannt' : 'Erkannt – bitte kurz prüfen') : got ? 'Teilweise erkannt' : 'Kaum etwas erkannt'}</b><small>${got === 3 ? 'Stimmen die Werte mit deinem Beleg überein?' : 'Ergänze die fehlenden Felder – oder mach ein schärferes Foto.'}</small></div></div>
+    <div class="set scf">
+      <div class="scr"><label for="scN">Tankstelle</label><input id="scN" type="text" value="${esc(r.n || '')}" placeholder="z. B. Aral Dippoldiswalde"></div>
+      <div class="scr"><label for="scD">Datum</label><input id="scD" type="date" value="${dv}" max="${new Date().toISOString().slice(0, 10)}"></div>
+      <div class="scr${miss('l')}"><label for="scL">Liter</label><span><input id="scL" type="text" inputmode="decimal" value="${fmt(r.l, 2)}" placeholder="0${DEC}00"><em>l</em></span></div>
+      <div class="scr${miss('p')}"><label for="scP">Preis pro Liter</label><span><input id="scP" type="text" inputmode="decimal" value="${fmt(r.p, 3)}" placeholder="0${DEC}000"><em>€</em></span></div>
+      <div class="scr sum"><span>Summe</span><b id="scS">–</b></div>
+    </div>
+    ${segH(
+      'scF',
+      [
+        ['e5', 'Super 95'],
+        ['e10', 'E10'],
+        ['diesel', 'Diesel'],
+      ],
+      r.f || S.fuel
+    )}
+    <div class="setbtns"><button type="button" class="btn" id="scAgain">Neues Foto</button><button type="button" class="btn pri" id="scOk">Ins Tankbuch</button></div>`;
+    const val = id => parseFloat(String($(id).value).replace(/\s/g, '').replace(',', '.'));
+    const sum = () => {
+      const l = val('scL'),
+        p = val('scP');
+      $('scS').textContent = l > 0 && p > 0 ? eur(l * p) : '–';
+      $('scS').classList.toggle('chk', !!(r.s && l > 0 && p > 0 && Math.abs(l * p - r.s) < 0.05));
+    };
+    sum();
+    B.addEventListener('input', sum);
+    let fu = r.f || S.fuel;
+    $('scF').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      fu = b.dataset.v;
+      const bs = [...$('scF').querySelectorAll('button')];
+      bs.forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('scF').style.setProperty('--i', bs.indexOf(b));
+      haptic();
+    });
+    $('scAgain').addEventListener('click', showScan);
+    $('scOk').addEventListener('click', () => {
+      const l = val('scL'),
+        p = val('scP');
+      if (!(l > 0 && l < 250)) return toast('Bitte die Liter eintragen');
+      if (!(p > 0.5 && p < 5)) return toast('Bitte den Preis pro Liter eintragen');
+      const [y, m, dd] = $('scD').value.split('-').map(Number),
+        t0 = y
+          ? new Date(y, m - 1, dd, r.t ? new Date(r.t).getHours() : 12, r.t ? new Date(r.t).getMinutes() : 0).getTime()
+          : Date.now(),
+        t = Math.min(Date.now(), t0),
+        // Ersparnis nur, wenn wir den Schnitt von damals kennen (heute getankt, gleiche Sorte) – sonst neutral
+        avg = fu === S.fuel && Date.now() - t < 36 * 3600e3 && st.avg ? st.avg : p;
+      S.fills = [
+        ...(S.fills || []),
+        { t, id: 'scan', n: $('scN').value.trim() || 'Tankstelle', p, l, avg, f: fu, scan: 1 },
+      ]
+        .sort((a, b) => a.t - b.t)
+        .slice(-200);
+      save();
+      render();
+      haptic('ok');
+      toast(`Eingetragen: ${f1.format(l)} l für ${eur(l * p)}`);
+      delete sheet.dataset.back;
+      showFills();
+    });
+  }
   function showFills() {
     sheet.dataset.mode = 'fills';
     const fl = [...(S.fills || [])].reverse(),
@@ -3741,10 +4036,15 @@
     ${topHTML(fl)}
     <p class="sub-lbl">Abzeichen</p>${badgesHTML(false)}
     <p class="sub-lbl">Getankt</p>
+    <button type="button" class="linkrow costlnk" id="scanBtn">${ARI('#5ac8fa', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>')}<span><b>Quittung scannen</b><small>Foto vom Tankbeleg – wird automatisch eingetragen</small></span><i class="chev" aria-hidden="true">›</i></button>
     <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`,
       'Getankt'
     );
     $('mrShare')?.addEventListener('click', () => shareRecap(M));
+    $('scanBtn')?.addEventListener('click', () => {
+      sheet.dataset.back = 'fills';
+      showScan();
+    });
     $('goalSeg').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -3819,6 +4119,178 @@
     );
   }
   const motionOK = () => !S.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Fahrstil-Punkte ---------- */
+  // Während der Fahrt: ruckartiges Bremsen, Gasgeben und scharfe Kurven zählen.
+  // Bewegungssensor (wenn erlaubt): Beschleunigung waagerecht, egal wie das iPhone liegt.
+  // Ob gebremst oder Gas gegeben wurde, zeigt die GPS-Geschwindigkeit. Ohne Sensor nur über GPS.
+  let DS = null;
+  const G_HARD = 3.2; // m/s² (≈ 0,33 g) – deutlich spürbar, normales Bremsen liegt bei 1–2
+  function dsStart() {
+    DS = null;
+    if (S.dstyle === false) return;
+    DS = {
+      t0: Date.now(),
+      km: 0,
+      brake: 0,
+      acc: 0,
+      turn: 0,
+      vmax: 0,
+      sp: [],
+      last: null,
+      lastEv: 0,
+      sens: false,
+      g: null,
+      h: 0,
+      hT: 0,
+    };
+    const M = window.DeviceMotionEvent;
+    if (!M || S.dsMotion === 'no') return;
+    const on = () => {
+      if (!DS) return;
+      DS.sens = true;
+      window.addEventListener('devicemotion', dsMotion);
+    };
+    // iOS fragt einmal nach „Bewegung & Ausrichtung“ – geht nur direkt nach einem Tippen
+    if (typeof M.requestPermission === 'function')
+      M.requestPermission()
+        .then(r => {
+          S.dsMotion = r === 'granted' ? 'ok' : 'no';
+          save();
+          if (r === 'granted') on();
+        })
+        .catch(() => {});
+    else on();
+  }
+  function dsMotion(e) {
+    if (!DS) return;
+    const ag = e.accelerationIncludingGravity;
+    if (!ag || ag.x == null) return;
+    // Schwerkraft langsam mitführen (Tiefpass), Rest = eigene Beschleunigung
+    const g0 = DS.g || { x: ag.x, y: ag.y, z: ag.z };
+    DS.g = { x: g0.x * 0.95 + ag.x * 0.05, y: g0.y * 0.95 + ag.y * 0.05, z: g0.z * 0.95 + ag.z * 0.05 };
+    const gl = Math.hypot(DS.g.x, DS.g.y, DS.g.z) || 1,
+      a = e.acceleration?.x != null ? e.acceleration : { x: ag.x - DS.g.x, y: ag.y - DS.g.y, z: ag.z - DS.g.z },
+      up = (a.x * DS.g.x + a.y * DS.g.y + a.z * DS.g.z) / gl;
+    // Nur der waagerechte Anteil – Schlaglöcher (senkrecht) zählen nicht
+    const hz = Math.sqrt(Math.max(0, a.x * a.x + a.y * a.y + a.z * a.z - up * up));
+    DS.h = DS.h * 0.85 + hz * 0.15;
+    const now = Date.now();
+    if (DS.h > G_HARD) {
+      if (!DS.hT) DS.hT = now;
+      else if (now - DS.hT > 400 && now - DS.lastEv > 5000) {
+        DS.lastEv = now;
+        DS.hT = 0;
+        // Richtung aus der Geschwindigkeit der letzten Sekunden
+        const sp = DS.sp.filter(x => now - x[0] < 4000),
+          dv = sp.length > 1 ? sp[sp.length - 1][1] - sp[0][1] : 0;
+        if (dv < -1.5) DS.brake++;
+        else if (dv > 1.5) DS.acc++;
+        else if ((me?.spd ?? sp[sp.length - 1]?.[1] ?? 0) > 4) DS.turn++;
+      }
+    } else DS.hT = 0;
+  }
+  // Jede GPS-Position: Strecke, Tempo – und ohne Sensor die Bremsungen aus der Tempo-Änderung
+  function dsTick(p) {
+    if (!DS || !p?.coords) return;
+    const c = p.coords,
+      t = p.timestamp || Date.now(),
+      L = DS.last;
+    if ((c.accuracy || 0) > 60) return;
+    let v = c.speed != null && c.speed >= 0 ? c.speed : null;
+    if (L) {
+      const dt = (t - L.t) / 1000,
+        d = hav(L.lat, L.lng, c.latitude, c.longitude);
+      if (dt <= 0) return;
+      if (v == null) v = (d * 1000) / dt;
+      if (v > 1 && v < 70) DS.km += d;
+      if (!DS.sens && L.v != null && dt >= 0.5 && dt <= 4) {
+        const a = (v - L.v) / dt;
+        if (Math.abs(a) > G_HARD && t - DS.lastEv > 5000 && Math.max(v, L.v) > 4) {
+          DS.lastEv = t;
+          if (a < 0) DS.brake++;
+          else DS.acc++;
+        }
+      }
+    }
+    if (v != null && v < 70) {
+      DS.vmax = Math.max(DS.vmax, v);
+      DS.sp.push([Date.now(), v]);
+      if (DS.sp.length > 12) DS.sp.shift();
+    }
+    DS.last = { t, lat: c.latitude, lng: c.longitude, v };
+  }
+  // Auswertung: Punkte 0–100, dazu grob geschätzter Mehrverbrauch (unruhig fahren kostet bis ~20 %)
+  function dsScore(d) {
+    const km = Math.max(d.km, 1),
+      ev = ((d.brake * 1.5 + d.acc + d.turn * 0.7) / km) * 10,
+      pts = Math.max(0, Math.min(100, Math.round(100 - ev * 7))),
+      extra = Math.min(0.2, ev * 0.025),
+      L = ((d.km * (S.cons || 7)) / 100) * (extra / (1 + extra)),
+      p = st.cheap || st.avg || 1.8;
+    return {
+      pts,
+      cost: L * p,
+      lbl: pts >= 90 ? 'Sehr entspannt' : pts >= 75 ? 'Gut gefahren' : pts >= 55 ? 'Geht so' : 'Ziemlich unruhig',
+      col: dsCol(pts),
+    };
+  }
+  const dsCol = pts => (pts >= 90 ? '#34c759' : pts >= 75 ? '#30b0c7' : pts >= 55 ? '#ff9f0a' : '#ff453a');
+  function dsEnd() {
+    window.removeEventListener('devicemotion', dsMotion);
+    const d = DS;
+    DS = null;
+    if (!d || d.km < 1 || Date.now() - d.t0 < 3 * 60e3) return;
+    const r = {
+      t: d.t0,
+      min: Math.round((Date.now() - d.t0) / 60e3),
+      km: +d.km.toFixed(1),
+      b: d.brake,
+      a: d.acc,
+      c: d.turn,
+      v: Math.round(d.vmax * 3.6),
+      s: d.sens ? 1 : 0,
+    };
+    S.dsLog = [...(S.dsLog || []).slice(-29), r];
+    save();
+    setTimeout(() => showDs(r), 480);
+  }
+  const dsRing = (pts, col, big) =>
+    `<div class="dsring${big ? ' big' : ''}" style="--p:${pts};--c:${col}"><b>${pts}</b><small>Punkte</small></div>`;
+  function showDs(r) {
+    const sc = dsScore({ km: r.km, brake: r.b, acc: r.a, turn: r.c }),
+      it = (ic, n, t) =>
+        `<div class="dsi${n ? ' bad' : ''}"><i aria-hidden="true">${ic}</i><b>${n}×</b><small>${t}</small></div>`,
+      sv = p =>
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const tip =
+      r.b >= r.a && r.b >= r.c && r.b
+        ? 'Früher vom Gas gehen und ausrollen lassen – dann musst du seltener hart bremsen.'
+        : r.a >= r.c && r.a
+          ? 'Sanfter anfahren: zügig, aber ohne Vollgas – und früh hochschalten.'
+          : r.c
+            ? 'Vor Kurven etwas früher abbremsen, dann geht es ruhiger hindurch.'
+            : 'Weiter so – gleichmäßiges Fahren spart am meisten.';
+    sheet.dataset.mode = 'ds';
+    openSheet(
+      `<div class="dsth">${dsRing(sc.pts, sc.col, true)}<h2>${sc.lbl}</h2><p>${f1.format(r.km)} km · ${r.min} Min${r.v ? ` · max. ${r.v} km/h` : ''}</p></div>
+    <div class="dsis">${it(sv('<path d="M12 5v14M6 13l6 6 6-6"/>'), r.b, 'hart gebremst')}${it(sv('<path d="M12 19V5M6 11l6-6 6 6"/>'), r.a, 'stark Gas gegeben')}${it(sv('<path d="M5 19V11a6 6 0 0 1 6-6h8M15 1l4 4-4 4"/>'), r.c, 'scharfe Kurven')}</div>
+    <div class="dssv ${sc.cost >= 0.05 ? 'warn' : 'ok'}"><b>${sc.cost >= 0.05 ? `Ruhiger gefahren: ca. ${eur(sc.cost)} gespart` : 'Kaum Sprit verschwendet'}</b><small>${esc(tip)}</small></div>
+    <p class="note">${r.s ? 'Gemessen mit dem Bewegungssensor und GPS.' : 'Gemessen über GPS – mit Zugriff auf „Bewegung & Ausrichtung“ wird es genauer.'} Die Ersparnis ist grob geschätzt: Unruhiges Fahren kostet bis zu 20 % mehr Sprit.</p>
+    <div class="setbtns"><button type="button" class="btn" id="dsOk">Fertig</button></div>`,
+      'Fahrstil'
+    );
+    $('dsOk').addEventListener('click', closeSheet);
+  }
+  // Verlauf in den Einstellungen: Schnitt der letzten Fahrten
+  function dsHist() {
+    const L = (S.dsLog || []).slice(-10);
+    if (!L.length || S.dstyle === false) return '';
+    const sc = L.map(r => dsScore({ km: r.km, brake: r.b, acc: r.a, turn: r.c })),
+      avg = Math.round(sc.reduce((a, x) => a + x.pts, 0) / sc.length),
+      col = dsCol(avg);
+    return `<p class="sub-lbl">Dein Fahrstil</p><div class="set"><div class="dsavg">${dsRing(avg, col)}<span><b>Schnitt der letzten ${L.length === 1 ? 'Fahrt' : L.length + ' Fahrten'}</b><small>${f1.format(L.reduce((a, r) => a + r.km, 0))} km · ${L.reduce((a, r) => a + r.b, 0)}× hart gebremst</small></span><div class="dsbars">${sc.map(x => `<i style="--h:${Math.max(8, x.pts)}%;--c:${x.col}"></i>`).join('')}</div></div></div>`;
+  }
   let driveAnimT = 0;
   function openDrive() {
     driveOn = true;
@@ -3846,6 +4318,7 @@
       startWatch(true);
     }
     keepAwake();
+    dsStart();
     renderDrive();
     initDriveMap();
   }
@@ -3869,6 +4342,7 @@
     wake = null;
     stopWatch();
     startWatch();
+    dsEnd();
   }
   // Karte im Fahrmodus: folgt dir und zeigt die Tankstellen vor dir
   let dmap = null,
@@ -4394,7 +4868,22 @@
     );
     return `<div class="hbx"><div class="hbl">${isCap(r) ? `<span class="capb${czOld() ? ' old' : ''}">${CAPI}<span>${czOld() ? `<b>Alter Höchstpreis vom ${czOld()}</b><small>kann jetzt höher sein</small>` : '<b>Höchstpreis vom Staat</b><small>vor Ort meist günstiger</small>'}</span></span>` : `<span class="hfl">${FUEL[S.fuel]}${r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span>`}<div class="hpr">${isCap(r) ? `<span class="hbis">${EN ? 'max.' : 'bis'}</span>` : ''}${price(r.p)}</div>${sv}</div>
     <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
-    <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div><button type="button" class="hshr" data-hshare="${esc(r.id)}" aria-label="${EN ? 'Share deal' : 'Deal als Bild teilen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>`;
+    ${closeWarn(r, x.k)}    <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div><button type="button" class="hshr" data-hshare="${esc(r.id)}" aria-label="${EN ? 'Share deal' : 'Deal als Bild teilen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>`;
+  }
+  // Warnung unter dem Preis: schließt vor Ankunft / wird knapp / bessere Tankstelle hat schon zu, wenn man ankommt
+  const CLKI =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
+  function closeWarn(r, k) {
+    const c = closeRisk(r),
+      mn = v => `${Math.max(1, Math.round(v))} Min`;
+    if (c?.k === 'late')
+      return `<div class="hlate late">${CLKI}<span><b>Schließt um ${c.at} – vor deiner Ankunft</b><small>Du brauchst ca. ${mn(c.eta)}. Lieber eine andere nehmen.</small></span></div>`;
+    if (c?.k === 'tight')
+      return `<div class="hlate tight">${CLKI}<span><b>Wird knapp: schließt um ${c.at}</b><small>Ca. ${mn(c.eta)} Fahrt – dann noch ${mn(c.c - c.eta)} Zeit.</small></span></div>`;
+    const bl = st.bestLate;
+    if (k === 'best' && bl)
+      return `<div class="hlate info">${CLKI}<span><b>${esc(bl.brand || tname(bl))} wäre günstiger</b><small>Schließt aber um ${closeRisk(bl).at}, bevor du da bist – darum diese hier.</small></span></div>`;
+    return '';
   }
   function heroMsg(x, b, ref, avg) {
     const r = x.r,
@@ -4909,6 +5398,12 @@
           const sv = rightVal(r);
           const tags =
             (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') +
+            (c =>
+              c?.k === 'late'
+                ? `<span class="tag late">zu, bevor du da bist</span>`
+                : c?.k === 'tight'
+                  ? `<span class="tag tight">knapp · zu um ${c.at}</span>`
+                  : '')(closeRisk(r)) +
             (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') +
             (isCap(r)
               ? czOld()
@@ -4953,6 +5448,8 @@
     const bk = sheet.dataset.mode !== 'settings' && sheet.dataset.back; // Unterseite aus den Einstellungen (z. B. Rabatte)
     const sub = (pg && pg.dataset.pg !== 'main') || !!bk;
     $('sheetBack').hidden = !sub;
+    const bt = $('sheetBackT');
+    if (bt) bt.textContent = bk === 'fills' ? (EN ? 'Savings' : 'Ersparnis') : EN ? 'Settings' : 'Einstellungen';
     const h2 = pg?.querySelector('h2') || (bk ? $('sheetBody').querySelector('h2') : null);
     $('sheetTitle').textContent = h2?.textContent || '';
     $('grab').classList.toggle('ttl', !!h2 && sheet.scrollTop > 46);
@@ -5605,6 +6102,7 @@
       '<path d="M3 3l18 18M10.6 6.1A8 8 0 0 1 20 12a8 8 0 0 1-1.6 3M6.3 6.3A8 8 0 0 0 4 12a8 8 0 0 0 11.7 5.7"/>',
     ],
     driveDir: ['#007aff', '<path d="M12 3l6 16-6-4-6 4z" fill="currentColor"/>'],
+    dstyle: ['#34c759', '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.2"/>'],
     wake: [
       '#ffcc00',
       '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -6407,6 +6905,7 @@
     <button type="button" class="linkrow costlnk" id="costBtn">${ARI('#34c759', '<path d="M4 17h16M6 17l2-6h8l2 6M9 11V8h6v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>')}<span><b>Fahrtkosten berechnen</b><small>Was kostet die Fahrt nach …?</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="discBtn">${ARI('#ff9f0a', '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h3"/>')}<span><b>Tankkarten & Rabatte</b><small id="discSub">${discSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="e10Btn"${S.fuel === 'diesel' ? ' hidden' : ''}>${ARI('#30b0c7', '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>')}<span><b>Lohnt sich E10?</b><small>Super 95 und E10 im Vergleich</small></span><i class="chev" aria-hidden="true">›</i></button>
+    <button type="button" class="linkrow costlnk" id="acBtn">${ARI('#5856d6', '<path d="M4 19h16M7 19V11M12 19V6M17 19v-5"/>')}<span><b>Autokosten gesamt</b><small id="acSub">${acSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="remBtn">${ARI('#ff3b30', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span><b>Erinnerungen</b><small id="remSub">${remSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <p class="sub-lbl">Deine Werte</p>
     <div class="set stps">
@@ -6609,7 +7108,9 @@
         <input id="sWarn" type="range" min="20" max="200" step="10" value="${S.warnKm}" style="--p:${((S.warnKm - 20) / 180) * 100}%"></div>
       ${tgl('driveDir', 'Nur in Fahrtrichtung', 'Blendet Tankstellen hinter dir aus', S.driveDir !== false)}
       ${tgl('wake', 'Bildschirm anlassen', 'Im Fahrmodus geht das Display nicht aus', S.wake !== false)}
+      ${tgl('dstyle', 'Fahrstil bewerten', 'Nach der Fahrt: Punkte für ruhiges Fahren und was es gespart hätte', S.dstyle !== false)}
     </div>
+    ${dsHist()}
     <p class="sub-lbl">Siri</p>
     <button type="button" class="linkrow costlnk" id="siriBtn">${ARI('#bf5af2', '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}<span><b>Siri-Kurzbefehl</b><small>„Hey Siri, billig tanken“ startet die Navigation</small></span><i class="chev" aria-hidden="true"></i></button>
     </div>
@@ -6905,6 +7406,10 @@
     $('remBtn')?.addEventListener('click', () => {
       sheet.dataset.back = 'auto';
       showRem();
+    });
+    $('acBtn')?.addEventListener('click', () => {
+      sheet.dataset.back = 'auto';
+      showAc();
     });
     $('siriBtn')?.addEventListener('click', () => {
       sheet.dataset.back = 'unterw';
@@ -7518,12 +8023,14 @@
       ${row('https://creativecommons.tankerkoenig.de', flag('de'), 'Tankerkönig', 'Preise und Öffnungszeiten in Deutschland, Daten der MTS-K', 'CC BY 4.0')}
       ${row('https://www.e-control.at', flag('at'), 'E-Control', 'Spritpreisrechner für Österreich', '')}
       ${row('https://mf.gov.cz', flag('cz'), 'Finanzministerium ČR', 'Höchstpreise für Tschechien', '')}
+      ${row('https://www.openholidaysapi.org', tile('linear-gradient(145deg,#ff375f,#c2183d)', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'), 'OpenHolidays', 'Schulferien und Feiertage für die Ferien-Warnung', 'ODbL')}
       ${row('https://data.ecb.europa.eu', tile('linear-gradient(145deg,#2f6fd6,#1b3f8f)', '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>'), 'Europäische Zentralbank', 'Wechselkurs Kronen in Euro', '')}
     </div>
     <p class="scap">Karte & Wege</p>
     <div class="srcg">
       ${row('https://www.openstreetmap.org/copyright', tile('linear-gradient(145deg,#7ebc6f,#3f8f3a)', '<path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'), 'OpenStreetMap', 'Karte, Ortssuche, Ausstattung und Tankstellen in Tschechien. © OpenStreetMap-Mitwirkende', 'ODbL')}
       ${row('https://project-osrm.org', tile('linear-gradient(145deg,#ff9f0a,#e06a00)', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>'), 'OSRM', 'Fahrstrecke und Fahrzeit', 'BSD-2')}
+      ${row('https://github.com/naptha/tesseract.js', tile('linear-gradient(145deg,#64d2ff,#0a84ff)', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'), 'Tesseract.js', 'Texterkennung für den Quittungs-Scan, läuft auf dem Gerät', 'Apache-2.0')}
       ${row('https://leafletjs.com', tile('linear-gradient(145deg,#b1e26b,#5fa52a)', '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/>'), 'Leaflet', 'Kartendarstellung', 'BSD-2')}
     </div>
     <p class="scap">Marken</p>
@@ -8983,6 +9490,92 @@
     ).join('')}</div>`;
   }
 
+  /* ---------- Ferien & Feiertage ---------- */
+  // Vor Ferienbeginn und langen Wochenenden steigen die Preise oft – kurz vorher ein Hinweis auf der Startseite
+  const BL = {
+    bw: 'Baden-Württemberg',
+    by: 'Bayern',
+    be: 'Berlin',
+    bb: 'Brandenburg',
+    hb: 'Bremen',
+    hh: 'Hamburg',
+    he: 'Hessen',
+    mv: 'Mecklenburg-Vorpommern',
+    ni: 'Niedersachsen',
+    nw: 'Nordrhein-Westfalen',
+    rp: 'Rheinland-Pfalz',
+    sl: 'Saarland',
+    sn: 'Sachsen',
+    st: 'Sachsen-Anhalt',
+    sh: 'Schleswig-Holstein',
+    th: 'Thüringen',
+  };
+  // Bundesland aus einer Nominatim-Adresse („DE-SN“) – nur in Deutschland
+  function blFrom(a) {
+    const c = String(a?.['ISO3166-2-lvl4'] || '').match(/^DE-([A-Z]{2})$/);
+    const k = c && c[1].toLowerCase();
+    if (k && BL[k] && S.bl !== k) {
+      S.bl = k;
+      save();
+      loadFer();
+    }
+  }
+  let FER = null;
+  async function loadFer() {
+    if (FER || !S.bl || S.holOff) return renderQuick();
+    try {
+      FER = await fetch('data/ferien.json?d=' + new Date().toISOString().slice(0, 10)).then(r => r.json());
+    } catch {
+      FER = null;
+    }
+    renderQuick();
+  }
+  const dKey = d =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dOf = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+  const WDF = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  // Nächster Anlass in den kommenden Tagen: { k, t (Titel), s (Untertitel), n (Tage bis dahin) }
+  function holNext(now = new Date()) {
+    if (!FER || !S.bl || S.holOff) return null;
+    const t0 = dOf(dKey(now)),
+      days = k => Math.round((dOf(k) - t0) / 864e5),
+      when = (k, n) => (n === 1 ? 'morgen' : n === 2 ? 'übermorgen' : WDF[dOf(k).getDay()]);
+    const L = [];
+    for (const [a, , nm] of FER.school?.[S.bl] || []) {
+      const n = days(a);
+      // Sommerferien fangen meist am Samstag an – gewarnt wird ab Mittwoch davor
+      if (n >= 1 && n <= 3)
+        L.push({
+          k: 's' + a,
+          n,
+          t: `Ab ${when(a, n)} ${nm} in ${BL[S.bl]}`,
+          s: 'Davor steigen die Preise oft – lieber jetzt tanken.',
+        });
+    }
+    for (const [a, nm, sub] of FER.pub || []) {
+      if (sub.length && !sub.includes(S.bl)) continue;
+      const n = days(a),
+        wd = dOf(a).getDay();
+      if (n < 1 || n > 2 || wd === 0 || wd === 6) continue;
+      const lw = wd === 1 || wd === 5 ? ' – langes Wochenende' : wd === 4 ? ' – mit Brückentag' : '';
+      L.push({
+        k: 'p' + a,
+        n,
+        t: `${n === 1 ? 'Morgen' : 'Übermorgen'} ist ${nm}${lw}`,
+        s: 'Davor wird Sprit oft teurer – lieber jetzt tanken.',
+      });
+    }
+    L.sort((a, b) => a.n - b.n);
+    return L.find(x => !(S.holX || []).includes(x.k)) || null;
+  }
+  const HOLI =
+    '<i class="qwi" style="background:#ff2d55" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg></i>';
+  function holCard() {
+    const h = holNext();
+    if (!h) return '';
+    const c = st.cheap != null && st.rows?.length ? st.rows.find(r => r.p === st.cheap) : null;
+    return `<div class="qrem g qhol">${HOLI}<span><b>${esc(h.t)}</b><small>${esc(h.s)}${c ? ` Gerade ab ${(+c.p).toFixed(3).replace('.', DEC)} € bei ${esc(c.brand || tname(c))}.` : ''}</small></span><button type="button" class="pillbtn" data-holx="${h.k}">${EN ? 'OK' : 'Ok'}</button></div>`;
+  }
   function renderQuick() {
     if ($('e10Btn')) $('e10Btn').hidden = S.fuel === 'diesel';
     const el = $('quick');
@@ -8995,7 +9588,7 @@
       ([k, n]) =>
         `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span>${k === 'tire' ? `<b>${tireNext().s} drauf</b><small>rund um ${tireNext().w} · ${remTxt(n, k)}</small>` : `<b>${REM[k][0]} ${remTxt(n, k).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small>`}</span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
-    el.innerHTML = H.join('');
+    el.innerHTML = holCard() + H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
   }
   function showRem() {
@@ -9036,11 +9629,20 @@
     openSheet(
       `<div class="remh"><i class="remhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><h2>Erinnerungen</h2><p>Für ${esc(carName())} – kurz vorher erscheint ein Hinweis auf der Startseite.</p></div>
     <div class="rems">${Object.keys(REM).map(row).join('')}</div>
+    <div class="rems"><div class="remr remhol">${HOLI}<span class="remt"><b>Ferien & Feiertage</b><small>${S.bl ? `${BL[S.bl]} · automatisch erkannt` : 'Bundesland wird über deinen Standort erkannt'}</small><em class="rems2">Warnt 1–3 Tage vorher, weil Sprit dann oft teurer wird</em></span><input type="checkbox" switch class="sw" data-holsw aria-label="Ferien und Feiertage"${S.holOff ? '' : ' checked'}></div></div>
     <p class="note">Reifen: rund um Ostern Sommerreifen, rund um Halloween Winterreifen – etwa 3 Wochen vorher kommt der Hinweis. Beim TÜV den nächsten Termin eintragen, beim Öl den letzten Wechsel – danach rechnet die App selbst weiter: TÜV alle 2 Jahre, Öl so oft, wie du es oben einstellst.</p>`,
       'Erinnerungen'
     );
     const body = $('sheetBody');
     body.addEventListener('change', e => {
+      const hs = e.target.closest('[data-holsw]');
+      if (hs) {
+        S.holOff = !hs.checked;
+        save();
+        haptic();
+        loadFer();
+        return;
+      }
       const sw = e.target.closest('[data-remsw]');
       if (sw) {
         S.rem = { ...(S.rem || {}) };
@@ -9126,6 +9728,101 @@
       yr: (d * S.cons * 120) / 1,
       be: p10 * E10X,
     };
+  }
+  /* ---------- Autokosten gesamt ---------- */
+  // Versicherung, Steuer, Werkstatt & Co. plus Sprit (aus dem Tankbuch oder geschätzt) → pro Monat und pro km
+  const AC = [
+    ['fuel', 'Sprit', '#ff9500'],
+    ['ins', 'Versicherung', '#0a84ff', 'y', 'z. B. 600'],
+    ['tax', 'Kfz-Steuer', '#af52de', 'y', 'z. B. 150'],
+    ['svc', 'Werkstatt & TÜV', '#34c759', 'y', 'z. B. 500'],
+    ['loan', 'Kredit / Leasing', '#ff2d55', 'm', 'z. B. 0'],
+    ['misc', 'Parken, Wäsche & Co.', '#8e8e93', 'm', 'z. B. 20'],
+  ];
+  // Sprit pro Monat: echte Tankungen der letzten 12 Monate (ab 2 Tankungen über 3 Wochen), sonst aus km × Verbrauch
+  function acFuel(c) {
+    const y0 = Date.now() - 365 * 864e5,
+      fl = (S.fills || []).filter(x => x.t >= y0);
+    const span = fl.length > 1 ? (Date.now() - Math.min(...fl.map(x => x.t))) / (30.44 * 864e5) : 0;
+    if (fl.length > 1 && span >= 0.7) {
+      const e = fl.reduce((a, x) => a + x.p * x.l, 0),
+        L = fl.reduce((a, x) => a + x.l, 0),
+        mo = Math.max(1, span);
+      return {
+        m: e / mo,
+        real: true,
+        n: fl.length,
+        kmY: c.km || Math.round(((L / mo) * 12 * 100) / (S.cons || 7) / 500) * 500,
+      };
+    }
+    const kmY = c.km || 12000,
+      p = st.avg || st.cheap || 1.8;
+    return { m: (kmY * (S.cons || 7) * p) / 100 / 12, real: false, kmY };
+  }
+  function acCalc() {
+    const c = S.acost || {},
+      f = acFuel(c),
+      parts = AC.map(([k, n, col, per]) => [k, n, col, k === 'fuel' ? f.m : (+c[k] || 0) / (per === 'y' ? 12 : 1)]),
+      m = parts.reduce((a, x) => a + x[3], 0);
+    return {
+      parts,
+      m,
+      f,
+      kmY: f.kmY,
+      pkm: f.kmY ? (m * 12) / f.kmY : 0,
+      set: AC.some(([k]) => k !== 'fuel' && +c[k] > 0),
+    };
+  }
+  const acSub = () => {
+    const r = acCalc();
+    return r.set
+      ? `≈ ${f0.format(r.m)} € im Monat · ${f2.format(r.pkm)} € pro km`
+      : 'Versicherung, Steuer, Werkstatt und Sprit';
+  };
+  function acTop(r) {
+    const tot = r.m || 1;
+    return `<div class="acbig"><div><b>${f0.format(r.m)} €</b><small>im Monat</small></div><div><b>${f2.format(r.pkm)} €</b><small>pro km</small></div><div><b>${f0.format(r.m * 12)} €</b><small>im Jahr</small></div></div>
+    <div class="acbar" role="img" aria-label="Aufteilung der Kosten">${r.parts
+      .filter(x => x[3] > 0.5)
+      .map(x => `<i style="flex:${x[3]};background:${x[2]}"></i>`)
+      .join('')}</div>
+    <div class="acleg">${r.parts
+      .filter(x => x[3] > 0.5)
+      .map(
+        x =>
+          `<div><i style="background:${x[2]}"></i><span>${x[1]}</span><b>${f0.format(x[3])} €</b><em>${f0.format((x[3] / tot) * 100)} %</em></div>`
+      )
+      .join('')}</div>
+    <p class="acnote">${r.f.real ? `Sprit aus deinem Tankbuch (${r.f.n} Tankungen, letzte 12 Monate).` : `Sprit geschätzt: ${f0.format(r.kmY)} km im Jahr × ${f1.format(S.cons || 7)} l/100 km.`}${r.set ? ` Sprit macht ${f0.format((r.parts[0][3] / tot) * 100)} % deiner Autokosten aus.` : ''}</p>`;
+  }
+  function showAc() {
+    sheet.dataset.mode = 'ac';
+    const c = S.acost || {},
+      r = acCalc(),
+      inp = (k, n, col, per, ph) =>
+        `<div class="acin"><i style="background:${col}" aria-hidden="true"></i><label for="ac_${k}">${n}<small>${per === 'y' ? 'pro Jahr' : 'pro Monat'}</small></label><span><input id="ac_${k}" data-ac="${k}" type="text" inputmode="decimal" placeholder="${ph.replace('z. B. ', '')}" value="${c[k] ? f0.format(c[k]).replace(/\./g, '') : ''}"><em>€</em></span></div>`;
+    openSheet(
+      `<div class="remh"><i class="remhi achi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 19V11M12 19V6M17 19v-5"/></svg></i><h2>Was kostet dein Auto?</h2><p>Alles zusammen für ${esc(carName())} – nicht nur der Sprit.</p></div>
+    <div class="actop" id="acTop">${acTop(r)}</div>
+    <p class="sub-lbl">Deine Kosten</p>
+    <div class="set acset">${AC.slice(1)
+      .map(x => inp(...x))
+      .join('')}
+      <div class="acin"><i style="background:#30b0c7" aria-hidden="true"></i><label for="ac_km">Kilometer<small>pro Jahr${r.f.real && !c.km ? ' · aus dem Tankbuch' : ''}</small></label><span><input id="ac_km" data-ac="km" type="text" inputmode="numeric" placeholder="${f0.format(r.kmY).replace(/\./g, '')}" value="${c.km ? String(c.km) : ''}"><em>km</em></span></div>
+    </div>
+    <p class="note">Werte findest du auf deinen Rechnungen und im Steuerbescheid. Werkstatt & TÜV: grob geschätzt für ein Jahr. Alles bleibt nur auf deinem iPhone.</p>`,
+      'Autokosten'
+    );
+    document.querySelector('.acset').addEventListener('input', e => {
+      const i = e.target.closest('[data-ac]');
+      if (!i) return;
+      const v = parseFloat(String(i.value).replace(/\./g, '').replace(',', '.'));
+      S.acost = { ...(S.acost || {}), [i.dataset.ac]: v > 0 ? Math.min(v, 1e6) : 0 };
+      if (!(v > 0)) delete S.acost[i.dataset.ac];
+      save();
+      $('acTop').innerHTML = acTop(acCalc());
+      if ($('acSub')) $('acSub').textContent = acSub();
+    });
   }
   function showE10() {
     sheet.dataset.mode = 'e10';
@@ -10041,7 +10738,10 @@
         }
         drawMe();
         moved();
-        if (driveOn) renderDrive();
+        if (driveOn) {
+          dsTick(p);
+          renderDrive();
+        }
       },
       e => {
         if (e.code === 1 && !geoDenied) {
@@ -10630,7 +11330,8 @@
     if (sheet.dataset.mode !== 'settings' && sheet.dataset.back) {
       const b = sheet.dataset.back;
       delete sheet.dataset.back;
-      showSettings(b);
+      if (b === 'fills') showFills();
+      else showSettings(b);
       return;
     }
     $('sheetBody').querySelector('.spg:not([hidden]) .sback')?.click();
@@ -10659,7 +11360,16 @@
       remDone(d.dataset.remok);
       renderQuick();
     }
+    const hx = e.target.closest('[data-holx]');
+    // Ferien-Hinweis weggetippt: dieser Anlass kommt nicht wieder
+    if (hx) {
+      S.holX = [...(S.holX || []).slice(-20), hx.dataset.holx];
+      save();
+      haptic();
+      renderQuick();
+    }
   });
+  loadFer();
   $('tFav').addEventListener('click', e => {
     const sb = e.target.closest('#favFuel button');
     if (sb) {
