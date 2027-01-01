@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.67';
+  const APP_VERSION = '2027-01-01.68';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -10303,11 +10303,6 @@
     render();
     showWelcome();
   } else startLoc();
-  // Wer die App schon vor der Einrichtung hatte, bekommt die Fragen einmal nachgereicht
-  if (S.onb && (S.suDone || 0) < 2 && !st0go)
-    setTimeout(() => {
-      if (!sheet.classList.contains('on') && !document.getElementById('tour')) showSetup(0);
-    }, 1600);
   setTimeout(() => {
     const sp = $('splash');
     if (!sp) return;
