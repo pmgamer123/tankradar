@@ -14573,3 +14573,406 @@ html.compact #list .st .sv {
     animation: none;
   }
 }
+
+/* ---------- Tankstelle ausblenden ---------- */
+.dhide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 18px 0 4px;
+  padding: 13px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 9%, var(--fill));
+}
+.dhide svg {
+  width: 16px;
+  height: 16px;
+}
+.dhide:active {
+  transform: scale(0.98);
+}
+.hsl2 {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hsr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--fill);
+}
+.hsr .logo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+.hsr span {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink2);
+}
+.hsr em {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent, #007aff);
+}
+.hsr:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Deal teilen (Bester-Deal-Karte) ---------- */
+.hshr {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -4px -4px -4px 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink2);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.hshr:active {
+  transform: scale(0.88);
+  transition-duration: 0.08s;
+}
+.hshr svg {
+  width: 18px;
+  height: 18px;
+}
+.hinf .hit {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Mini-Leiste beim Scrollen ---------- */
+.stky {
+  position: fixed;
+  z-index: 25;
+  top: calc(env(safe-area-inset-top) + 70px);
+  left: 12px;
+  right: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px 7px 8px;
+  border-radius: 22px;
+  background: rgba(250, 250, 252, 0.95);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  transform: translateY(-14px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.3s;
+  pointer-events: none;
+}
+.stky.on {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+.stky[hidden] {
+  display: none !important;
+}
+.stkm {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  color: var(--ink);
+}
+.stkm .logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.stkm > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stkm b {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stkm small {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.stkm em {
+  flex: none;
+  font-style: normal;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stgo {
+  flex: none;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(180deg, #4cd964, #30b94d);
+  box-shadow: 0 4px 12px rgba(52, 199, 89, 0.35);
+}
+.stgo:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Kalender-Erinnerung im Tank-Tipp ---------- */
+.tcal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--ink);
+  background: color-mix(in srgb, #ff3b30 10%, var(--fill));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff3b30 22%, transparent);
+}
+.tcal > svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(160deg, #ff6b60, #ff3b30);
+}
+.tcal > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tcal b {
+  font-size: 14.5px;
+}
+.tcal small {
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.tcal .chev {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--ink3);
+  border-top: 2px solid var(--ink3);
+  transform: rotate(45deg);
+}
+.tcal:active {
+  transform: scale(0.98);
+}
+.tip.shut .tcal {
+  display: none;
+}
+
+/* ---------- Spritspar-Tipp ---------- */
+.qtip {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 12px 12px 14px;
+  border-radius: 22px;
+  text-align: left;
+  color: var(--ink);
+}
+.qtip > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.qtip .qtl {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.qtip b {
+  font-size: 15.5px;
+}
+.qtip small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+.qts {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--good, #34c759);
+  background: color-mix(in srgb, #34c759 14%, transparent);
+}
+.qtn {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent, #007aff);
+}
+.qtx {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -2px -2px 0 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink3);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.qtx svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Top-Tankstellen ---------- */
+.ftop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ftr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--fill);
+}
+.ftm {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: #8e8e93;
+}
+.ftm.m0 {
+  background: linear-gradient(160deg, #ffd60a, #ff9f0a);
+}
+.ftm.m1 {
+  background: linear-gradient(160deg, #d1d1d6, #8e8e93);
+}
+.ftm.m2 {
+  background: linear-gradient(160deg, #e0a070, #b86b3a);
+}
+.ftr .logo {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.ftr > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ftr b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ftr small {
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.ftr u {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #34c759 var(--w), color-mix(in srgb, var(--ink) 8%, transparent) var(--w));
+}
+.ftr em {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 800;
+  color: #34c759;
+}
+.ftr em.neg {
+  color: var(--bad);
+}
+.ftr em small {
+  font-size: 11px;
+  font-weight: 500;
+}
+body.sheeton .stky.on,
+html.mini .stky.on {
+  transform: translateY(-14px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .stky {
+    background: rgba(30, 33, 46, 0.96);
+  }
+}
+html.dark .stky {
+  background: rgba(30, 33, 46, 0.96);
+}

@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.70';
+  const APP_VERSION = '2027-01-01.71';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -60,6 +60,7 @@
     level: null,
     autoL: false,
     hideB: {},
+    hideS: {},
     likeB: {},
     noBAB: false,
     pos: null,
@@ -2211,7 +2212,7 @@
   const BAB = /\bBAB\b|autobahn|raststätte|rastanlage|tank\s?(&|und)\s?rast|serways/i;
   const isBAB = s => BAB.test(`${s.name || ''} ${s.street || ''} ${s.brand || ''}`);
   const bk = s => bkey(title(s));
-  const okStation = s => !S.hideB[bk(s)] && !(S.noBAB && isBAB(s));
+  const okStation = s => !S.hideB[bk(s)] && !S.hideS?.[String(s.id)] && !(S.noBAB && isBAB(s));
   // Schnellfilter: [Schlüssel in S, Farbe, Symbol, Titel, Untertitel]
   const FQ = [
     ['open', '#34c759', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 'Geöffnet', 'Hat jetzt offen'],
@@ -2292,6 +2293,18 @@
     <div class="fleg"><span><i class="lk">♥</i>1× Liebling</span><span><i class="hd">${XSVG}</i>2× ausblenden</span><span><i></i>3× normal</span></div>
     <div class="fbrs" id="brChips">${L.length ? L.map(([k, v], i) => chip(k, v, i)).join('') : '<p class="fnote">Noch keine Tankstellen geladen.</p>'}</div>
     ${L.length > TOP ? `<button type="button" class="fmore" id="brMore">Alle ${L.length} Marken zeigen</button>` : ''}</section>
+    ${
+      Object.keys(S.hideS || {}).length
+        ? `<section class="fsec" id="hsSec"><h3>Ausgeblendete Tankstellen<small>${Object.keys(S.hideS).length}</small></h3><div class="hsl2" id="hsList">${Object.entries(
+            S.hideS
+          )
+            .map(
+              ([id, n]) =>
+                `<button type="button" class="hsr" data-hs="${esc(id)}" aria-label="${esc(n)} zurückholen">${logo(n)}<span>${esc(n)}</span><em>Zurückholen</em></button>`
+            )
+            .join('')}</div><p class="fnote">Diese Tankstellen zeigt Tankradar nirgends mehr an.</p></section>`
+        : ''
+    }
     <button type="button" class="btn wbtn" id="brReset">Alle Filter zurücksetzen</button>`,
       'Filter'
     );
@@ -2345,6 +2358,15 @@
       b.outerHTML = chip(k, { n: cnt[k]?.n || 0, name: n }, b.classList.contains('more') ? TOP : i);
       apply();
     });
+    $('hsList')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-hs]');
+      if (!b) return;
+      S.hideS = { ...S.hideS };
+      delete S.hideS[b.dataset.hs];
+      haptic();
+      apply();
+      showBrands();
+    });
     $('brMore')?.addEventListener('click', e => {
       $('brChips').classList.add('all');
       e.currentTarget.remove();
@@ -2352,6 +2374,7 @@
     });
     $('brReset').addEventListener('click', () => {
       S.hideB = {};
+      S.hideS = {};
       S.likeB = {};
       S.noBAB = false;
       S.amen = [];
@@ -2780,6 +2803,8 @@
       now,
       win,
       chip,
+      k,
+      e,
       nowCheap: k === 0,
     };
   }
@@ -2831,6 +2856,7 @@
         ? `<div class="tinfo">${a.weekT ? `<div class="tin ${a.weekK}"><i>${TINSVG[a.weekK]}</i><span><b>${esc(a.weekT)}</b><small>Bester Preis in deiner Nähe</small></span></div>` : ''}${a.extraT ? `<div class="tin rb"><i>${TINSVG.rb}</i><span><b>${esc(a.extraT)}</b><small>${esc(a.extraS)}</small></span></div>` : ''}</div>`
         : ''
     }
+    ${a.nowCheap ? '' : `<button type="button" class="tcal" id="tipCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg><span><b>${EN ? 'Remind me' : 'Erinnern, wenn’s günstig wird'}</b><small>${EN ? 'Calendar' : 'Termin im Kalender'} · ${esc(a.chip)}</small></span><i class="chev" aria-hidden="true"></i></button>`}
     <div class="tfoot"><span><i class="g"></i>günstig</span><span><i class="o"></i>teuer</span><span class="tsrc">${esc(a.srcS)}</span></div>`;
   }
 
@@ -2999,6 +3025,7 @@
     $('h24').checked = !!S.h24;
     const nh =
         Object.keys(S.hideB).length +
+        Object.keys(S.hideS || {}).length +
         (S.noBAB ? 1 : 0) +
         (S.belowAvg ? 1 : 0) +
         (S.noCap ? 1 : 0) +
@@ -3680,6 +3707,7 @@
       ],
       String(S.saveGoal || 100)
     )}</div>
+    ${topHTML(fl)}
     <p class="sub-lbl">Abzeichen</p>${badgesHTML(false)}
     <p class="sub-lbl">Getankt</p>
     <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`,
@@ -4335,7 +4363,7 @@
     );
     return `<div class="hbx"><div class="hbl">${isCap(r) ? `<span class="capb">${CAPI}<span><b>Höchstpreis vom Staat</b><small>vor Ort meist günstiger</small></span></span>` : `<span class="hfl">${FUEL[S.fuel]}${r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span>`}<div class="hpr">${isCap(r) ? `<span class="hbis">${EN ? 'max.' : 'bis'}</span>` : ''}${price(r.p)}</div>${sv}</div>
     <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
-    <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div></div>`;
+    <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div><button type="button" class="hshr" data-hshare="${esc(r.id)}" aria-label="${EN ? 'Share deal' : 'Deal als Bild teilen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>`;
   }
   function heroMsg(x, b, ref, avg) {
     const r = x.r,
@@ -4419,6 +4447,7 @@
       if (i !== st.heroI) {
         st.heroI = i;
         hero.dataset.id = P[i]?.r.id || '';
+        renderSticky();
         // Rahmen der Auswahl in der Farbe der gewählten Schrift
         if (P[i]) hero.style.setProperty('--hk', HKC[P[i].k]);
         tabs.forEach((t, k) => {
@@ -4551,6 +4580,7 @@
       renderGreet,
       renderTiles,
       renderQuick,
+      renderSticky,
       goCheck,
     ]) {
       try {
@@ -5022,7 +5052,7 @@
     <section class="dvc damc" id="dAmC" hidden><h3 class="dsh">${ARI('#5856d6', '<path d="M4 7h16M4 12h16M4 17h10"/>')}<span>Ausstattung<small>Was es hier gibt</small></span><em class="amn" id="dAmN"></em></h3><div class="amg" id="dAm"></div><p class="amsrc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Laut OpenStreetMap – kann unvollständig sein</p></section>
     ${histCard(r, pts)}
     ${r.at ? `<p class="hint">Preis von E-Control. Österreich meldet nur Super 95 – gilt hier für E5 und E10.</p>` : ''}
-    ${st.demo ? '<p class="hint">Das sind Beispielpreise, keine echte Tankstelle.</p>' : ''}`;
+    ${st.demo ? '<p class="hint">Das sind Beispielpreise, keine echte Tankstelle.</p>' : `<button type="button" class="dhide" id="hideSBtn">${XSVG}<span>Tankstelle ausblenden</span></button>`}`;
     openSheet(html, title(r));
     heroTint(title(r), $('dHero'));
     const drawFlow = () =>
@@ -5043,6 +5073,15 @@
         $('dAmC').hidden = false;
       });
     $('shareBtn').addEventListener('click', () => share(r));
+    $('hideSBtn')?.addEventListener('click', () => {
+      S.hideS = { ...(S.hideS || {}), [String(r.id)]: tname(r) };
+      save();
+      haptic('ok');
+      closeSheet();
+      compute();
+      render();
+      toast(`${tname(r)} ausgeblendet – zurückholen unter Filter`);
+    });
     $('cmpBtn').addEventListener('click', () => {
       const o = st.cmp && st.cmp !== String(r.id) ? findRow(st.cmp) : null;
       if (o) return showCompare(o.id, r.id);
@@ -8373,6 +8412,220 @@
   }
   const remIco = k =>
     `<i class="qwi" style="background:${REM[k][1]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${REM[k][3]}</svg></i>`;
+
+  /* ---------- Mini-Leiste beim Scrollen: bester Preis immer griffbereit ---------- */
+  function renderSticky() {
+    const el = $('stky'),
+      id = $('hero')?.dataset.id,
+      r = id && st.rows.length ? findRow(id) : null;
+    if (!el) return;
+    if (!r || !r.p) {
+      el.dataset.id = '';
+      el.classList.remove('on');
+      el.hidden = true;
+      return;
+    }
+    const key = `${r.id}|${r.p}|${S.nav}`;
+    if (el.dataset.k !== key) {
+      el.dataset.k = key;
+      el.innerHTML = `<button type="button" class="stkm" data-id="${esc(r.id)}">${logo(title(r))}<span><b>${esc(tname(r))}</b><small>${distTxt(r)}</small></span><em>${price(r.p)}</em></button><a class="stgo" href="${navUrl(r)}" target="_blank" rel="noopener">Los</a>`;
+    }
+    el.dataset.id = r.id;
+    el.hidden = false;
+    stkVis();
+  }
+  function stkVis() {
+    const el = $('stky'),
+      h = $('hero');
+    if (!el || el.hidden) return;
+    const on =
+      (!S.tab || S.tab === 'start') &&
+      !sheet.classList.contains('on') &&
+      !document.documentElement.classList.contains('mini') &&
+      !$('tour') &&
+      document.activeElement?.id !== 'q' &&
+      !$('sugg')?.offsetParent &&
+      h.offsetParent !== null &&
+      h.getBoundingClientRect().bottom < 30;
+    if (on !== el.classList.contains('on')) {
+      el.classList.toggle('on', on);
+      el.inert = !on;
+    }
+  }
+  addEventListener('scroll', () => requestAnimationFrame(stkVis), { passive: true });
+  addEventListener('focusin', () => setTimeout(stkVis));
+  addEventListener('focusout', () => setTimeout(stkVis, 50));
+  $('stky')?.addEventListener('click', e => {
+    const m = e.target.closest('.stkm');
+    if (m) {
+      haptic();
+      showDetail(m.dataset.id);
+    } else if (e.target.closest('.stgo')) haptic();
+  });
+
+  /* ---------- Kalender-Erinnerung zur günstigen Tankzeit ---------- */
+  function calRemind() {
+    const a = advice(),
+      s0 = new Date(a.now);
+    s0.setMinutes(0, 0, 0);
+    s0.setHours(a.hr + a.k);
+    let e0 = new Date(a.now);
+    e0.setMinutes(0, 0, 0);
+    e0.setHours(a.hr + a.e);
+    if (e0 - s0 < 36e5) e0 = new Date(+s0 + 36e5);
+    const p = n => String(n).padStart(2, '0'),
+      f = d => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`,
+      esc2 = t =>
+        String(t)
+          .replace(/([,;\\])/g, '\\$1')
+          .replace(/\n/g, '\\n'),
+      b = st.best || st.ref;
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Tankradar//DE',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:tankradar-${+s0}@pmgamer123.github.io`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,
+      `DTSTART:${f(s0)}`,
+      `DTEND:${f(e0)}`,
+      `SUMMARY:${esc2('⛽ Jetzt günstig tanken')}`,
+      `DESCRIPTION:${esc2(`Jetzt ist die günstigste Tankzeit.${b ? `\nZuletzt am günstigsten: ${tname(b)} – ${f3.format(b.p)} €` : ''}\nhttps://pmgamer123.github.io/tankradar/`)}`,
+      'URL:https://pmgamer123.github.io/tankradar/',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${esc2('Jetzt günstig tanken')}`,
+      'TRIGGER:PT0S',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })),
+      l = document.createElement('a');
+    l.href = u;
+    l.rel = 'noopener';
+    document.body.appendChild(l);
+    l.click();
+    l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast(`Termin ${s0.toLocaleDateString(LOC, { weekday: 'short' })} ${s0.getHours()} Uhr – „Hinzufügen“ tippen`);
+  }
+
+  /* ---------- Spritspar-Tipps ---------- */
+  // [Farbe, Icon, Titel, Text, Ersparnis-Anteil am Verbrauch | null, feste ct/l | null]
+  const STIPS = [
+    [
+      '#007aff',
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
+      'Reifendruck prüfen',
+      '0,2 bar mehr als vom Hersteller angegeben – der Reifen rollt leichter.',
+      0.02,
+    ],
+    [
+      '#34c759',
+      '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>',
+      'Früh hochschalten',
+      'Bei etwa 2.000 Umdrehungen in den nächsten Gang – leise und sparsam.',
+      0.05,
+    ],
+    [
+      '#ff9500',
+      '<path d="M3 12h13M12 7l5 5-5 5"/><path d="M20 5v14"/>',
+      'Vorausschauend rollen',
+      'Vor der roten Ampel früh vom Gas gehen: Im Gang rollen verbraucht null Sprit.',
+      0.05,
+    ],
+    [
+      '#af52de',
+      '<path d="M6 7h12l-1 13H7z"/><path d="M9 7V4h6v3"/>',
+      'Ballast raus',
+      'Jede 100 kg im Kofferraum kosten rund 0,3 l auf 100 km.',
+      'b',
+    ],
+    [
+      '#5856d6',
+      '<path d="M3 14h18M5 14l2-5h10l2 5M7 9V6h10v3"/>',
+      'Dachbox abbauen',
+      'Leere Dachbox oder Fahrradträger kosten auf der Autobahn bis zu 10 %.',
+      0.1,
+    ],
+    [
+      '#ff3b30',
+      '<circle cx="12" cy="13" r="8"/><path d="M12 13l3-3M12 3v2"/>',
+      'Tempo 130 statt 150',
+      'Auf der Autobahn etwas langsamer – du bist kaum später da.',
+      0.15,
+    ],
+    [
+      '#30b0c7',
+      '<path d="M12 3v18M5 7l14 10M19 7 5 17"/>',
+      'Klima mit Maß',
+      'Die Klimaanlage braucht in der Stadt bis zu 0,5 l auf 100 km – nur wenn nötig.',
+      0.04,
+    ],
+    [
+      '#5e5ce6',
+      '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+      'Abends tanken',
+      'Am Abend ist Sprit meist 5–7 ct/l billiger als am Morgen.',
+      null,
+      0.06,
+    ],
+    [
+      '#8e8e93',
+      '<rect x="6" y="4" width="12" height="16" rx="3"/><path d="M10 9h4"/>',
+      'Motor aus bei langem Halt',
+      'Ab etwa 20 Sekunden Stillstand lohnt sich Motor aus – z. B. an der Schranke.',
+      0.02,
+    ],
+    [
+      '#34c759',
+      '<path d="M5 12h14M12 5l7 7-7 7"/>',
+      'Direkt losfahren',
+      'Nicht im Stand warmlaufen lassen – der Motor wird beim Fahren schneller warm.',
+      0.01,
+    ],
+    [
+      '#007aff',
+      '<path d="M4 16l4-8 4 5 3-3 5 6"/>',
+      'Fenster zu ab 80',
+      'Offene Fenster bremsen bei hohem Tempo – dann lieber die Lüftung nutzen.',
+      0.02,
+    ],
+  ];
+  const tipDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY);
+  function tipHTML() {
+    if (!S.onb || S.tipHide === tipDay()) return '';
+    const i = (((tipDay() + (S.tipN || 0)) % STIPS.length) + STIPS.length) % STIPS.length,
+      [c, ico, t, x, pct, ct] = STIPS[i],
+      pr = st.avg || st.cheap || 1.75,
+      L = S.liters || 40,
+      share = pct === 'b' ? 0.3 / (S.cons || 7) : pct,
+      sv = ct ? ct * L : share ? share * L * pr : 0;
+    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><small class="qtl">Spartipp</small><b>${t}</b><small>${x}</small>${sv >= 0.1 ? `<em class="qts">spart bei dir ≈ ${eur(sv)} pro Tankfüllung</em>` : ''}<button type="button" class="qtn" data-tipn>Nächster Tipp ›</button></span><button type="button" class="qtx" data-tipx aria-label="Tipp für heute ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`;
+  }
+
+  /* ---------- Deine Top-Tankstellen (aus dem Tankbuch) ---------- */
+  function topHTML(fl) {
+    if (fl.length < 2) return '';
+    const m = {};
+    for (const x of fl) {
+      const o = (m[x.id || x.n] = m[x.id || x.n] || { n: x.n, c: 0, e: 0, sv: 0 });
+      o.c++;
+      o.e += x.p * x.l;
+      o.sv += (x.avg - x.p) * x.l;
+    }
+    const L = Object.values(m)
+      .sort((a, b) => b.c - a.c || b.e - a.e)
+      .slice(0, 3);
+    const mx = L[0].c;
+    return `<p class="sub-lbl">Deine Top-Tankstellen</p><div class="ftop">${L.map(
+      (o, i) =>
+        `<div class="ftr"><i class="ftm m${i}" aria-hidden="true">${i + 1}</i>${logo(o.n)}<span><b>${esc(o.n)}</b><small>${o.c}× getankt · ${eur(o.e)}</small><u style="--w:${Math.round((o.c / mx) * 100)}%"></u></span><em class="${o.sv >= 0 ? 'pos' : 'neg'}">${o.sv >= 0 ? '+' : '−'}${eur(Math.abs(o.sv))}<small>${o.sv >= 0 ? 'gespart' : 'mehr bezahlt'}</small></em></div>`
+    ).join('')}</div>`;
+  }
+
   function renderQuick() {
     if ($('e10Btn')) $('e10Btn').hidden = S.fuel === 'diesel';
     const el = $('quick');
@@ -8385,6 +8638,7 @@
       ([k, n]) =>
         `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
+    H.push(tipHTML());
     el.innerHTML = H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
   }
@@ -9785,6 +10039,13 @@
     showDetail(b.dataset.id);
   });
   $('hero').addEventListener('click', e => {
+    const hs = e.target.closest('[data-hshare]');
+    if (hs) {
+      haptic();
+      const r = findRow(hs.dataset.hshare);
+      if (r) share(r);
+      return;
+    }
     const ha = e.target.closest('[data-hact]')?.dataset.hact;
     if (ha) {
       if (ha === 'retry') return refreshNow();
@@ -9822,6 +10083,11 @@
   $('scrim').addEventListener('click', closeSheet);
   $('sheetX').addEventListener('click', closeSheet);
   $('tip').addEventListener('click', e => {
+    if (e.target.closest('#tipCal')) {
+      haptic();
+      calRemind();
+      return;
+    }
     if (!e.target.closest('#tipT')) return;
     const el = $('tip'),
       open = !S.tipOpen;
@@ -9906,6 +10172,18 @@
   });
 
   $('quick').addEventListener('click', e => {
+    if (e.target.closest('[data-tipx]')) {
+      S.tipHide = tipDay();
+      save();
+      haptic();
+      return renderQuick();
+    }
+    if (e.target.closest('[data-tipn]')) {
+      S.tipN = (S.tipN || 0) + 1;
+      save();
+      haptic();
+      return renderQuick();
+    }
     const d = e.target.closest('[data-remok]');
     if (d) {
       remDone(d.dataset.remok);
