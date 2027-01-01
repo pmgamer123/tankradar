@@ -15231,3 +15231,13 @@ html.srch body:not(.mapmode) .sticky::before {
 .tw b {
   color: var(--ink);
 }
+
+/* ---------- Erinnerungen: zweite Zeile (Reifen-Saison, TÜV danach) ---------- */
+.remt .rems2 {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink3);
+  line-height: 1.3;
+}

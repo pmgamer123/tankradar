@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.81';
+  const APP_VERSION = '2027-01-01.82';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -151,6 +151,7 @@
     const c = S.cars[i];
     for (const k of CARK) if (c[k] !== undefined) S[k] = c[k];
     if (c.rem === undefined) S.rem = {};
+    else if (S.rem?.tire && S.rem.tire !== 'on') S.rem = { ...S.rem, tire: 'on' };
   }
   const carName = () => S.cars[S.carI]?.n || 'Mein Auto',
     carCol = (i = S.carI) => CARC[(S.cars[i]?.c ?? i) % CARC.length];
@@ -8365,12 +8366,49 @@
       '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
     ],
   };
-  // Fälligkeit als Datum: TÜV ist ein Monat (Ende des Monats), die anderen ein Tag
+  // Ostersonntag (gregorianisch, Gauß/Meeus)
+  function easter(y) {
+    const a = y % 19,
+      b = Math.floor(y / 100),
+      c = y % 100,
+      d = Math.floor(b / 4),
+      e = b % 4,
+      f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30,
+      i = Math.floor(c / 4),
+      k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7,
+      m = Math.floor((a + 11 * h + 22 * l) / 451),
+      x = h + l - 7 * m + 114;
+    return new Date(y, Math.floor(x / 31) - 1, (x % 31) + 1);
+  }
+  // Reifen: zwei Saisons – rund um Ostern Sommerreifen, rund um Halloween Winterreifen („von O bis O“)
+  function tireNext() {
+    const t = new Date();
+    t.setHours(0, 0, 0, 0);
+    const done = S.rem?.tireDone || '',
+      y0 = t.getFullYear(),
+      L = [];
+    for (const y of [y0 - 1, y0, y0 + 1]) {
+      L.push({ k: `${y}s`, d: easter(y), s: 'Sommerreifen', w: 'Ostern' });
+      L.push({ k: `${y}w`, d: new Date(y, 9, 31), s: 'Winterreifen', w: 'Halloween' });
+    }
+    // nächste Saison, die noch nicht erledigt ist – eine verpasste gilt nach 6 Wochen als vorbei
+    return L.find(x => x.k > done && (x.d - t) / DAY >= -42);
+  }
+  // Fälligkeit als Datum: TÜV ist ein Monat (Ende des Monats), Öl ein Tag, Reifen die nächste Saison
   const remDue = k => {
     const v = S.rem?.[k];
     if (!v) return null;
+    if (k === 'tire') return tireNext().d;
     const [y, m, d] = v.split('-').map(Number);
-    return d ? new Date(y, m - 1, d) : new Date(y, m, 0);
+    if (d) return new Date(y, m - 1, d);
+    // TÜV: einmal eintragen, danach rechnet die App selbst alle 2 Jahre weiter
+    let n = 0,
+      due = new Date(y, m, 0);
+    while (Date.now() - due > 90 * DAY && n < 20) due = new Date(y, m + 24 * ++n, 0);
+    return due;
   };
   const remDays = k => {
     const d = remDue(k);
@@ -8379,20 +8417,38 @@
     t.setHours(0, 0, 0, 0);
     return Math.round((d - t) / DAY);
   };
-  const remTxt = n =>
-    n < 0
-      ? `überfällig seit ${-n} ${-n === 1 ? 'Tag' : 'Tagen'}`
-      : n === 0
-        ? 'heute fällig'
-        : n < 45
-          ? `fällig in ${n} ${n === 1 ? 'Tag' : 'Tagen'}`
-          : `fällig in ${Math.round(n / 30.4)} Monaten`;
+  // Reifen sind nur ein ungefährer Zeitraum – also auch ungefähr sagen
+  const remTxt = (n, k) =>
+    k === 'tire'
+      ? n <= 3
+        ? 'jetzt dran'
+        : n < 14
+          ? 'in ein paar Tagen'
+          : n < 63
+            ? `in ca. ${Math.round(n / 7)} Wochen`
+            : `in ca. ${Math.round(n / 30.4)} Monaten`
+      : n < 0
+        ? `überfällig seit ${-n} ${-n === 1 ? 'Tag' : 'Tagen'}`
+        : n === 0
+          ? 'heute fällig'
+          : n < 45
+            ? `fällig in ${n} ${n === 1 ? 'Tag' : 'Tagen'}`
+            : `fällig in ${Math.round(n / 30.4)} Monaten`;
   const remDate = k =>
-    remDue(k)?.toLocaleDateString(
-      EN ? 'en-GB' : 'de-DE',
-      k === 'tuv' ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }
-    );
+    k === 'tire'
+      ? S.rem?.tire && `${tireNext().s} drauf – rund um ${tireNext().w}`
+      : remDue(k)?.toLocaleDateString(
+          EN ? 'en-GB' : 'de-DE',
+          k === 'tuv' ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }
+        );
   function remDone(k) {
+    if (k === 'tire') {
+      S.rem = { ...(S.rem || {}), tireDone: tireNext().k };
+      save();
+      haptic('ok');
+      toast(`${EN ? 'Next tyre change' : 'Nächster Reifenwechsel'}: ${tireNext().s} – rund um ${tireNext().w}`);
+      return;
+    }
     const d = remDue(k) || new Date(),
       base = remDays(k) < -60 ? new Date() : d;
     const n = new Date(base.getFullYear(), base.getMonth() + REM[k][2], base.getDate());
@@ -8898,11 +8954,11 @@
     if (!el) return;
     const due = Object.keys(REM)
       .map(k => [k, remDays(k)])
-      .filter(([, n]) => n != null && n <= 30)
+      .filter(([k, n]) => n != null && n <= (k === 'tire' ? 21 : 30))
       .sort((a, b) => a[1] - b[1]);
     const H = due.map(
       ([k, n]) =>
-        `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
+        `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span>${k === 'tire' ? `<b>${tireNext().s} drauf</b><small>rund um ${tireNext().w} · ${remTxt(n, k)}</small>` : `<b>${REM[k][0]} ${remTxt(n, k).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small>`}</span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
     el.innerHTML = H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
@@ -8912,18 +8968,40 @@
     const row = k => {
       const n = remDays(k),
         v = S.rem?.[k],
-        cls = n == null ? '' : n < 0 ? ' late' : n <= 30 ? ' soon' : ' ok';
-      return `<div class="remr${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${n == null ? `alle ${REM[k][2] >= 12 ? REM[k][2] / 12 + (REM[k][2] === 12 ? ' Jahr' : ' Jahre') : REM[k][2] + ' Monate'}` : remTxt(n).replace('fällig in ', 'in ')}</small></span>
-      <label class="remp${v ? ' set' : ''}"><span>${v ? remDue(k).toLocaleDateString(EN ? 'en-GB' : 'de-DE', k === 'tuv' ? { month: 'short', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'Termin'}</span>${v ? '' : '<i aria-hidden="true">+</i>'}<input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${v || ''}" aria-label="${REM[k][0]}: Termin"></label>${v ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</div>`;
+        cls = n == null ? '' : k === 'tire' ? (n <= 21 ? ' soon' : ' ok') : n < 0 ? ' late' : n <= 30 ? ' soon' : ' ok';
+      if (k === 'tire') {
+        const x = tireNext(),
+          dt = x.d.toLocaleDateString(EN ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' });
+        return `<div class="remr remtire${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${v ? `${x.s} ${remTxt(n, k)}` : 'Ostern & Halloween'}</small>${v ? `<em class="rems2">rund um ${x.w}${x.w === 'Ostern' ? ` · ${dt}` : ''}</em>` : ''}</span><input type="checkbox" switch class="sw" data-remsw="tire" aria-label="Erinnerung Reifenwechsel"${v ? ' checked' : ''}></div>`;
+      }
+      if (k === 'tuv' && v) {
+        const p2 = x => String(x).padStart(2, '0'),
+          d = remDue(k),
+          nv = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`;
+        if (nv !== v) S.rem = { ...S.rem, tuv: nv };
+      }
+      return `<div class="remr${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${n == null ? (k === 'tuv' ? 'Einmal eintragen – dann alle 2 Jahre' : `alle ${REM[k][2] >= 12 ? REM[k][2] / 12 + (REM[k][2] === 12 ? ' Jahr' : ' Jahre') : REM[k][2] + ' Monate'}`) : remTxt(n).replace('fällig in ', 'in ')}</small>${k === 'tuv' && v ? '<em class="rems2">dann alle 2 Jahre</em>' : ''}</span>
+      <label class="remp${v ? ' set' : ''}"><span>${v ? remDue(k).toLocaleDateString(EN ? 'en-GB' : 'de-DE', k === 'tuv' ? { month: 'short', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'Termin'}</span>${v ? '' : '<i aria-hidden="true">+</i>'}<input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${(k === 'tuv' ? S.rem?.tuv : v) || ''}" aria-label="${REM[k][0]}: Termin"></label>${v ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</div>`;
     };
     openSheet(
-      `<div class="remh"><i class="remhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><h2>Erinnerungen</h2><p>Für ${esc(carName())} – 30 Tage vorher erscheint ein Hinweis auf der Startseite.</p></div>
+      `<div class="remh"><i class="remhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><h2>Erinnerungen</h2><p>Für ${esc(carName())} – kurz vorher erscheint ein Hinweis auf der Startseite.</p></div>
     <div class="rems">${Object.keys(REM).map(row).join('')}</div>
-    <p class="note">Tippst du auf der Startseite „Erledigt“, rückt der Termin automatisch weiter: TÜV um 2 Jahre, Ölwechsel um 1 Jahr, Reifen um ein halbes Jahr.</p>`,
+    <p class="note">Reifen: rund um Ostern Sommerreifen, rund um Halloween Winterreifen – etwa 3 Wochen vorher kommt der Hinweis. Der TÜV rückt von selbst alle 2 Jahre weiter, der Ölwechsel nach „Erledigt“ um 1 Jahr.</p>`,
       'Erinnerungen'
     );
     const body = $('sheetBody');
     body.addEventListener('change', e => {
+      const sw = e.target.closest('[data-remsw]');
+      if (sw) {
+        S.rem = { ...(S.rem || {}) };
+        if (sw.checked) S.rem.tire = 'on';
+        else delete S.rem.tire;
+        save();
+        renderQuick();
+        haptic();
+        setTimeout(showRem, 250);
+        return;
+      }
       const i = e.target.closest('[data-rem]');
       if (!i) return;
       S.rem = { ...(S.rem || {}), [i.dataset.rem]: i.value };
@@ -8948,7 +9026,7 @@
     const n = Object.keys(REM).filter(k => S.rem?.[k]);
     if (!n.length) return 'TÜV, Ölwechsel, Reifen';
     const k = n.sort((a, b) => remDays(a) - remDays(b))[0];
-    return `${REM[k][0]} ${remTxt(remDays(k))}`;
+    return `${REM[k][0]} ${remTxt(remDays(k), k)}`;
   };
 
   /* ---------- Lohnt sich E10? ---------- */
