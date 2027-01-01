@@ -1106,6 +1106,23 @@
     'Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.':
       "The price per litre here is not lower than at the nearest station – the detour can't pay off.",
     'Mit # l, # l/# km und echter Strecke gerechnet.': 'Calculated with # l, # l/# km and the real route.',
+    'Gerechnet mit # l Tankmenge, # l/# km Verbrauch und der echten Fahrstrecke.':
+      'Calculated with # l, # l/# km consumption and the real driving distance.',
+    Tanken: 'Fuel',
+    Abnutzung: 'Wear',
+    'hin & zurück · # km · ≈ # l Sprit': 'there & back · # km · ≈ # l fuel',
+    'einfache Strecke · # km · ≈ # l Sprit': 'one way · # km · ≈ # l fuel',
+    'Pro Liter mit Anfahrt': 'Per litre incl. trip',
+    'Zum Vergleich': 'For comparison',
+    'Bei # l würde sich die Fahrt sogar bis ca.': 'With # l the trip would even pay off up to about',
+    'Entfernung noch lohnen.': 'away.',
+    'Bei # l dürfte diese Tankstelle höchstens': 'With # l this station may be at most',
+    'entfernt sein, damit sich die Fahrt lohnt.': 'away for the trip to pay off.',
+    'Für diese Anfahrt müsstest du mindestens': 'For this trip you would need to fill up at least',
+    'tanken – mehr, als in deinen Tank passt.': '– more than fits in your tank.',
+    'Die Fahrt lohnt sich ab': 'The trip pays off from',
+    'Hier ist der Liter nicht billiger als bei der nächsten Tankstelle – ein Umweg lohnt sich also nicht.':
+      "A litre here is not cheaper than at the nearest station – so a detour can't pay off.",
     Öffnungszeiten: 'Opening hours',
     Ausstattung: 'Amenities',
     'Laut OpenStreetMap – kann unvollständig sein': 'According to OpenStreetMap – may be incomplete',

@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.78';
+  const APP_VERSION = '2027-01-01.79';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -5383,7 +5383,8 @@
   }
   function tripBody(r, L, P) {
     const ref = st.ref,
-      way = S.round ? 'hin & zurück' : 'einfache Strecke';
+      way = S.round ? 'hin & zurück' : 'einfache Strecke',
+      tankL = S.tank || 50;
     const fill = r.p * L,
       tot = fill + r.trip,
       rtot = ref ? ref.p * L + ref.trip : 0,
@@ -5406,11 +5407,16 @@
     if (ref && !r.isRef && r.p < ref.p && isFinite(r.be)) {
       const minL = Math.ceil((r.trip - ref.trip) / (ref.p - r.p));
       hint =
-        `Bei diesem Preis lohnt sich die Fahrt bis ca. <b>${km(Math.max(0, r.be))}</b> Fahrstrecke entfernt.` +
-        (minL > 0 ? ` Diese Station rechnet sich ab etwa <b>${f0.format(minL)} l</b> Tankmenge.` : '');
+        (v === 'good'
+          ? `Bei ${f0.format(L)} l würde sich die Fahrt sogar bis ca. <b>${km(Math.max(0, r.be))}</b> Entfernung noch lohnen.`
+          : `Bei ${f0.format(L)} l dürfte diese Tankstelle höchstens <b>${km(Math.max(0, r.be))}</b> entfernt sein, damit sich die Fahrt lohnt.`) +
+        (minL > tankL
+          ? ` Für diese Anfahrt müsstest du mindestens <b>${f0.format(minL)} l</b> tanken – mehr, als in deinen Tank passt.`
+          : minL > 0
+            ? ` Die Fahrt lohnt sich ab <b>${f0.format(minL)} l</b> Tankmenge.`
+            : '');
     } else if (ref && !r.isRef && r.p >= ref.p)
-      hint =
-        'Der Literpreis ist hier nicht günstiger als bei der nächsten Tankstelle – der Umweg kann sich nicht lohnen.';
+      hint = 'Hier ist der Liter nicht billiger als bei der nächsten Tankstelle – ein Umweg lohnt sich also nicht.';
     const tiles =
       P.opts.length > 1 || (P.opts.length && P.opts[0].L !== L)
         ? `<p class="dtq">Wie viel tankst du?</p>
@@ -5418,22 +5424,22 @@
     <p class="tw">${I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}<span>${P.why}</span></p>`
         : '';
     const calc = `<div class="calc">
-      <div><span>Tanken: ${f0.format(L)} l × ${f3.format(r.p)} €</span><span>${eur(fill)}</span></div>
-      <div><span>Anfahrt ${way}: ${f1.format(r.tripKm)} km ≈ ${f1.format(r.tripL)} l</span><span>${eur(r.fuelT)}</span></div>${
+      <div><span>Tanken<small>${f0.format(L)} l × ${f3.format(r.p)} €</small></span><span>${eur(fill)}</span></div>
+      <div><span>Anfahrt<small>${way} · ${f1.format(r.tripKm)} km · ≈ ${f1.format(r.tripL)} l Sprit</small></span><span>${eur(r.fuelT)}</span></div>${
         S.kmCost
           ? `
-      <div><span>Abnutzung: ${f1.format(r.tripKm)} km × ${S.kmCost} ct</span><span>${eur(r.wear)}</span></div>`
+      <div><span>Abnutzung<small>${f1.format(r.tripKm)} km × ${S.kmCost} ct</small></span><span>${eur(r.wear)}</span></div>`
           : ''
       }
       <div class="tot"><span>Gesamtkosten</span><span>${eur(tot)}</span></div>
-      <div><span>Effektiver Literpreis</span><span>${f3.format(tot / L)} €</span></div>
-      ${!ref || r.isRef ? '' : `<div><span>Nächste: ${esc(tname(ref))} (${f3.format(ref.p)} €)</span><span>${eur(rtot)}</span></div>`}
+      <div><span>Pro Liter mit Anfahrt</span><span>${f3.format(tot / L)} €</span></div>
+      ${!ref || r.isRef ? '' : `<div><span>Zum Vergleich<small>${esc(tname(ref))} · ${f3.format(ref.p)} €/l</small></span><span>${eur(rtot)}</span></div>`}
       ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
     </div>`;
     return `<div class="tvw" data-v="${v}">${hero}${bars}${tiles}
     <div class="tk"><div><small>Gesamt</small><b>${eur(tot)}</b></div><div><small>Pro Liter</small><b>${f3.format(tot / L)} €</b></div><div><small>Anfahrt</small><b>${eur(r.trip ?? 0)}</b></div></div>
     <details class="dvd tcalc"${tripBody.open ? ' open' : ''}><summary>${I('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 16h1M12 16h1M15.5 16h0"/>')}<span>Rechnung ansehen</span><i class="tch" aria-hidden="true"></i></summary>${calc}${hint ? `<p class="hint">${hint}</p>` : ''}
-      <p class="hint">Mit ${f0.format(L)} l, ${f1.format(S.cons)} l/100 km und echter Strecke gerechnet.</p></details></div>`;
+      <p class="hint">Gerechnet mit ${f0.format(L)} l Tankmenge, ${f1.format(S.cons)} l/100 km Verbrauch und der echten Fahrstrecke.</p></details></div>`;
   }
   function tripCard(r) {
     const P = planOpts(r),

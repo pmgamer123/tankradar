@@ -1721,8 +1721,23 @@ footer a {
 .calc div:last-child {
   border: 0;
 }
+.calc div {
+  align-items: center;
+}
 .calc span:first-child {
+  flex: 1;
+  min-width: 0;
   color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.calc span:first-child small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink3);
+}
+.calc span:last-child {
+  flex: none;
 }
 .calc span:last-child {
   font-variant-numeric: tabular-nums;
