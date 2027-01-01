@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.69';
+  const APP_VERSION = '2027-01-01.70';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -3249,7 +3249,7 @@
         ? `<p class="xnote" style="margin-top:12px"><b>Bald tanken!</b> Im Umkreis ist keine Tankstelle sicher erreichbar – vergrößere den Umkreis.</p>`
         : '';
     const foot = `<p class="lvs"><span>${f1.format(S.cons)} l/100 km</span>${S.autoL ? '<span>Tankmenge folgt dem Tankstand</span>' : ''}${ageT ? `<b class="lvold">${EN ? `set ${age > 2 * DAY ? `${Math.floor(age / DAY)} days ago` : 'yesterday'} – still right?` : `eingestellt ${ageT} – passt das noch?`}</b>` : ''}</p>`;
-    return `${head}${gauge}${tiles}${go}${whenHTML()}${foot}`;
+    return `${head}${gauge}${tiles}${go}${foot}`;
   }
   // Regler ziehen oder antippen (alle Tankstand-Regler: Startseite, Kachel-Blatt, Einstellungen)
   {
@@ -3320,94 +3320,7 @@
     document.addEventListener('click', e => {
       const g = e.target.closest?.('.lvgo[data-id]');
       if (g) showDetail(g.dataset.id);
-      if (e.target.closest?.('[data-daykm]')) showDayKm();
     });
-  }
-
-  /* ---------- Wann muss ich tanken? ---------- */
-  // Aus Reichweite und täglicher Strecke: bis wann der Tank (bis zur Warnung) reicht
-  function whenInfo() {
-    const R = rangeKm(),
-      d = S.dayKm;
-    if (R == null || !d) return null;
-    const left = Math.max(0, R - Math.min(S.warnKm || 80, 40)), // etwas Reserve bleibt
-      days = left / d,
-      at = new Date(Date.now() + days * DAY);
-    return { days, at, R };
-  }
-  const whenDay = w => {
-    const t = new Date(),
-      a = new Date(w.at);
-    t.setHours(0, 0, 0, 0);
-    a.setHours(0, 0, 0, 0);
-    const n = Math.round((a - t) / DAY);
-    if (w.days < 0.5 || n <= 0) return EN ? 'today' : 'heute';
-    if (n === 1) return EN ? 'tomorrow' : 'morgen';
-    if (n < 7) return w.at.toLocaleDateString(EN ? 'en-GB' : 'de-DE', { weekday: 'long' });
-    return w.at.toLocaleDateString(EN ? 'en-GB' : 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
-  };
-  function whenHTML() {
-    const w = whenInfo(),
-      ic = `<i class="lvwi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>${w ? '<path d="M9 15l2 2 4-4"/>' : ''}</svg></i>`;
-    if (!S.dayKm)
-      return `<button type="button" class="lvwhen" data-daykm>${ic}<span><b>Wann muss ich tanken?</b><small>Sag, wie viel du am Tag fährst</small></span><i class="chev" aria-hidden="true"></i></button>`;
-    if (!w) return '';
-    const day = whenDay(w),
-      soon = w.days < 2,
-      n = Math.max(0, Math.floor(w.days));
-    return `<button type="button" class="lvwhen${soon ? ' soon' : ''}" data-daykm>${ic}<span><b>${day === 'heute' ? 'Heute tanken' : `Tanken bis ${day}`}</b><small>${n >= 1 ? `reicht noch ca. ${n} ${n === 1 ? 'Tag' : 'Tage'}` : 'Tank fast leer'} · bei ${f0.format(S.dayKm)} km am Tag</small></span><i class="chev" aria-hidden="true"></i></button>`;
-  }
-  function showDayKm() {
-    sheet.dataset.mode = 'daykm';
-    let v = S.dayKm || 40;
-    openSheet(
-      `<div class="sup"><h2>Wie viel fährst du am Tag?</h2><p class="lead">Dann sagt Tankradar, bis wann dein Tank reicht – und erinnert rechtzeitig auf der Startseite.</p>
-    <div class="sul"><div class="sulv"><button type="button" class="sulb" data-d="-5" aria-label="Weniger">−</button><div class="suln"><b id="dkV">${v}</b><span>km</span></div><button type="button" class="sulb" data-d="5" aria-label="Mehr">+</button></div>
-      <div class="sulc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><small id="dkT"></small></div>
-      <input type="range" id="dkR" min="5" max="300" step="5" value="${v}" aria-label="Kilometer am Tag" style="--p:${((v - 5) / 295) * 100}%">
-      <div class="sulk"><span>5 km</span><span>300 km</span></div>
-      <div class="sulq">${[10, 20, 40, 60, 100].map(x => `<button type="button" data-q="${x}"${x === v ? ' class="on"' : ''}>${x}</button>`).join('')}</div></div>
-    <button type="button" class="btn pri supgo" id="dkOk">Speichern</button>
-    ${S.dayKm ? '<button type="button" class="btn supgo" id="dkOff">Nicht mehr anzeigen</button>' : ''}</div>`,
-      'Kilometer am Tag'
-    );
-    const body = $('sheetBody'),
-      r = $('dkR');
-    const set = (x, fromR) => {
-      x = Math.max(5, Math.min(300, Math.round(x / 5) * 5));
-      if (x !== v) haptic();
-      v = x;
-      $('dkV').textContent = v;
-      const R = rangeKm(),
-        d = R != null ? Math.max(0, R - Math.min(S.warnKm || 80, 40)) / v : null;
-      $('dkT').textContent =
-        d == null
-          ? 'Stell erst deinen Tankstand ein'
-          : d < 1
-            ? 'Dann heute noch tanken'
-            : `Dein Tank reicht dann ca. ${Math.floor(d)} ${Math.floor(d) === 1 ? 'Tag' : 'Tage'}`;
-      if (!fromR) r.value = v;
-      r.style.setProperty('--p', ((v - 5) / 295) * 100 + '%');
-      body.querySelectorAll('.sulq button').forEach(b => b.classList.toggle('on', +b.dataset.q === v));
-    };
-    set(v);
-    r.addEventListener('input', () => set(+r.value, true));
-    body.querySelectorAll('.sulb').forEach(b => b.addEventListener('click', () => set(v + +b.dataset.d)));
-    body.querySelector('.sulq').addEventListener('click', e => {
-      const b = e.target.closest('[data-q]');
-      if (b) set(+b.dataset.q);
-    });
-    const done = x => {
-      S.dayKm = x;
-      save();
-      haptic('ok');
-      render();
-      lvlSetRender();
-      if ($('lvlSh')) lvlPaint($('lvlSh'), 'lvlSeg3');
-      closeSheet();
-    };
-    $('dkOk').addEventListener('click', () => done(v));
-    $('dkOff')?.addEventListener('click', () => done(0));
   }
 
   /* ---------- Deine beste Tankzeit (aus eigenen Messungen) ---------- */
@@ -8472,14 +8385,6 @@
       ([k, n]) =>
         `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
-    const w = whenInfo();
-    if (w && w.days < 2) {
-      const day = whenDay(w),
-        b = st.best || st.ref;
-      H.unshift(
-        `<div class="qrem g${w.days < 0.5 ? ' late' : ''}"><i class="qwi" style="background:${w.days < 0.5 ? '#ff3b30' : '#ff9500'}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/></svg></i><span><b>${day === 'heute' ? 'Heute tanken' : `Tanken bis ${day}`}</b><small>Noch ca. ${f0.format(w.R)} km im Tank</small></span>${b ? `<button type="button" class="pillbtn" data-wgo="${esc(b.id)}">${EN ? 'Cheapest' : 'Tankstelle'}</button>` : ''}</div>`
-      );
-    }
     el.innerHTML = H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
   }
@@ -10001,8 +9906,6 @@
   });
 
   $('quick').addEventListener('click', e => {
-    const wg = e.target.closest('[data-wgo]');
-    if (wg) return showDetail(wg.dataset.wgo);
     const d = e.target.closest('[data-remok]');
     if (d) {
       remDone(d.dataset.remok);
