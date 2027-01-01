@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.82';
+  const APP_VERSION = '2027-01-01.83';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -8397,17 +8397,21 @@
     // nächste Saison, die noch nicht erledigt ist – eine verpasste gilt nach 6 Wochen als vorbei
     return L.find(x => x.k > done && (x.d - t) / DAY >= -42);
   }
-  // Fälligkeit als Datum: TÜV ist ein Monat (Ende des Monats), Öl ein Tag, Reifen die nächste Saison
+  // Fälligkeit: TÜV und Öl sind ein Monat (Ende des Monats), Reifen die nächste Saison.
+  // Einmal eintragen – danach rechnet die App selbst weiter (TÜV alle 2 Jahre, Öl jedes Jahr).
+  // Intervall in Monaten – beim Ölwechsel selbst wählbar
+  const remIv = k => (k === 'oil' ? S.rem?.oilIv || REM.oil[2] : REM[k][2]);
+  const ivTxt = m =>
+    m % 12 ? (m === 18 ? 'alle 1,5 Jahre' : `alle ${m} Monate`) : m === 12 ? 'jedes Jahr' : `alle ${m / 12} Jahre`;
   const remDue = k => {
     const v = S.rem?.[k];
     if (!v) return null;
     if (k === 'tire') return tireNext().d;
-    const [y, m, d] = v.split('-').map(Number);
-    if (d) return new Date(y, m - 1, d);
-    // TÜV: einmal eintragen, danach rechnet die App selbst alle 2 Jahre weiter
+    const [y, m] = v.split('-').map(Number),
+      iv = remIv(k);
     let n = 0,
       due = new Date(y, m, 0);
-    while (Date.now() - due > 90 * DAY && n < 20) due = new Date(y, m + 24 * ++n, 0);
+    while (Date.now() - due > 90 * DAY && n < 40) due = new Date(y, m + iv * ++n, 0);
     return due;
   };
   const remDays = k => {
@@ -8437,10 +8441,7 @@
   const remDate = k =>
     k === 'tire'
       ? S.rem?.tire && `${tireNext().s} drauf – rund um ${tireNext().w}`
-      : remDue(k)?.toLocaleDateString(
-          EN ? 'en-GB' : 'de-DE',
-          k === 'tuv' ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }
-        );
+      : remDue(k)?.toLocaleDateString(EN ? 'en-GB' : 'de-DE', { month: 'long', year: 'numeric' });
   function remDone(k) {
     if (k === 'tire') {
       S.rem = { ...(S.rem || {}), tireDone: tireNext().k };
@@ -8451,14 +8452,11 @@
     }
     const d = remDue(k) || new Date(),
       base = remDays(k) < -60 ? new Date() : d;
-    const n = new Date(base.getFullYear(), base.getMonth() + REM[k][2], base.getDate());
+    const n = new Date(base.getFullYear(), base.getMonth() + remIv(k), base.getDate());
     const p2 = x => String(x).padStart(2, '0');
     S.rem = {
       ...(S.rem || {}),
-      [k]:
-        k === 'tuv'
-          ? `${n.getFullYear()}-${p2(n.getMonth() + 1)}`
-          : `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}`,
+      [k]: `${n.getFullYear()}-${p2(n.getMonth() + 1)}`,
     };
     save();
     haptic('ok');
@@ -8974,19 +8972,34 @@
           dt = x.d.toLocaleDateString(EN ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' });
         return `<div class="remr remtire${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${v ? `${x.s} ${remTxt(n, k)}` : 'Ostern & Halloween'}</small>${v ? `<em class="rems2">rund um ${x.w}${x.w === 'Ostern' ? ` · ${dt}` : ''}</em>` : ''}</span><input type="checkbox" switch class="sw" data-remsw="tire" aria-label="Erinnerung Reifenwechsel"${v ? ' checked' : ''}></div>`;
       }
-      if (k === 'tuv' && v) {
+      const every = ivTxt(remIv(k));
+      if (v) {
+        // weitergerechneten (oder alten Tages-)Termin als Monat speichern
         const p2 = x => String(x).padStart(2, '0'),
           d = remDue(k),
           nv = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`;
-        if (nv !== v) S.rem = { ...S.rem, tuv: nv };
+        if (nv !== v) S.rem = { ...S.rem, [k]: nv };
       }
-      return `<div class="remr${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${n == null ? (k === 'tuv' ? 'Einmal eintragen – dann alle 2 Jahre' : `alle ${REM[k][2] >= 12 ? REM[k][2] / 12 + (REM[k][2] === 12 ? ' Jahr' : ' Jahre') : REM[k][2] + ' Monate'}`) : remTxt(n).replace('fällig in ', 'in ')}</small>${k === 'tuv' && v ? '<em class="rems2">dann alle 2 Jahre</em>' : ''}</span>
-      <label class="remp${v ? ' set' : ''}"><span>${v ? remDue(k).toLocaleDateString(EN ? 'en-GB' : 'de-DE', k === 'tuv' ? { month: 'short', year: 'numeric' } : { day: '2-digit', month: '2-digit', year: '2-digit' }) : 'Termin'}</span>${v ? '' : '<i aria-hidden="true">+</i>'}<input id="rem-${k}" data-rem="${k}" type="${k === 'tuv' ? 'month' : 'date'}" value="${(k === 'tuv' ? S.rem?.tuv : v) || ''}" aria-label="${REM[k][0]}: Termin"></label>${v ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}</div>`;
+      return `<div class="remr${cls}">${remIco(k)}<span class="remt"><b>${REM[k][0]}</b><small>${n == null ? `Einmal eintragen – dann ${every}` : remTxt(n).replace('fällig in ', 'in ')}</small>${v ? `<em class="rems2">dann ${every}</em>` : ''}</span>
+      <label class="remp${v ? ' set' : ''}"><span>${v ? remDue(k).toLocaleDateString(EN ? 'en-GB' : 'de-DE', { month: 'short', year: 'numeric' }) : 'Monat'}</span>${v ? '' : '<i aria-hidden="true">+</i>'}<input id="rem-${k}" data-rem="${k}" type="month" value="${S.rem?.[k] || ''}" aria-label="${REM[k][0]}: Termin"></label>${v ? `<button type="button" class="rmx" data-remx="${k}" aria-label="${REM[k][0]} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>` : ''}${
+        k === 'oil'
+          ? `<div class="remiv"><span>Wie oft?</span>${segH(
+              'oilIv',
+              [
+                [6, '6 Mon.'],
+                [12, '1 Jahr'],
+                [18, '1,5 J.'],
+                [24, '2 Jahre'],
+              ],
+              remIv('oil')
+            )}</div>`
+          : ''
+      }</div>`;
     };
     openSheet(
       `<div class="remh"><i class="remhi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><h2>Erinnerungen</h2><p>Für ${esc(carName())} – kurz vorher erscheint ein Hinweis auf der Startseite.</p></div>
     <div class="rems">${Object.keys(REM).map(row).join('')}</div>
-    <p class="note">Reifen: rund um Ostern Sommerreifen, rund um Halloween Winterreifen – etwa 3 Wochen vorher kommt der Hinweis. Der TÜV rückt von selbst alle 2 Jahre weiter, der Ölwechsel nach „Erledigt“ um 1 Jahr.</p>`,
+    <p class="note">Reifen: rund um Ostern Sommerreifen, rund um Halloween Winterreifen – etwa 3 Wochen vorher kommt der Hinweis. TÜV und Ölwechsel nur einmal eintragen – danach rechnet die App selbst weiter: TÜV alle 2 Jahre, Öl so oft, wie du es oben einstellst.</p>`,
       'Erinnerungen'
     );
     const body = $('sheetBody');
@@ -9012,6 +9025,15 @@
       showRem();
     });
     body.addEventListener('click', e => {
+      const iv = e.target.closest('#oilIv button');
+      if (iv) {
+        S.rem = { ...(S.rem || {}), oilIv: +iv.dataset.v };
+        save();
+        renderQuick();
+        haptic();
+        showRem();
+        return;
+      }
       const b = e.target.closest('[data-remx]');
       if (!b) return;
       S.rem = { ...(S.rem || {}) };
