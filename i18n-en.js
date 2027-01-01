@@ -1138,6 +1138,13 @@
     'Einmal eintragen – dann alle 6 Monate': 'Enter once – then every 6 months',
     'Einmal eintragen – dann alle 1,5 Jahre': 'Enter once – then every 1.5 years',
     'Wie oft?': 'How often?',
+    'Wann war der letzte?': 'When was the last one?',
+    'nächster #': 'next #',
+    zuletzt: 'last',
+    Letzter: 'Last',
+    'Letzter Ölwechsel': 'Last oil change',
+    'Reifen: rund um Ostern Sommerreifen, rund um Halloween Winterreifen – etwa 3 Wochen vorher kommt der Hinweis. Beim TÜV den nächsten Termin eintragen, beim Öl den letzten Wechsel – danach rechnet die App selbst weiter: TÜV alle 2 Jahre, Öl so oft, wie du es oben einstellst.':
+      'Tyres: summer tyres around Easter, winter tyres around Halloween – you get a hint about 3 weeks before. For the MOT enter the next date, for oil the last change – the app then keeps counting: MOT every 2 years, oil as often as you set above.',
     '6 Mon.': '6 mo.',
     '1 Jahr': '1 year',
     '1,5 J.': '1.5 yrs',
