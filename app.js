@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.80';
+  const APP_VERSION = '2027-01-01.81';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -5396,12 +5396,12 @@
       bars = '',
       hint = '';
     if (v === 'good' || v === 'meh') {
-      hero = `<div class="tvh"><span class="tvl">${v === 'good' ? `${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}Lohnt sich – du sparst` : `${I('<path d="M12 7v6M12 17v.5"/>')}Teurer als die nächste`}</span>
-      <b class="tvn">${eur(Math.abs(save))}</b><span class="tvs">bei ${f0.format(L)} l gegenüber ${esc(tname(ref))} (${distTxt(ref)}), Anfahrt eingerechnet</span></div>`;
+      hero = `<div class="tvh"><span class="tvl">${v === 'good' ? `${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}Lohnt sich – du sparst` : `${I('<path d="M12 7v6M12 17v.5"/>')}Hier zahlst du mehr`}</span>
+      <b class="tvn">${v === 'good' ? '' : '+'}${eur(Math.abs(save))}</b><span class="tvs">${v === 'good' ? `Für ${f0.format(L)} l – die Anfahrt ist schon eingerechnet.` : `Für ${f0.format(L)} l inkl. Anfahrt – die nächste Tankstelle ist günstiger.`}</span></div>`;
       const mx = Math.max(tot, rtot) || 1,
-        bar = (n, val, me) =>
-          `<div class="tcr${me ? ' tme' : ''}"><span class="tcn">${n}</span><span class="tct"><i style="width:${Math.max(8, (val / mx) * 100).toFixed(1)}%"></i></span><b>${eur(val)}</b></div>`;
-      bars = `<div class="tcs">${bar('Hier', tot, true)}${bar(esc(tname(ref)), rtot, false)}</div>`;
+        bar = (n, sub, val, me) =>
+          `<div class="tcr${me ? ' tme' : ''}"><span class="tcn">${n}<small>${sub}</small></span><span class="tct"><i style="width:${Math.max(8, (val / mx) * 100).toFixed(1)}%"></i></span><b>${eur(val)}</b></div>`;
+      bars = `<div class="tcs">${bar('Hier', distTxt(r), tot, true)}${bar(esc(tname(ref)), `Nächste · ${distTxt(ref)}`, rtot, false)}</div>`;
     } else if (v === 'ref')
       hero = `<div class="tvh"><span class="tvl">${I('<path d="M20 4 4 11l7 2 2 7z"/>')}Vergleichsbasis</span><b class="tvn tvx">Nächste Tankstelle</b><span class="tvs">Mit ihr werden alle anderen verglichen.</span></div>`;
     // Einordnung als Infozeilen: lohnt sich die Entfernung, ab wie viel Litern

@@ -15187,3 +15187,47 @@ html.srch body:not(.mapmode) .sticky::before {
   color: var(--ink2);
   background: var(--fill);
 }
+
+/* ---------- Lohnt-sich-Kopf: ruhiger Untertitel, Entfernung an den Balken, Tipp als Karte ---------- */
+.tvs {
+  font-size: 14px;
+  font-weight: 500;
+}
+.tcs {
+  gap: 12px;
+}
+.tcr {
+  grid-template-columns: minmax(0, 96px) 1fr auto;
+}
+.tcn small {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tw {
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 11px 12px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  background: color-mix(in srgb, #ff9f0a 10%, var(--fill));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff9f0a 22%, transparent);
+}
+.tw svg {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(160deg, #ffc45c, #ff9f0a);
+  box-shadow: 0 4px 12px rgba(255, 159, 10, 0.3);
+}
+.tw b {
+  color: var(--ink);
+}

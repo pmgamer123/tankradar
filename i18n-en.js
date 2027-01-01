@@ -402,6 +402,11 @@
     // ---------- Lohnt-sich-Karte neu, Darstellung
     'Lohnt sich – du sparst': 'Worth it – you save',
     'Teurer als die nächste': 'Pricier than the nearest',
+    'Hier zahlst du mehr': 'You pay more here',
+    'Für # l – die Anfahrt ist schon eingerechnet.': 'For # l – the trip is already included.',
+    'Für # l inkl. Anfahrt – die nächste Tankstelle ist günstiger.':
+      'For # l incl. trip – the nearest station is cheaper.',
+    'Nächste · # km': 'Nearest · # km',
     'Pro Liter': 'Per litre',
     'Wie das iPhone': 'Like the iPhone',
     'Hell am Tag, dunkel am Abend – automatisch': 'Light by day, dark in the evening – automatically',
