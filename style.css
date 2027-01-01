@@ -14984,9 +14984,15 @@ html.dark .stky {
 
 /* Spartipp ganz oben (statt Begrüßung) */
 .sptop {
-  margin: 14px 0 2px;
+  position: relative;
+  z-index: 11;
+  margin: 14px 0 calc(4px - env(safe-area-inset-top));
   animation: cardUp 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .sptop[hidden] {
   display: none !important;
+}
+/* Ohne Spartipp: keine Lücke über der Suchleiste */
+#greet[hidden] + .sticky {
+  margin-top: calc(6px - env(safe-area-inset-top));
 }

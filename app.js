@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.73';
+  const APP_VERSION = '2027-01-01.74';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -8561,14 +8561,14 @@
   ];
   const tipDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY);
   function tipHTML() {
-    if (!S.onb || S.tipHide === tipDay()) return '';
+    if (!S.onb) return '';
     const i = (((tipDay() + (S.tipN || 0)) % STIPS.length) + STIPS.length) % STIPS.length,
       [c, ico, t, x, pct, ct] = STIPS[i],
       pr = st.avg || st.cheap || 1.75,
       L = S.liters || 40,
       share = pct === 'b' ? 0.3 / (S.cons || 7) : pct,
       sv = ct ? ct * L : share ? share * L * pr : 0;
-    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><b>${t}${sv >= 0.1 ? ` <em class="qts">≈ ${eur(sv)}</em>` : ''}</b><small>${x}</small></span><span class="qtb"><button type="button" class="qtn" data-tipn aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="qtx" data-tipx aria-label="Tipp für heute ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span></div>`;
+    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><b>${t}${sv >= 0.1 ? ` <em class="qts">≈ ${eur(sv)}</em>` : ''}</b><small>${x}</small></span><span class="qtb"><button type="button" class="qtn" data-tipn aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div>`;
   }
 
   /* ---------- Deine Top-Tankstellen (aus dem Tankbuch) ---------- */
@@ -10136,12 +10136,6 @@
   });
 
   $('greet').addEventListener('click', e => {
-    if (e.target.closest('[data-tipx]')) {
-      S.tipHide = tipDay();
-      save();
-      haptic();
-      return renderGreet();
-    }
     if (e.target.closest('[data-tipn]')) {
       S.tipN = (S.tipN || 0) + 1;
       save();
