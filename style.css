@@ -14837,6 +14837,10 @@ html.compact #list .st .sv {
   gap: 1px;
 }
 .qtip b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
   font-size: 14.5px;
   font-weight: 700;
 }
@@ -14846,13 +14850,12 @@ html.compact #list .st .sv {
   color: var(--ink2);
 }
 .qts {
-  margin-left: 4px;
+  white-space: nowrap;
   padding: 1px 7px;
   border-radius: 99px;
   font-style: normal;
   font-size: 12px;
   font-weight: 700;
-  vertical-align: 1px;
   color: #34c759;
   background: color-mix(in srgb, #34c759 14%, transparent);
 }

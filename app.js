@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.74';
+  const APP_VERSION = '2027-01-01.75';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -8506,7 +8506,7 @@
       '<path d="M6 7h12l-1 13H7z"/><path d="M9 7V4h6v3"/>',
       'Ballast raus',
       'Jede 100 kg im Kofferraum kosten rund 0,3 l auf 100 km.',
-      'b',
+      { l: 0.3 },
     ],
     [
       '#5856d6',
@@ -8558,6 +8558,176 @@
       'Offene Fenster bremsen bei hohem Tempo – dann lieber die Lüftung nutzen.',
       0.02,
     ],
+    [
+      '#ff9f0a',
+      '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+      'Leichtlauf-Öl',
+      'Leichtlauf-Motoröl, wenn dein Auto es erlaubt, verringert die Reibung im Motor.',
+      0.02,
+    ],
+    [
+      '#5856d6',
+      '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+      'Sparsame Reifen',
+      'Beim Reifenkauf aufs EU-Label achten: Klasse A rollt deutlich leichter als C.',
+      0.03,
+    ],
+    [
+      '#007aff',
+      '<circle cx="12" cy="12" r="8"/><path d="M12 12l4-3M8 16h8"/>',
+      'Tempomat nutzen',
+      'Gleichmäßig fahren spart – der Tempomat hält das Tempo für dich.',
+      0.03,
+    ],
+    [
+      '#34c759',
+      '<circle cx="13" cy="4.5" r="1.5"/><path d="M10 21l2-6 3 3v3M9 11l3-3 3 3 2 1M12 8l-1 5"/>',
+      'Kurze Wege ohne Auto',
+      'Unter 2 km lieber laufen oder radeln: Kalt braucht der Motor am meisten.',
+      null,
+    ],
+    [
+      '#ff3b30',
+      '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+      'Nicht nachdrücken',
+      'Nach dem ersten Klick der Zapfpistole aufhören – mehr passt nicht sinnvoll rein.',
+      null,
+    ],
+    [
+      '#ffcc00',
+      '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+      'Strom sparen',
+      'Heckscheibe und Sitzheizung aus, wenn nicht nötig – bis zu 0,2 l auf 100 km.',
+      { l: 0.2 },
+    ],
+    [
+      '#8e8e93',
+      '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+      'Filter wechseln',
+      'Ein verstopfter Luftfilter kostet Leistung – bei der Inspektion mitprüfen lassen.',
+      0.01,
+    ],
+    [
+      '#30b0c7',
+      '<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>',
+      'Reifen rechtzeitig wechseln',
+      'Winterreifen im Sommer haben mehr Rollwiderstand und kosten spürbar Sprit.',
+      0.03,
+    ],
+    [
+      '#ff9500',
+      '<rect x="3" y="11" width="8" height="5" rx="1.5"/><rect x="13" y="11" width="8" height="5" rx="1.5"/><path d="M5 16v2M9 16v2M15 16v2M19 16v2"/>',
+      'Staus umfahren',
+      'Stop-and-go kostet viel Sprit – vor der Fahrt kurz die Verkehrslage prüfen.',
+      null,
+    ],
+    [
+      '#af52de',
+      '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a4.5 4.5 0 0 1 6-4"/>',
+      'Fahrgemeinschaft',
+      'Zu zweit zur Arbeit? Teilt ihr die Kosten, zahlt jeder nur die Hälfte.',
+      null,
+    ],
+    [
+      '#007aff',
+      '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+      'Rabatte eintragen',
+      'Tankkarte oder App-Rabatt? In den Einstellungen eintragen – Tankradar rechnet mit.',
+      null,
+      0.02,
+    ],
+    [
+      '#ff3b30',
+      '<path d="M8 3 5 21M16 3l3 18M12 5v3M12 11v3M12 17v3"/>',
+      'Nicht an der Autobahn',
+      'An der Autobahn ist Sprit oft 30–40 ct/l teurer – lieber kurz abfahren.',
+      null,
+      0.3,
+    ],
+    [
+      '#34c759',
+      '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+      'Freie Tankstellen',
+      'Freie Tankstellen sind oft günstiger als die großen Marken.',
+      null,
+    ],
+    [
+      '#5e5ce6',
+      '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l-3-5"/>',
+      'Nicht auf Reserve warten',
+      'Mit halbvollem Tank kannst du auf einen guten Preis warten.',
+      null,
+    ],
+    [
+      '#ff9f0a',
+      '<path d="M4 18 10 12l4 4 6-8"/><path d="M15 8h5v5"/>',
+      'Zügig beschleunigen',
+      'Zügig Gas geben und früh hochschalten ist sparsamer als lange im kleinen Gang.',
+      0.03,
+    ],
+    [
+      '#30b0c7',
+      '<path d="M3 19l7-10 4 5 3-3 4 8z"/>',
+      'Bergab im Gang rollen',
+      'Bergab eingekuppelt rollen: Dann spritzt der Motor gar keinen Sprit ein.',
+      0.02,
+    ],
+    [
+      '#8e8e93',
+      '<path d="M14.5 5.5a4 4 0 0 0 5 5L12 18l-3 3-3-3 3-3 7.5-7.5a4 4 0 0 1-2-2z"/>',
+      'Auto warten lassen',
+      'Zündkerzen, Filter und Öl in Ordnung – ein gewartetes Auto verbraucht weniger.',
+      0.02,
+    ],
+    [
+      '#007aff',
+      '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+      'Erst lüften, dann kühlen',
+      'Im heißen Auto erst kurz lüften, dann die Klima an – kühlt schneller.',
+      null,
+    ],
+    [
+      '#af52de',
+      '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+      'Reifendruck bei Gepäck',
+      'Voll beladen? Reifendruck auf „beladen“ erhöhen – steht im Tankdeckel.',
+      0.01,
+    ],
+    [
+      '#34c759',
+      '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l7-7"/>',
+      'Start-Stopp an lassen',
+      'Die Start-Stopp-Automatik nicht abschalten – in der Stadt spart sie spürbar.',
+      0.03,
+    ],
+    [
+      '#30d158',
+      '<path d="M12 21v-7M12 14c-4 0-7-3-7-8 4 0 7 3 7 8zM12 14c0-4 3-7 8-7 0 4-3 7-8 7z"/>',
+      'Eco-Modus',
+      'Der Eco-Fahrmodus macht das Gaspedal sanfter und schaltet früher.',
+      0.03,
+    ],
+    [
+      '#ff9500',
+      '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+      'Vor den Ferien tanken',
+      'Vor Feiertagen und Ferien steigen die Preise oft – früher tanken.',
+      null,
+    ],
+    [
+      '#007aff',
+      '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+      'Blick über die Grenze',
+      'Nahe der Grenze? In Tschechien und Österreich ist es oft günstiger.',
+      null,
+    ],
+    [
+      '#5e5ce6',
+      '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+      'Nicht nach 22 Uhr',
+      'Spät abends steigen die Preise meist wieder – lieber vorher tanken.',
+      null,
+    ],
   ];
   const tipDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY);
   function tipHTML() {
@@ -8566,9 +8736,9 @@
       [c, ico, t, x, pct, ct] = STIPS[i],
       pr = st.avg || st.cheap || 1.75,
       L = S.liters || 40,
-      share = pct === 'b' ? 0.3 / (S.cons || 7) : pct,
+      share = pct && pct.l ? pct.l / (S.cons || 7) : pct,
       sv = ct ? ct * L : share ? share * L * pr : 0;
-    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><b>${t}${sv >= 0.1 ? ` <em class="qts">≈ ${eur(sv)}</em>` : ''}</b><small>${x}</small></span><span class="qtb"><button type="button" class="qtn" data-tipn aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div>`;
+    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><b><span>${t}</span>${sv >= 0.1 ? `<em class="qts">≈ ${eur(sv).replace(' ', '\u00a0')}</em>` : ''}</b><small>${x}</small></span><span class="qtb"><button type="button" class="qtn" data-tipn aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span></div>`;
   }
 
   /* ---------- Deine Top-Tankstellen (aus dem Tankbuch) ---------- */
