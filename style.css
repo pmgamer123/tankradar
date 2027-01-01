@@ -15279,3 +15279,15 @@ html.srch body:not(.mapmode) .sticky::before {
   padding: 6px 14px;
   text-align: center;
 }
+
+/* Tschechien: alter Höchstpreis (für heute keiner veröffentlicht) */
+.capn.old,
+.capl.old,
+.cold,
+.dprice .cold {
+  color: #ff9f0a !important;
+}
+.capb.old b,
+.capb.old svg {
+  color: #ff9f0a;
+}

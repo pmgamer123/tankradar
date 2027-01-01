@@ -1138,6 +1138,15 @@
     'Einmal eintragen – dann alle 6 Monate': 'Enter once – then every 6 months',
     'Einmal eintragen – dann alle 1,5 Jahre': 'Enter once – then every 1.5 years',
     'Wie oft?': 'How often?',
+    'spart ca.': 'saves approx.',
+    'Alter Höchstpreis vom #': 'Old maximum price from #',
+    'kann jetzt höher sein': 'may be higher now',
+    'vom # – kann höher sein': 'from # – may be higher',
+    'alter Höchstpreis': 'old max. price',
+    'Alter Höchstpreis vom # – seitdem gibt es keinen neuen, der Preis kann jetzt höher sein':
+      'Old maximum price from # – there is no newer one, the price may be higher now',
+    'Mit altem Höchstpreis vom # gerechnet – kann jetzt teurer sein':
+      'Calculated with the old maximum price from # – may be more expensive now',
     'Gilt für alle Sorten und auch beim Planen einer Strecke – nur nicht in Tschechien, dort zählt immer der normale Preis ohne Karte. In der Detailansicht steht der Rabatt direkt beim Preis.':
       'Applies to all fuels and when planning a route – except in Czechia, where the normal price without a card always counts. The detail view shows the discount right next to the price.',
     'Wann war der letzte?': 'When was the last one?',

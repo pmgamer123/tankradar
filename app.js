@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.86';
+  const APP_VERSION = '2027-01-01.87';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -1398,6 +1398,13 @@
     return k ? { max: D[k], day: k, today: k === today } : null;
   };
   const czCap = () => czCapDay()?.max || null;
+  // Kein Höchstpreis für heute (z. B. Regel ausgelaufen): alter Wert bleibt stehen, aber mit Warnung
+  const czOld = () => {
+    const c = czCapDay();
+    return c && c.day < czDay()
+      ? new Date(c.day + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' })
+      : '';
+  };
   const czDayLbl = () => {
     const c = czCapDay();
     if (!c) return '';
@@ -3955,7 +3962,7 @@
         : r.isRef
           ? '<span class="sv2 ref">nächste Tankstelle</span>'
           : r.save > 0.005
-            ? `<span class="sv2">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+            ? `<span class="sv2">${isCap(r) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(r.save)}</span>`
             : `<span class="sv2 bad">${eur(-r.save)} teurer</span>`;
       card =
         head +
@@ -4042,7 +4049,7 @@
       : r.isRef
         ? '<span class="xsv ref">nächste Tankstelle</span>'
         : r.save > 0.005
-          ? `<span class="xsv">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+          ? `<span class="xsv">${isCap(r) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(r.save)}</span>`
           : `<span class="xsv bad">${eur(-r.save)} teurer</span>`;
   function xMain(r) {
     const o = openInfo(r);
@@ -4289,7 +4296,7 @@
           ) => `<div class="rti ${i === 0 ? 'top1' : ''}"><div class="tp">${logo(title(c))}<div class="who"><b>${esc(tname(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b>
         <span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}${R != null && !reach(c) ? ' · <span style="color:var(--bad)">nicht mehr in Reichweite</span>' : bestReach && c === bestReach ? ' · <span style="color:var(--good)">günstigste in Reichweite</span>' : ''}</span>
         <span>${esc(addr(c))} ${ohSpan(c)}</span></div>
-        <div class="rt"><div class="pr">${priceTag({ ...c, cap: c.cap })}</div>${c.save > 0.005 ? `<span class="sv good">${isCap(c) ? 'spart mind.' : 'spart'} ${eur(c.save)}</span>` : `<span class="sv bad">+${eur(-c.save)}</span>`}</div></div>
+        <div class="rt"><div class="pr">${priceTag({ ...c, cap: c.cap })}</div>${c.save > 0.005 ? `<span class="sv good">${isCap(c) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(c.save)}</span>` : `<span class="sv bad">+${eur(-c.save)}</span>`}</div></div>
         <div class="acts"><a class="btn pri" href="${gm(c)}" target="_blank" rel="noopener">Route mit Stopp</a><a class="btn" href="${navUrl(c)}" target="_blank" rel="noopener">${NAVS[S.nav] || 'Apple Karten'}</a></div></div>`
         )
         .join('')}
@@ -4361,7 +4368,7 @@
             : r.save == null
               ? ''
               : r.save > 0.005
-                ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+                ? `<span class="hsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${isCap(r) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(r.save)}</span>`
                 : `<span class="hsv bad">+${eur(-r.save)}</span>`;
     const m = heroMsg(
       x,
@@ -4369,7 +4376,7 @@
       st.rows.find(q => q.isRef),
       st.avg
     );
-    return `<div class="hbx"><div class="hbl">${isCap(r) ? `<span class="capb">${CAPI}<span><b>Höchstpreis vom Staat</b><small>vor Ort meist günstiger</small></span></span>` : `<span class="hfl">${FUEL[S.fuel]}${r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span>`}<div class="hpr">${isCap(r) ? `<span class="hbis">${EN ? 'max.' : 'bis'}</span>` : ''}${price(r.p)}</div>${sv}</div>
+    return `<div class="hbx"><div class="hbl">${isCap(r) ? `<span class="capb${czOld() ? ' old' : ''}">${CAPI}<span>${czOld() ? `<b>Alter Höchstpreis vom ${czOld()}</b><small>kann jetzt höher sein</small>` : '<b>Höchstpreis vom Staat</b><small>vor Ort meist günstiger</small>'}</span></span>` : `<span class="hfl">${FUEL[S.fuel]}${r.dc ? ` · inkl. −${f1.format(r.dc * 100)} ct` : ''}</span>`}<div class="hpr">${isCap(r) ? `<span class="hbis">${EN ? 'max.' : 'bis'}</span>` : ''}${price(r.p)}</div>${sv}</div>
     <a class="hgo" href="${navUrl(r)}" target="_blank" rel="noopener"><span>Los</span>${GOSVG}</a></div>
     <div class="hinf"><i class="hii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HMI[x.k] || HMI.next}</svg></i><div class="hit">${m}</div><button type="button" class="hshr" data-hshare="${esc(r.id)}" aria-label="${EN ? 'Share deal' : 'Deal als Bild teilen'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>`;
   }
@@ -4497,7 +4504,7 @@
     return r.isRef
       ? `<span class="sv ref">nächste</span>`
       : r.save > 0.005
-        ? `<span class="sv good">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+        ? `<span class="sv good">${isCap(r) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(r.save)}</span>`
         : `<span class="sv bad">+${eur(-r.save)}</span>`;
   }
   // Startkarte, wenn keine Tankstelle passt: Grund nennen und den nächsten Schritt anbieten
@@ -4887,13 +4894,17 @@
           const tags =
             (st.best && r.id === st.best.id ? '<span class="tag best">Bester Deal</span>' : '') +
             (r.p === st.cheap && !isCap(r) ? '<span class="tag cheap">Günstigste</span>' : '') +
-            (isCap(r) ? `<span class="capn">${CAPI}vor Ort oft günstiger</span>` : '') +
+            (isCap(r)
+              ? czOld()
+                ? `<span class="capn old">${CAPI}vom ${czOld()} – kann höher sein</span>`
+                : `<span class="capn">${CAPI}vor Ort oft günstiger</span>`
+              : '') +
             (st.goal && r.p <= st.goal + 1e-9 ? '<span class="tag goal">Zielpreis</span>' : '') +
             (S.likeB[bk(r)] ? '<span class="tag like">♥ Lieblingsmarke</span>' : '');
           return `<li><button type="button" class="st g" data-id="${esc(r.id)}">${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}${S.favs[r.id] ? '<span class="star" aria-label="Favorit">★</span>' : ''}</div>${(a => (a ? `<div class="ad">${esc(a)}</div>` : ''))(listAddr(r))}
       <div class="meta"><span>${distTxt(r)}</span></div>${ohSpan(r) || tags ? `<div class="ohrow">${ohSpan(r).replace('· ', '')}${tags}</div>` : ''}</div>
-      <div class="rt">${isCap(r) ? '<span class="capl">Höchstpreis</span>' : ''}<div class="prl">${trendArrow(r)}<div class="pr">${priceTag(r)}</div></div>${sv}</div></button></li>`;
+      <div class="rt">${isCap(r) ? `<span class="capl${czOld() ? ' old' : ''}">${czOld() ? 'alter Höchstpreis' : 'Höchstpreis'}</span>` : ''}<div class="prl">${trendArrow(r)}<div class="pr">${priceTag(r)}</div></div>${sv}</div></button></li>`;
         })
         .join('');
     const lk =
@@ -5041,7 +5052,7 @@
     <div class="dhero bc" id="dHero" style="${heroStyle(title(r))}"><div class="dvh"><div class="dlg">${logo(title(r), 'lg')}${r.at ? `<span class="dfl" title="Österreich">${FLG('at')}</span>` : r.cz ? `<span class="dfl" title="Tschechien">${FLG('cz')}</span>` : ''}</div><div class="t"><h2>${esc(title(r))}</h2><p>${esc(addr(r))}</p></div></div>
     <div class="pills dmeta">${open}<span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-5.5h7.4l1.8 5.5"/><circle cx="8" cy="18.5" r="1.4"/><circle cx="16" cy="18.5" r="1.4"/></svg>${way2}</span></div>
     <div class="dvp dprice">
-      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? '<em>Amtlicher Höchstpreis</em>' : tr ? trTxt : st.at ? `<em class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Stand ${ago(st.at)}</em>` : ''}</small></div>
+      <div class="main"><span class="dpl">${FUEL[S.fuel]}</span><b>${r[S.fuel] ? price(r[S.fuel] - (r.dc || 0)) : '–'}</b><small>${r.dc ? `<em class="ddc">inkl. −${f1.format(r.dc * 100)} ct Rabatt</em>` : r.cz && r.cap?.[S.fuel] ? (czOld() ? `<em class="cold">Alter Höchstpreis vom ${czOld()} – seitdem gibt es keinen neuen, der Preis kann jetzt höher sein</em>` : '<em>Amtlicher Höchstpreis</em>') : tr ? trTxt : st.at ? `<em class="dtr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Stand ${ago(st.at)}</em>` : ''}</small></div>
       <div class="oth">${others.map(f => `<button type="button" data-f="${f}" ${r[f] ? '' : 'disabled'}><span>${FUEL[f]}</span><b>${r[f] ? capP(f) : '–'}</b><i class="chev" aria-hidden="true">›</i></button>`).join('')}</div>
     </div>
     <div class="dva">
@@ -5457,7 +5468,7 @@
       <div class="tot"><span>Gesamtkosten</span><span>${eur(tot)}</span></div>
       <div><span>Pro Liter mit Anfahrt</span><span>${f3.format(tot / L)} €</span></div>
       ${!ref || r.isRef ? '' : `<div><span>Zum Vergleich<small>${esc(tname(ref))} · ${f3.format(ref.p)} €/l</small></span><span>${eur(rtot)}</span></div>`}
-      ${isCap(r) ? '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>' : ''}
+      ${isCap(r) ? (czOld() ? `<div><span>Mit altem Höchstpreis vom ${czOld()} gerechnet – kann jetzt teurer sein</span><span></span></div>` : '<div><span>Mit Höchstpreis gerechnet – echte Ersparnis meist höher</span><span></span></div>') : ''}
     </div>`;
     return `<div class="tvw" data-v="${v}">${hero}${bars}${tiles}
     <div class="tk"><div><small>Gesamt</small><b>${eur(tot)}</b></div><div><small>Pro Liter</small><b>${f3.format(tot / L)} €</b></div><div><small>Anfahrt</small><b>${eur(r.trip ?? 0)}</b></div></div>
@@ -5747,8 +5758,14 @@
       'Tschechien',
       'Finanzministerium ČR · OpenStreetMap',
       EN
-        ? 'The government sets a <b>maximum price</b> every day. On site it is often a little cheaper – you can enter the real price at the station yourself.'
-        : 'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Vor Ort ist es oft etwas günstiger – den echten Preis kannst du bei der Tankstelle selbst eintragen.',
+        ? 'The government sets a <b>maximum price</b> every day. It applies to the normal price without a club card – on site it is often a little cheaper.' +
+            (czOld()
+              ? ` <b class="cold">There is no new maximum price for today – the last one is from ${czOld()}, prices may now be higher.</b>`
+              : '')
+        : 'Der Staat legt jeden Tag einen <b>Höchstpreis</b> fest. Er gilt für den normalen Preis ohne Clubkarte – vor Ort ist es oft etwas günstiger.' +
+            (czOld()
+              ? ` <b class="cold">Für heute gibt es keinen neuen Höchstpreis – der letzte ist vom ${czOld()}, die Preise können jetzt höher sein.</b>`
+              : ''),
       'cz',
       S.cz !== false,
       `${cap ? `<div class="lcap"><div><span>Benzin max.</span><b>${kc(cap.benzin)} Kč</b><small>≈ ${price(cap.benzin / CZ.rate)} €</small></div><div><span>Diesel max.</span><b>${kc(cap.nafta)} Kč</b><small>≈ ${price(cap.nafta / CZ.rate)} €</small></div></div><p class="lsm">${czD ? `Höchstpreis ${czD} · ` : ''}1 € = ${kc(CZ.rate)} Kč (EZB)</p>` : ''}<div class="lft">${stat(nCz, S.cz !== false, nearCZ(S.pos))}</div>`
@@ -8218,7 +8235,7 @@
     ${
       b
         ? `<a class="mbig g" href="${navUrl(b)}" target="_blank" rel="noopener"><span class="mk">${st.best && b === st.best ? 'Bester Deal' : 'Am besten'}</span><div class="mrow">${logo(title(b), 'lg')}<div><b>${esc(tname(b))}</b><small>${distTxt(b)}</small></div></div>
-      <div class="mpr"><b>${priceTag(b)}</b>${b.save > 0.005 ? `<em>${isCap(b) ? 'spart mind.' : 'spart'} ${eur(b.save)}</em>` : ''}</div><span class="mgo">Los ${GOSVG}</span></a>
+      <div class="mpr"><b>${priceTag(b)}</b>${b.save > 0.005 ? `<em>${isCap(b) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(b.save)}</em>` : ''}</div><span class="mgo">Los ${GOSVG}</span></a>
       ${alt.map(([k, r]) => `<a class="malt g" href="${navUrl(r)}" target="_blank" rel="noopener"><span>${k}</span><b>${esc(tname(r))}</b><em>${priceTag(r)}</em></a>`).join('')}`
         : `<div class="mbig g mld"><span class="spin"></span>${st.loading ? 'Preise werden geladen …' : 'Noch keine Tankstellen'}</div>`
     }
@@ -9433,7 +9450,7 @@
               : r.isRef
                 ? `<span class="sv ref">nächste</span>`
                 : r.save > 0.005
-                  ? `<span class="sv good">${isCap(r) ? 'spart mind.' : 'spart'} ${eur(r.save)}</span>`
+                  ? `<span class="sv good">${isCap(r) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(r.save)}</span>`
                   : `<span class="sv bad">+${eur(-r.save)}</span>`;
           return `<li class="${edit ? 'fe' : ''}">${edit ? `<button type="button" class="rm" data-rm="${esc(r.id)}" aria-label="${esc(tname(r))} entfernen">−</button>` : ''}<button type="button" class="st g" data-id="${esc(r.id)}" ${r.missing ? 'data-missing="1"' : ''}>${logo(title(r))}
       <div class="mid"><div class="nm"><span class="nmt">${esc(title(r))}</span>${flag(r)}</div>${listAddr(r) ? `<div class="ad">${esc(listAddr(r))}</div>` : ''}
@@ -9933,7 +9950,7 @@
     card.innerHTML = `<div class="xhead"><span class="lbl">${tag} · ${i + 1} von ${n}</span><span class="xnav"><span class="xcap">${nav(-1, 'Vorherige', i === 0)}<i aria-hidden="true"></i>${nav(1, 'Nächste', i === n - 1)}</span><button type="button" class="xpv x" id="mcX" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></div>
     <div class="xmain">${logo(title(c), 'lg')}<div class="who"><b>${esc(tname(c))}${c.at ? ' · AT' : c.cz ? ' · CZ' : ''}</b><span>bei km ${f0.format(c.rk)} · ${c.det ? `+${f0.format(Math.round(c.mins))} Min Umweg` : 'direkt an der Strecke'}</span>${out ? '<span class="xoh no">Nicht mehr in Reichweite</span>' : ''}</div></div>
     <div class="rtbar" aria-hidden="true"><i style="width:${prog}%"></i><b style="left:${prog}%"></b><span>Start</span><span>${esc(R.dest.label)}</span></div>
-    <div class="xbot"><div class="xl"><div class="xpr">${priceTag(c)}</div>${c.save > 0.005 ? `<span class="xsv">${isCap(c) ? 'spart mind.' : 'spart'} ${eur(c.save)}</span>` : `<span class="xsv bad">${eur(-c.save)} teurer</span>`}</div><div class="xbtns"><a class="xgo" href="${gm}" target="_blank" rel="noopener">Stopp${GOSVG}</a></div></div>`;
+    <div class="xbot"><div class="xl"><div class="xpr">${priceTag(c)}</div>${c.save > 0.005 ? `<span class="xsv">${isCap(c) ? (czOld() ? 'spart ca.' : 'spart mind.') : 'spart'} ${eur(c.save)}</span>` : `<span class="xsv bad">${eur(-c.save)} teurer</span>`}</div><div class="xbtns"><a class="xgo" href="${gm}" target="_blank" rel="noopener">Stopp${GOSVG}</a></div></div>`;
     card.hidden = false;
     declutter();
     if (!keep) mapFocus(c);
