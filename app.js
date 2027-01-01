@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.71';
+  const APP_VERSION = '2027-01-01.73';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -7907,52 +7907,17 @@
     });
   }
 
-  /* ---------- Begrüßung auf der Startseite ---------- */
+  /* ---------- Ganz oben auf der Startseite: Spartipp (statt Begrüßung) ---------- */
   function renderGreet() {
     const el = $('greet');
     if (!el) return;
-    if (!S.pos || !st.rows.length || (st.loading && !st.at) || (S.tab && S.tab !== 'start')) {
-      el.hidden = true;
-      return;
-    }
-    const h = new Date().getHours(),
-      hi = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht';
-    const k = FI[S.fuel] + 3,
-      now = Date.now();
-    const pts = st.demo
-      ? []
-      : HIST.area
-          .filter(
-            a => a[k] > 0 && a[0] > now - 7 * DAY && a[0] < now - 3600e3 && hav(a[1], a[2], S.pos.lat, S.pos.lng) < 15
-          )
-          .map(a => a[k]);
-    let mood = 'mid',
-      txt;
-    const own = st.rows.filter(r => !r.cz && r.dist <= S.rad),
-      cheapN = own.length ? Math.min(...own.map(r => r.p + (r.dc || 0))) : null;
-    if (pts.length >= 6 && cheapN) {
-      const avg = pts.reduce((a, b) => a + b, 0) / pts.length,
-        d = cheapN - avg;
-      mood = d < -0.01 ? 'lo' : d > 0.01 ? 'hi' : 'mid';
-      txt =
-        mood === 'lo'
-          ? `${FUEL[S.fuel]} ist gerade <b>${ctTxt(-d)} günstiger</b> als im Wochenschnitt.`
-          : mood === 'hi'
-            ? `${FUEL[S.fuel]} ist gerade <b>${ctTxt(d)} teurer</b> als im Wochenschnitt${h < 18 ? ' – abends wird’s oft günstiger' : ''}.`
-            : `${FUEL[S.fuel]} kostet gerade so viel wie üblich.`;
-    } else txt = `Hier sind die günstigsten Tankstellen in deiner Nähe.`;
-    const ico =
-      h >= 5 && h < 11
-        ? '<circle cx="12" cy="15" r="4"/><path d="M12 5v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 15h2M19 15h2M3 19h18"/>'
-        : h >= 11 && h < 17
-          ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
-          : '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>';
-    const html = `<span class="gri ${mood}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></span><p><b>${hi}.</b> ${txt}</p>`;
+    const html = S.tab && S.tab !== 'start' ? '' : tipHTML();
+    el.className = 'sptop';
     if (el._h !== html) {
       el.innerHTML = html;
       el._h = html;
     }
-    el.hidden = false;
+    el.hidden = !html;
   }
 
   /* ---------- Wischgesten in der Liste: links = Favorit, rechts = Route ---------- */
@@ -8603,7 +8568,7 @@
       L = S.liters || 40,
       share = pct === 'b' ? 0.3 / (S.cons || 7) : pct,
       sv = ct ? ct * L : share ? share * L * pr : 0;
-    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><small class="qtl">Spartipp</small><b>${t}</b><small>${x}</small>${sv >= 0.1 ? `<em class="qts">spart bei dir ≈ ${eur(sv)} pro Tankfüllung</em>` : ''}<button type="button" class="qtn" data-tipn>Nächster Tipp ›</button></span><button type="button" class="qtx" data-tipx aria-label="Tipp für heute ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`;
+    return `<div class="qtip g"><i class="qwi" style="background:${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></i><span><b>${t}${sv >= 0.1 ? ` <em class="qts">≈ ${eur(sv)}</em>` : ''}</b><small>${x}</small></span><span class="qtb"><button type="button" class="qtn" data-tipn aria-label="Nächster Tipp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="qtx" data-tipx aria-label="Tipp für heute ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span></div>`;
   }
 
   /* ---------- Deine Top-Tankstellen (aus dem Tankbuch) ---------- */
@@ -8638,7 +8603,6 @@
       ([k, n]) =>
         `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
-    H.push(tipHTML());
     el.innerHTML = H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
   }
@@ -10171,19 +10135,21 @@
     if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet();
   });
 
-  $('quick').addEventListener('click', e => {
+  $('greet').addEventListener('click', e => {
     if (e.target.closest('[data-tipx]')) {
       S.tipHide = tipDay();
       save();
       haptic();
-      return renderQuick();
+      return renderGreet();
     }
     if (e.target.closest('[data-tipn]')) {
       S.tipN = (S.tipN || 0) + 1;
       save();
       haptic();
-      return renderQuick();
+      renderGreet();
     }
+  });
+  $('quick').addEventListener('click', e => {
     const d = e.target.closest('[data-remok]');
     if (d) {
       remDone(d.dataset.remok);
@@ -10438,8 +10404,13 @@
     const away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = 0;
     // Nur nachfragen, wenn iOS den Standort in dieser Sitzung schon freigegeben hat – sonst kein Extra-Fenster
-    if (st.geoOk && S.locMode !== 'tap' && (S.pos?.gps || away > 30 * 60e3)) locate(true);
-    else if (st.at && Date.now() - st.at > 5 * 60 * 1000) loadStations(true);
+    // Zurück in der App: so oft neu laden, wie in den Einstellungen gewählt (iOS hält die App im Hintergrund an)
+    const m = S.refMin ?? 10,
+      old = !!(m && st.at && Date.now() - st.at > m * 60e3);
+    if (st.geoOk && S.locMode !== 'tap' && (S.pos?.gps || away > 30 * 60e3)) {
+      if (old) st.forceNext = true;
+      locate(true);
+    } else if (old) loadStations(true);
   });
   addEventListener('offline', () => {
     toast('Offline – du siehst die zuletzt geladenen Preise');
@@ -10458,12 +10429,14 @@
       m &&
       document.visibilityState === 'visible' &&
       apiKey() &&
+      S.pos &&
       st.at &&
+      !st.loading &&
       Date.now() - st.at > m * 60 * 1000 &&
-      !sheet.classList.contains('on')
+      sheet.dataset.mode !== 'setup'
     )
       loadStations(true);
-  }, 60 * 1000);
+  }, 20 * 1000);
   setInterval(() => {
     if (document.visibilityState === 'visible') {
       renderTip();
