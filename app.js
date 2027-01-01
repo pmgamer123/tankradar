@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.65';
+  const APP_VERSION = '2027-01-01.66';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -187,7 +187,9 @@
     if (actx.state !== 'running') actx.resume?.().catch(() => {});
     return actx;
   }
-  let tickT = 0;
+  let tickT = 0,
+    tickBuf = null;
+  // Klick wie die iPhone-Tastatur: ganz kurzes, gefiltertes Rauschen. Erfolg: zwei weiche Glockentöne.
   function tick(kind) {
     const now = Date.now();
     if (now - tickT < 60) return;
@@ -195,19 +197,46 @@
     try {
       const c = sndCtx();
       if (!c) return;
-      const o = c.createOscillator(),
-        g = c.createGain(),
-        t = c.currentTime + 0.005;
-      o.type = kind === 'ok' ? 'sine' : 'triangle';
-      o.frequency.setValueAtTime(kind === 'ok' ? 880 : 1700, t);
-      if (kind === 'ok') o.frequency.setValueAtTime(1320, t + 0.07);
-      else o.frequency.exponentialRampToValueAtTime(900, t + 0.03);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(kind === 'ok' ? 0.12 : 0.18, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'ok' ? 0.2 : 0.045));
-      o.connect(g).connect(c.destination);
-      o.start(t);
-      o.stop(t + 0.22);
+      const t = c.currentTime + 0.003,
+        out = c.createGain();
+      out.connect(c.destination);
+      if (kind === 'ok') {
+        out.gain.value = 0.9;
+        [
+          [1318.5, 0, 0.055],
+          [1975.5, 0.075, 0.045],
+        ].forEach(([f, d, v]) => {
+          const o = c.createOscillator(),
+            g = c.createGain();
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + d);
+          g.gain.exponentialRampToValueAtTime(v, t + d + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.38);
+          o.connect(g).connect(out);
+          o.start(t + d);
+          o.stop(t + d + 0.4);
+        });
+        return;
+      }
+      if (!tickBuf) {
+        const n = Math.round(c.sampleRate * 0.012);
+        tickBuf = c.createBuffer(1, n, c.sampleRate);
+        const d = tickBuf.getChannelData(0);
+        for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.exp(-k / (n * 0.16));
+      }
+      const src = c.createBufferSource(),
+        hp = c.createBiquadFilter(),
+        bp = c.createBiquadFilter();
+      src.buffer = tickBuf;
+      hp.type = 'highpass';
+      hp.frequency.value = 900;
+      bp.type = 'peaking';
+      bp.frequency.value = 3200;
+      bp.gain.value = 6;
+      out.gain.value = 0.32;
+      src.connect(hp).connect(bp).connect(out);
+      src.start(t);
     } catch {}
   }
   const sndUnlock = () => {
@@ -8276,20 +8305,6 @@
     });
   }
 
-  /* ---------- Auf dem Weg nach Hause / zur Arbeit ---------- */
-  function wayBtns() {
-    const P = S.places || {},
-      me0 = S.pos;
-    if (!me0) return '';
-    return ['home', 'work']
-      .filter(k => P[k] && hav(me0.lat, me0.lng, P[k].lat, P[k].lng) > 2)
-      .map(
-        k =>
-          `<button type="button" class="qway g" data-way="${k}"><i class="qwi" style="background:${k === 'home' ? '#ff9500' : '#5856d6'}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${k === 'home' ? '<path d="M4 11 12 4l8 7M6 10v10h12V10"/>' : '<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2"/>'}</svg></i><span><b>${k === 'home' ? (EN ? 'On the way home' : 'Auf dem Weg nach Hause') : EN ? 'On the way to work' : 'Auf dem Weg zur Arbeit'}</b><small>${EN ? 'Best station along the route' : 'Beste Tankstelle an der Strecke'} · ${km(hav(me0.lat, me0.lng, P[k].lat, P[k].lng) * (S.factor || 1.3))}</small></span><i class="chev" aria-hidden="true"></i></button>`
-      )
-      .join('');
-  }
-
   /* ---------- Auto-Erinnerungen (TÜV, Öl, Reifen) ---------- */
   const REM = {
     tuv: [
@@ -8368,8 +8383,7 @@
       ([k, n]) =>
         `<div class="qrem g${n < 0 ? ' late' : ''}">${remIco(k)}<span><b>${REM[k][0]} ${remTxt(n).replace('fällig in ', 'in ')}</b><small>${remDate(k)}</small></span><button type="button" class="pillbtn" data-remok="${k}">${EN ? 'Done' : 'Erledigt'}</button></div>`
     );
-    const w = S.tab === 'start' || !S.tab ? wayBtns() : '';
-    el.innerHTML = H.join('') + w;
+    el.innerHTML = H.join('');
     el.hidden = !el.innerHTML || (S.tab && S.tab !== 'start');
   }
   function showRem() {
@@ -9890,13 +9904,6 @@
   });
 
   $('quick').addEventListener('click', e => {
-    const w = e.target.closest('[data-way]');
-    if (w) {
-      haptic();
-      const P = S.places || {};
-      showRoute(P[w.dataset.way]);
-      return;
-    }
     const d = e.target.closest('[data-remok]');
     if (d) {
       remDone(d.dataset.remok);
