@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.90';
+  const APP_VERSION = '2027-01-01.92';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -129,7 +129,7 @@
   if (!FRESH && !S.onb) S.onb = 1;
   // Mehrere Autos: das aktive Auto spiegelt Verbrauch, Tank, Menge, Sprit und Tankstand
   const CARC = ['#ff9500', '#007aff', '#34c759', '#ff2d55', '#5856d6', '#30b0c7'];
-  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL', 'rem', 'acost'];
+  const CARK = ['cons', 'tank', 'liters', 'fuel', 'level', 'autoL', 'rem'];
   // Tankstand bestimmt die Tankmenge nicht mehr: alte automatische Menge zurücksetzen
   const unAuto = o => {
     if (o && o.autoL) {
@@ -3739,281 +3739,6 @@
           .join('')}<span>${n} von ${L.length} Abzeichen ›</span></div>`
       : `<div class="bgrid">${L.map(b => `<div class="${b[4] ? 'on' : ''}">${BI(b)}<b>${esc(b[2])}</b><small>${esc(b[3])}</small></div>`).join('')}</div>`;
   }
-  /* ---------- Tankquittung fotografieren ---------- */
-  // Texterkennung (Tesseract) läuft komplett auf dem Gerät – wird erst beim ersten Scan geladen (ca. 9 MB)
-  let OCR = null;
-  const vurl = p => new URL('vendor/tesseract/' + p, location.href).href;
-  const simdOK = () => {
-    try {
-      return WebAssembly.validate(
-        new Uint8Array([
-          0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11,
-        ])
-      );
-    } catch {
-      return false;
-    }
-  };
-  function ocrLoad(log) {
-    if (OCR) return OCR;
-    OCR = new Promise((ok, bad) => {
-      const sc = document.createElement('script');
-      sc.src = vurl('tesseract.min.js');
-      sc.onload = () =>
-        window.Tesseract.createWorker('deu', 1, {
-          workerPath: vurl('worker.min.js'),
-          // SIMD können alle aktuellen iPhones (ab iOS 16.4) – sonst die langsamere Fassung
-          corePath: vurl(simdOK() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'),
-          langPath: vurl('').replace(/\/$/, ''),
-          logger: m => log?.(m),
-        }).then(ok, bad);
-      sc.onerror = bad;
-      document.head.appendChild(sc);
-    }).catch(e => {
-      OCR = null;
-      throw e;
-    });
-    return OCR;
-  }
-  // Foto verkleinern, grau und kontrastreich machen – das liest sich deutlich besser
-  async function ocrPrep(file) {
-    const bm = await createImageBitmap(file),
-      k = Math.min(1, 2000 / Math.max(bm.width, bm.height)),
-      w = Math.round(bm.width * k),
-      h = Math.round(bm.height * k),
-      cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    const cx = cv.getContext('2d');
-    cx.drawImage(bm, 0, 0, w, h);
-    const d = cx.getImageData(0, 0, w, h),
-      a = d.data;
-    let lo = 255,
-      hi = 0;
-    for (let i = 0; i < a.length; i += 4) {
-      const g = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11;
-      a[i] = g;
-      if (g < lo) lo = g;
-      if (g > hi) hi = g;
-    }
-    const sp = Math.max(40, hi - lo);
-    for (let i = 0; i < a.length; i += 4)
-      a[i] = a[i + 1] = a[i + 2] = Math.max(0, Math.min(255, ((a[i] - lo) / sp) * 290 - 20));
-    cx.putImageData(d, 0, 0);
-    return cv;
-  }
-  // Aus dem erkannten Text: Liter, Preis pro Liter, Summe, Sorte, Marke, Datum
-  function rcptParse(txt) {
-    const T = String(txt || '')
-        .replace(/[Oo](?=[,.]\d)|(?<=\d[,.]?)[Oo]/g, '0')
-        .replace(/(?<=\d)\s*[,.]\s*(?=\d)/g, ','),
-      U = T.toUpperCase(),
-      lines = T.split(/\n/)
-        .map(x => x.trim())
-        .filter(Boolean),
-      num = x => parseFloat(x.replace(',', '.'));
-    const all = [...T.matchAll(/(?<![\d,])(\d{1,4}),(\d{2,3})(?![\d,])/g)].map(m => ({
-      v: num(m[0]),
-      d: m[2].length,
-      i: m.index,
-    }));
-    const P = all.filter(x => x.d === 3 && x.v >= 0.8 && x.v <= 3.5),
-      L = all.filter(x => x.v >= 1 && x.v <= 200),
-      Sm = all.filter(x => x.d === 2 && x.v >= 2 && x.v <= 600);
-    let best = null;
-    // 1. Am sichersten: drei Zahlen, die zusammenpassen (Liter × Preis = Summe)
-    for (const p of P)
-      for (const l of L) {
-        if (l === p) continue;
-        for (const sm of Sm) {
-          if (sm === l) continue;
-          const e = Math.abs(l.v * p.v - sm.v);
-          if (e < 0.03 && (!best || e < best.e)) best = { e, l: l.v, p: p.v, s: sm.v };
-        }
-      }
-    const near = (re, arr) => {
-      for (const ln of lines)
-        if (re.test(ln.toUpperCase())) {
-          const m = [...ln.matchAll(/(\d{1,4}),(\d{2,3})/g)].map(x => num(x[0])).filter(v => arr.some(a => a.v === v));
-          if (m.length) return m[m.length - 1];
-        }
-      return null;
-    };
-    let l =
-        best?.l ??
-        (T.match(/(\d{1,3},\d{2,3})\s*(?:L\b|LTR|LITER|l\b|I\b|1\b)/i)
-          ? num(T.match(/(\d{1,3},\d{2,3})\s*(?:L\b|LTR|LITER|l\b|I\b|1\b)/i)[1])
-          : near(/MENGE|LITER|LTR/, L)),
-      p = best?.p ?? near(/\/\s*L|PREIS|EUR\/|€\//, P) ?? (P.length === 1 ? P[0].v : null),
-      sm = best?.s ?? near(/SUMME|GESAMT|BETRAG|TOTAL|ZU ZAHLEN|BAR\b|EC\b|KARTE|GIROCARD|VISA|MASTER/, Sm);
-    if (sm == null && Sm.length) sm = Math.max(...Sm.map(x => x.v).filter(v => v !== l));
-    if (l == null && p && sm) l = Math.round((sm / p) * 100) / 100;
-    if (p == null && l && sm) p = Math.round((sm / l) * 1000) / 1000;
-    if (p && !(p >= 0.8 && p <= 3.5)) p = null;
-    const f = /DIESEL/.test(U)
-      ? 'diesel'
-      : /E\s?10\b/.test(U)
-        ? 'e10'
-        : /SUPER|E\s?5\b|BENZIN|ULTIMATE|V-?POWER|\b95\b|\b98\b/.test(U)
-          ? 'e5'
-          : null;
-    const lo = T.toLowerCase(),
-      br = Object.keys(HUES)
-        .filter(k => k.length > 2)
-        .find(k => new RegExp('\\b' + k + '\\b').test(lo));
-    const BRN = {
-      aral: 'Aral',
-      shell: 'Shell',
-      esso: 'Esso',
-      total: 'TotalEnergies',
-      totalenergies: 'TotalEnergies',
-      jet: 'JET',
-      star: 'star',
-      avia: 'AVIA',
-      hem: 'HEM',
-      agip: 'Agip',
-      eni: 'Eni',
-      bft: 'bft',
-      raiffeisen: 'Raiffeisen',
-      westfalen: 'Westfalen',
-      omv: 'OMV',
-      orlen: 'Orlen',
-      tamoil: 'Tamoil',
-      globus: 'Globus',
-      markant: 'Markant',
-    };
-    const place = (T.match(/\b\d{5}\s+([A-ZÄÖÜ][\wäöüß.-]+(?:\s[A-ZÄÖÜ][\wäöüß.-]+)?)/) || [])[1];
-    const n = br
-      ? (BRN[br] || br[0].toUpperCase() + br.slice(1)) + (place ? ' ' + place : '')
-      : lines.find(x => /[A-Za-zÄÖÜ]{3}/.test(x))?.slice(0, 40) || '';
-    const O = String(txt || ''),
-      dm = O.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d{2}|\d{2})\b/),
-      tm = O.match(/\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\b/) || O.match(/\b([01]?\d|2[0-3])\.([0-5]\d)\s*UHR\b/i);
-    let t = null;
-    if (dm) {
-      const y = +dm[3] < 100 ? 2000 + +dm[3] : +dm[3],
-        d = new Date(y, +dm[2] - 1, +dm[1], tm ? +tm[1] : 12, tm ? +tm[2] : 0);
-      if (!isNaN(d) && d <= Date.now() + 864e5 && d > Date.now() - 400 * 864e5) t = d.getTime();
-    }
-    return { l, p, s: sm, f, n, t, sure: !!best };
-  }
-  function showScan() {
-    sheet.dataset.mode = 'scan';
-    const ic = p =>
-      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-    openSheet(
-      `<div class="remh"><i class="remhi schi" aria-hidden="true">${ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>')}</i><h2>Quittung scannen</h2><p>Fotografiere deinen Tankbeleg – Liter, Preis und Tankstelle trägt die App dann ins Tankbuch ein.</p></div>
-    <div id="scBody"><div class="scbtns"><label class="scb pri">${ic('<path d="M4 8a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>')}<span>Foto machen</span><input type="file" accept="image/*" capture="environment" data-scan hidden></label><label class="scb">${ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>')}<span>Aus Fotos wählen</span><input type="file" accept="image/*" data-scan hidden></label></div>
-    <ul class="sctips"><li>Beleg flach hinlegen, gutes Licht</li><li>Ganzer Beleg im Bild, möglichst gerade</li></ul></div>
-    <p class="note">Die Texterkennung läuft direkt auf deinem iPhone – das Foto verlässt es nicht. Beim ersten Mal lädt die App dafür einmalig ca. 9 MB.</p>`,
-      'Quittung'
-    );
-    // am eigenen Bereich lauschen (der Sheet-Rahmen bleibt, sonst käme jeder Scan mehrfach an)
-    $('scBody').addEventListener('change', e => {
-      const i = e.target.closest('[data-scan]');
-      if (i?.files?.[0]) scanRun(i.files[0]);
-    });
-  }
-  async function scanRun(file) {
-    const B = $('scBody');
-    if (!B) return;
-    const url = URL.createObjectURL(file);
-    const prog = (t, p) => {
-      if (!$('scBody')) return;
-      B.innerHTML = `<div class="scprog"><img src="${url}" alt=""><div><b>${t}</b><u><i style="width:${Math.round((p || 0) * 100)}%"></i></u></div></div>`;
-    };
-    prog('Bereite Foto vor …', 0.05);
-    let r;
-    try {
-      const cv = await ocrPrep(file);
-      prog('Lade Texterkennung …', 0.1);
-      const w = await ocrLoad(m => {
-        if (m.status === 'recognizing text') prog('Lese Quittung …', 0.3 + m.progress * 0.7);
-        else if (/load|initializ/.test(m.status || '')) prog('Lade Texterkennung …', 0.1 + (m.progress || 0) * 0.2);
-      });
-      prog('Lese Quittung …', 0.3);
-      const res = await w.recognize(cv);
-      r = rcptParse(res.data.text);
-      r.raw = res.data.text;
-    } catch {
-      if (!$('scBody')) return;
-      B.innerHTML = `<div class="scerr"><b>Das hat nicht geklappt</b><small>Die Texterkennung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.</small></div>`;
-      return;
-    }
-    if ($('scBody')) scanForm(r, url);
-  }
-  function scanForm(r, url) {
-    const B = $('scBody'),
-      d = new Date(r.t || Date.now()),
-      p2 = x => String(x).padStart(2, '0'),
-      dv = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`,
-      fmt = (v, n) => (v == null ? '' : v.toFixed(n).replace('.', DEC)),
-      miss = k => (r[k] == null ? ' miss' : ''),
-      got = ['l', 'p', 's'].filter(k => r[k] != null).length;
-    B.innerHTML = `<div class="scres ${got === 3 ? 'ok' : got ? 'part' : 'bad'}"><img src="${url}" alt="Dein Foto"><div><b>${got === 3 ? (r.sure ? 'Alles erkannt' : 'Erkannt – bitte kurz prüfen') : got ? 'Teilweise erkannt' : 'Kaum etwas erkannt'}</b><small>${got === 3 ? 'Stimmen die Werte mit deinem Beleg überein?' : 'Ergänze die fehlenden Felder – oder mach ein schärferes Foto.'}</small></div></div>
-    <div class="set scf">
-      <div class="scr"><label for="scN">Tankstelle</label><input id="scN" type="text" value="${esc(r.n || '')}" placeholder="z. B. Aral Dippoldiswalde"></div>
-      <div class="scr"><label for="scD">Datum</label><input id="scD" type="date" value="${dv}" max="${new Date().toISOString().slice(0, 10)}"></div>
-      <div class="scr${miss('l')}"><label for="scL">Liter</label><span><input id="scL" type="text" inputmode="decimal" value="${fmt(r.l, 2)}" placeholder="0${DEC}00"><em>l</em></span></div>
-      <div class="scr${miss('p')}"><label for="scP">Preis pro Liter</label><span><input id="scP" type="text" inputmode="decimal" value="${fmt(r.p, 3)}" placeholder="0${DEC}000"><em>€</em></span></div>
-      <div class="scr sum"><span>Summe</span><b id="scS">–</b></div>
-    </div>
-    ${segH(
-      'scF',
-      [
-        ['e5', 'Super 95'],
-        ['e10', 'E10'],
-        ['diesel', 'Diesel'],
-      ],
-      r.f || S.fuel
-    )}
-    <div class="setbtns"><button type="button" class="btn" id="scAgain">Neues Foto</button><button type="button" class="btn pri" id="scOk">Ins Tankbuch</button></div>`;
-    const val = id => parseFloat(String($(id).value).replace(/\s/g, '').replace(',', '.'));
-    const sum = () => {
-      const l = val('scL'),
-        p = val('scP');
-      $('scS').textContent = l > 0 && p > 0 ? eur(l * p) : '–';
-      $('scS').classList.toggle('chk', !!(r.s && l > 0 && p > 0 && Math.abs(l * p - r.s) < 0.05));
-    };
-    sum();
-    B.addEventListener('input', sum);
-    let fu = r.f || S.fuel;
-    $('scF').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      fu = b.dataset.v;
-      const bs = [...$('scF').querySelectorAll('button')];
-      bs.forEach(x => x.setAttribute('aria-pressed', x === b));
-      $('scF').style.setProperty('--i', bs.indexOf(b));
-      haptic();
-    });
-    $('scAgain').addEventListener('click', showScan);
-    $('scOk').addEventListener('click', () => {
-      const l = val('scL'),
-        p = val('scP');
-      if (!(l > 0 && l < 250)) return toast('Bitte die Liter eintragen');
-      if (!(p > 0.5 && p < 5)) return toast('Bitte den Preis pro Liter eintragen');
-      const [y, m, dd] = $('scD').value.split('-').map(Number),
-        t0 = y
-          ? new Date(y, m - 1, dd, r.t ? new Date(r.t).getHours() : 12, r.t ? new Date(r.t).getMinutes() : 0).getTime()
-          : Date.now(),
-        t = Math.min(Date.now(), t0),
-        // Ersparnis nur, wenn wir den Schnitt von damals kennen (heute getankt, gleiche Sorte) – sonst neutral
-        avg = fu === S.fuel && Date.now() - t < 36 * 3600e3 && st.avg ? st.avg : p;
-      S.fills = [
-        ...(S.fills || []),
-        { t, id: 'scan', n: $('scN').value.trim() || 'Tankstelle', p, l, avg, f: fu, scan: 1 },
-      ]
-        .sort((a, b) => a.t - b.t)
-        .slice(-200);
-      save();
-      render();
-      haptic('ok');
-      toast(`Eingetragen: ${f1.format(l)} l für ${eur(l * p)}`);
-      delete sheet.dataset.back;
-      showFills();
-    });
-  }
   function showFills() {
     sheet.dataset.mode = 'fills';
     const fl = [...(S.fills || [])].reverse(),
@@ -4036,15 +3761,10 @@
     ${topHTML(fl)}
     <p class="sub-lbl">Abzeichen</p>${badgesHTML(false)}
     <p class="sub-lbl">Getankt</p>
-    <button type="button" class="linkrow costlnk" id="scanBtn">${ARI('#5ac8fa', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>')}<span><b>Quittung scannen</b><small>Foto vom Tankbeleg – wird automatisch eingetragen</small></span><i class="chev" aria-hidden="true">›</i></button>
     <ul class="fills">${fl.map(x => `<li><div><b>${esc(x.n)}</b><span>${new Date(x.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })} · ${f1.format(x.l)} l ${FUEL[x.f] || ''} · ${f3.format(x.p)} €</span></div><em class="${sv(x) >= 0 ? 'gd' : 'bd'}">${sv(x) >= 0 ? '' : '−'}${eur(Math.abs(sv(x)))}</em><button type="button" class="rm" data-t="${x.t}" aria-label="Eintrag löschen">✕</button></li>`).join('')}</ul>`,
       'Getankt'
     );
     $('mrShare')?.addEventListener('click', () => shareRecap(M));
-    $('scanBtn')?.addEventListener('click', () => {
-      sheet.dataset.back = 'fills';
-      showScan();
-    });
     $('goalSeg').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -5448,8 +5168,6 @@
     const bk = sheet.dataset.mode !== 'settings' && sheet.dataset.back; // Unterseite aus den Einstellungen (z. B. Rabatte)
     const sub = (pg && pg.dataset.pg !== 'main') || !!bk;
     $('sheetBack').hidden = !sub;
-    const bt = $('sheetBackT');
-    if (bt) bt.textContent = bk === 'fills' ? (EN ? 'Savings' : 'Ersparnis') : EN ? 'Settings' : 'Einstellungen';
     const h2 = pg?.querySelector('h2') || (bk ? $('sheetBody').querySelector('h2') : null);
     $('sheetTitle').textContent = h2?.textContent || '';
     $('grab').classList.toggle('ttl', !!h2 && sheet.scrollTop > 46);
@@ -6905,7 +6623,6 @@
     <button type="button" class="linkrow costlnk" id="costBtn">${ARI('#34c759', '<path d="M4 17h16M6 17l2-6h8l2 6M9 11V8h6v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>')}<span><b>Fahrtkosten berechnen</b><small>Was kostet die Fahrt nach …?</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="discBtn">${ARI('#ff9f0a', '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h3"/>')}<span><b>Tankkarten & Rabatte</b><small id="discSub">${discSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="e10Btn"${S.fuel === 'diesel' ? ' hidden' : ''}>${ARI('#30b0c7', '<path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M6.5 8h5"/>')}<span><b>Lohnt sich E10?</b><small>Super 95 und E10 im Vergleich</small></span><i class="chev" aria-hidden="true">›</i></button>
-    <button type="button" class="linkrow costlnk" id="acBtn">${ARI('#5856d6', '<path d="M4 19h16M7 19V11M12 19V6M17 19v-5"/>')}<span><b>Autokosten gesamt</b><small id="acSub">${acSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <button type="button" class="linkrow costlnk" id="remBtn">${ARI('#ff3b30', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')}<span><b>Erinnerungen</b><small id="remSub">${remSub()}</small></span><i class="chev" aria-hidden="true">›</i></button>
     <p class="sub-lbl">Deine Werte</p>
     <div class="set stps">
@@ -7406,10 +7123,6 @@
     $('remBtn')?.addEventListener('click', () => {
       sheet.dataset.back = 'auto';
       showRem();
-    });
-    $('acBtn')?.addEventListener('click', () => {
-      sheet.dataset.back = 'auto';
-      showAc();
     });
     $('siriBtn')?.addEventListener('click', () => {
       sheet.dataset.back = 'unterw';
@@ -8030,7 +7743,6 @@
     <div class="srcg">
       ${row('https://www.openstreetmap.org/copyright', tile('linear-gradient(145deg,#7ebc6f,#3f8f3a)', '<path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'), 'OpenStreetMap', 'Karte, Ortssuche, Ausstattung und Tankstellen in Tschechien. © OpenStreetMap-Mitwirkende', 'ODbL')}
       ${row('https://project-osrm.org', tile('linear-gradient(145deg,#ff9f0a,#e06a00)', '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>'), 'OSRM', 'Fahrstrecke und Fahrzeit', 'BSD-2')}
-      ${row('https://github.com/naptha/tesseract.js', tile('linear-gradient(145deg,#64d2ff,#0a84ff)', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'), 'Tesseract.js', 'Texterkennung für den Quittungs-Scan, läuft auf dem Gerät', 'Apache-2.0')}
       ${row('https://leafletjs.com', tile('linear-gradient(145deg,#b1e26b,#5fa52a)', '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/>'), 'Leaflet', 'Kartendarstellung', 'BSD-2')}
     </div>
     <p class="scap">Marken</p>
@@ -9729,101 +9441,6 @@
       be: p10 * E10X,
     };
   }
-  /* ---------- Autokosten gesamt ---------- */
-  // Versicherung, Steuer, Werkstatt & Co. plus Sprit (aus dem Tankbuch oder geschätzt) → pro Monat und pro km
-  const AC = [
-    ['fuel', 'Sprit', '#ff9500'],
-    ['ins', 'Versicherung', '#0a84ff', 'y', 'z. B. 600'],
-    ['tax', 'Kfz-Steuer', '#af52de', 'y', 'z. B. 150'],
-    ['svc', 'Werkstatt & TÜV', '#34c759', 'y', 'z. B. 500'],
-    ['loan', 'Kredit / Leasing', '#ff2d55', 'm', 'z. B. 0'],
-    ['misc', 'Parken, Wäsche & Co.', '#8e8e93', 'm', 'z. B. 20'],
-  ];
-  // Sprit pro Monat: echte Tankungen der letzten 12 Monate (ab 2 Tankungen über 3 Wochen), sonst aus km × Verbrauch
-  function acFuel(c) {
-    const y0 = Date.now() - 365 * 864e5,
-      fl = (S.fills || []).filter(x => x.t >= y0);
-    const span = fl.length > 1 ? (Date.now() - Math.min(...fl.map(x => x.t))) / (30.44 * 864e5) : 0;
-    if (fl.length > 1 && span >= 0.7) {
-      const e = fl.reduce((a, x) => a + x.p * x.l, 0),
-        L = fl.reduce((a, x) => a + x.l, 0),
-        mo = Math.max(1, span);
-      return {
-        m: e / mo,
-        real: true,
-        n: fl.length,
-        kmY: c.km || Math.round(((L / mo) * 12 * 100) / (S.cons || 7) / 500) * 500,
-      };
-    }
-    const kmY = c.km || 12000,
-      p = st.avg || st.cheap || 1.8;
-    return { m: (kmY * (S.cons || 7) * p) / 100 / 12, real: false, kmY };
-  }
-  function acCalc() {
-    const c = S.acost || {},
-      f = acFuel(c),
-      parts = AC.map(([k, n, col, per]) => [k, n, col, k === 'fuel' ? f.m : (+c[k] || 0) / (per === 'y' ? 12 : 1)]),
-      m = parts.reduce((a, x) => a + x[3], 0);
-    return {
-      parts,
-      m,
-      f,
-      kmY: f.kmY,
-      pkm: f.kmY ? (m * 12) / f.kmY : 0,
-      set: AC.some(([k]) => k !== 'fuel' && +c[k] > 0),
-    };
-  }
-  const acSub = () => {
-    const r = acCalc();
-    return r.set
-      ? `≈ ${f0.format(r.m)} € im Monat · ${f2.format(r.pkm)} € pro km`
-      : 'Versicherung, Steuer, Werkstatt und Sprit';
-  };
-  function acTop(r) {
-    const tot = r.m || 1;
-    return `<div class="acbig"><div><b>${f0.format(r.m)} €</b><small>im Monat</small></div><div><b>${f2.format(r.pkm)} €</b><small>pro km</small></div><div><b>${f0.format(r.m * 12)} €</b><small>im Jahr</small></div></div>
-    <div class="acbar" role="img" aria-label="Aufteilung der Kosten">${r.parts
-      .filter(x => x[3] > 0.5)
-      .map(x => `<i style="flex:${x[3]};background:${x[2]}"></i>`)
-      .join('')}</div>
-    <div class="acleg">${r.parts
-      .filter(x => x[3] > 0.5)
-      .map(
-        x =>
-          `<div><i style="background:${x[2]}"></i><span>${x[1]}</span><b>${f0.format(x[3])} €</b><em>${f0.format((x[3] / tot) * 100)} %</em></div>`
-      )
-      .join('')}</div>
-    <p class="acnote">${r.f.real ? `Sprit aus deinem Tankbuch (${r.f.n} Tankungen, letzte 12 Monate).` : `Sprit geschätzt: ${f0.format(r.kmY)} km im Jahr × ${f1.format(S.cons || 7)} l/100 km.`}${r.set ? ` Sprit macht ${f0.format((r.parts[0][3] / tot) * 100)} % deiner Autokosten aus.` : ''}</p>`;
-  }
-  function showAc() {
-    sheet.dataset.mode = 'ac';
-    const c = S.acost || {},
-      r = acCalc(),
-      inp = (k, n, col, per, ph) =>
-        `<div class="acin"><i style="background:${col}" aria-hidden="true"></i><label for="ac_${k}">${n}<small>${per === 'y' ? 'pro Jahr' : 'pro Monat'}</small></label><span><input id="ac_${k}" data-ac="${k}" type="text" inputmode="decimal" placeholder="${ph.replace('z. B. ', '')}" value="${c[k] ? f0.format(c[k]).replace(/\./g, '') : ''}"><em>€</em></span></div>`;
-    openSheet(
-      `<div class="remh"><i class="remhi achi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 19V11M12 19V6M17 19v-5"/></svg></i><h2>Was kostet dein Auto?</h2><p>Alles zusammen für ${esc(carName())} – nicht nur der Sprit.</p></div>
-    <div class="actop" id="acTop">${acTop(r)}</div>
-    <p class="sub-lbl">Deine Kosten</p>
-    <div class="set acset">${AC.slice(1)
-      .map(x => inp(...x))
-      .join('')}
-      <div class="acin"><i style="background:#30b0c7" aria-hidden="true"></i><label for="ac_km">Kilometer<small>pro Jahr${r.f.real && !c.km ? ' · aus dem Tankbuch' : ''}</small></label><span><input id="ac_km" data-ac="km" type="text" inputmode="numeric" placeholder="${f0.format(r.kmY).replace(/\./g, '')}" value="${c.km ? String(c.km) : ''}"><em>km</em></span></div>
-    </div>
-    <p class="note">Werte findest du auf deinen Rechnungen und im Steuerbescheid. Werkstatt & TÜV: grob geschätzt für ein Jahr. Alles bleibt nur auf deinem iPhone.</p>`,
-      'Autokosten'
-    );
-    document.querySelector('.acset').addEventListener('input', e => {
-      const i = e.target.closest('[data-ac]');
-      if (!i) return;
-      const v = parseFloat(String(i.value).replace(/\./g, '').replace(',', '.'));
-      S.acost = { ...(S.acost || {}), [i.dataset.ac]: v > 0 ? Math.min(v, 1e6) : 0 };
-      if (!(v > 0)) delete S.acost[i.dataset.ac];
-      save();
-      $('acTop').innerHTML = acTop(acCalc());
-      if ($('acSub')) $('acSub').textContent = acSub();
-    });
-  }
   function showE10() {
     sheet.dataset.mode = 'e10';
     const c = e10Calc(),
@@ -11330,8 +10947,7 @@
     if (sheet.dataset.mode !== 'settings' && sheet.dataset.back) {
       const b = sheet.dataset.back;
       delete sheet.dataset.back;
-      if (b === 'fills') showFills();
-      else showSettings(b);
+      showSettings(b);
       return;
     }
     $('sheetBody').querySelector('.spg:not([hidden]) .sback')?.click();
