@@ -3,7 +3,7 @@
 // tschechischen Höchstpreisen, Karte mit Leaflet und OpenStreetMap.
 // Der Block hält die Variablen aus dem globalen Namensraum heraus.
 {
-  const APP_VERSION = '2027-01-01.66';
+  const APP_VERSION = '2027-01-01.67';
   const EN = window.TR_LANG === 'en',
     LOC = EN ? 'en-GB' : 'de-DE',
     DEC = EN ? '.' : ',';
@@ -4922,7 +4922,7 @@
     sheet.style.transform = '';
     if (sheet.dataset.mode === 'settings') loadStations(apiKey() !== sheet.dataset.key || sheet.dataset.reload === '1');
     if (sheet.dataset.mode === 'setup') {
-      S.suDone = 1;
+      S.suDone = 2;
       save();
       st.tourNext = !S.tour;
       if (!S.pos) locate();
@@ -5755,6 +5755,7 @@
     <div class="sgrp">
       <button type="button" class="srow" id="shareApp">${ic('#34c759', '<path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>')}<span class="lb">App teilen</span></button>
       <button type="button" class="srow" id="welBtn">${ic('#ff9500', '<path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.2 5.8L12 16.1 7.1 19l1.2-5.8L4 9.3l5.6-.7z"/>')}<span class="lb">Einführung ansehen</span></button>
+      <button type="button" class="srow" id="suBtn">${ic('#007aff', '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>')}<span class="lb">Einrichtung wiederholen</span></button>
       <button type="button" class="srow" id="tourBtn">${ic('#5856d6', '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')}<span class="lb">App-Tour starten</span></button>
       <button type="button" class="srow" id="privBtn">${ic('#007aff', '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/>')}<span class="lb">Datenschutz</span></button>
       <button type="button" class="srow" id="srcBtn">${ic('#8e8e93', '<path d="M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h6"/>')}<span class="lb">Quellen & Lizenzen</span></button>
@@ -6991,6 +6992,7 @@
     $('privBtn').addEventListener('click', showPrivacy);
     $('srcBtn').addEventListener('click', showSources);
     $('welBtn').addEventListener('click', showWelcome);
+    $('suBtn')?.addEventListener('click', () => showSetup(0));
     $('tourBtn')?.addEventListener('click', () => {
       closeSheet();
       setTab('start');
@@ -10302,7 +10304,7 @@
     showWelcome();
   } else startLoc();
   // Wer die App schon vor der Einrichtung hatte, bekommt die Fragen einmal nachgereicht
-  if (S.onb && !S.suDone && !st0go)
+  if (S.onb && (S.suDone || 0) < 2 && !st0go)
     setTimeout(() => {
       if (!sheet.classList.contains('on') && !document.getElementById('tour')) showSetup(0);
     }, 1600);
